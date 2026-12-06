@@ -8,6 +8,10 @@ A collection of **study cards for the AWS Certified Developer – Associate (DVA
 
 ## How to use
 
+**Online:** click any card in the table below and it opens directly in your browser.
+
+**Locally:**
+
 1. Clone or download the repo:
    ```bash
    git clone https://github.com/husna4/aws-dva-study-cards.git
@@ -21,13 +25,13 @@ Each card has a progress bar so you can track how far you've studied; it is save
 
 | Area | Card |
 |---|---|
-| **Compute** | [Lambda](lambda.html) · [EC2 + ALB](ec2-alb.html) · [ECS, ECR & Copilot](ecs-ecr.html) · [Elastic Beanstalk](elastic-beanstalk.html) |
-| **Storage & databases** | [S3](s3.html) · [DynamoDB](dynamodb.html) · [RDS & Aurora](rds-aurora.html) · [ElastiCache](elasticache.html) |
-| **Integration & messaging** | [SQS & SNS](sqs-sns.html) · [Kinesis](kinesis.html) · [EventBridge](eventbridge.html) · [Step Functions](step-functions.html) |
-| **APIs & content delivery** | [API Gateway](api-gateway.html) · [CloudFront](cloudfront.html) |
-| **Security** | [IAM](iam.html) · [Cognito](cognito.html) · [KMS & Encryption](kms-encryption.html) |
-| **Deployment & IaC** | [CloudFormation](cloudformation.html) · [SAM](sam.html) · [CDK](cdk.html) · [CI/CD](cicd.html) |
-| **Monitoring** | [CloudWatch](cloudwatch.html) |
+| **Compute** | [Lambda](https://husna4.github.io/aws-dva-study-cards/lambda.html) · [EC2 + ALB](https://husna4.github.io/aws-dva-study-cards/ec2-alb.html) · [ECS, ECR & Copilot](https://husna4.github.io/aws-dva-study-cards/ecs-ecr.html) · [Elastic Beanstalk](https://husna4.github.io/aws-dva-study-cards/elastic-beanstalk.html) |
+| **Storage & databases** | [S3](https://husna4.github.io/aws-dva-study-cards/s3.html) · [DynamoDB](https://husna4.github.io/aws-dva-study-cards/dynamodb.html) · [RDS & Aurora](https://husna4.github.io/aws-dva-study-cards/rds-aurora.html) · [ElastiCache](https://husna4.github.io/aws-dva-study-cards/elasticache.html) |
+| **Integration & messaging** | [SQS & SNS](https://husna4.github.io/aws-dva-study-cards/sqs-sns.html) · [Kinesis](https://husna4.github.io/aws-dva-study-cards/kinesis.html) · [EventBridge](https://husna4.github.io/aws-dva-study-cards/eventbridge.html) · [Step Functions](https://husna4.github.io/aws-dva-study-cards/step-functions.html) |
+| **APIs & content delivery** | [API Gateway](https://husna4.github.io/aws-dva-study-cards/api-gateway.html) · [CloudFront](https://husna4.github.io/aws-dva-study-cards/cloudfront.html) |
+| **Security** | [IAM](https://husna4.github.io/aws-dva-study-cards/iam.html) · [Cognito](https://husna4.github.io/aws-dva-study-cards/cognito.html) · [KMS & Encryption](https://husna4.github.io/aws-dva-study-cards/kms-encryption.html) |
+| **Deployment & IaC** | [CloudFormation](https://husna4.github.io/aws-dva-study-cards/cloudformation.html) · [SAM](https://husna4.github.io/aws-dva-study-cards/sam.html) · [CDK](https://husna4.github.io/aws-dva-study-cards/cdk.html) · [CI/CD](https://husna4.github.io/aws-dva-study-cards/cicd.html) |
+| **Monitoring** | [CloudWatch](https://husna4.github.io/aws-dva-study-cards/cloudwatch.html) |
 
 ## Card structure
 
