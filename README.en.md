@@ -6,22 +6,9 @@ A collection of **study cards for the AWS Certified Developer – Associate (DVA
 
 > ⚠️ The content of the cards is written in **Spanish**.
 
-## How to use
-
-**Online:** click any card in the table below and it opens directly in your browser.
-
-**Locally:**
-
-1. Clone or download the repo:
-   ```bash
-   git clone https://github.com/husna4/aws-dva-study-cards.git
-   ```
-2. Open any `.html` file in your browser. No installation, server or internet connection needed.
-3. Read the summary, then answer the 5 questions at the end.
-
-Each card has a progress bar so you can track how far you've studied; it is saved locally in your browser (`localStorage`).
-
 ## Cards
+
+Click any card to open it in your browser. Each one has a progress bar, saved in your browser, so you can track how far you've studied.
 
 | Area | Card |
 |---|---|
