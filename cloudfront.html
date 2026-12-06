@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amazon CloudFront – DVA-C02 Study Card</title>
+<style>
+  :root {
+    --aws-orange: #FF9900;
+    --aws-dark: #232F3E;
+    --aws-light: #F8F9FA;
+    --aws-blue: #1A73E8;
+    --aws-purple: #8c4fff;
+    --success: #28a745;
+    --error: #dc3545;
+    --border: #dee2e6;
+    --text: #212529;
+    --muted: #6c757d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #fff; color: var(--text); line-height: 1.6; }
+
+  /* HEADER */
+  .header { background: var(--aws-dark); color: #fff; padding: 24px 32px 16px; }
+  .header-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+  .service-name { font-size: 2.1rem; font-weight: 700; color: var(--aws-orange); }
+  .badge { background: var(--aws-orange); color: var(--aws-dark); font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 12px; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+  .badge-sub { background: rgba(255,153,0,0.18); color: var(--aws-orange); font-size: 0.72rem; font-weight: 600; padding: 4px 10px; border-radius: 12px; white-space: nowrap; }
+  .progress-area { margin-top: 8px; }
+  .progress-label { font-size: 0.8rem; color: #adb5bd; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .progress-bar-wrap { background: rgba(255,255,255,0.1); border-radius: 8px; height: 14px; cursor: pointer; position: relative; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--aws-orange), #ffbb33); border-radius: 8px; transition: width 0.3s ease; }
+  .progress-btns { display: flex; gap: 8px; margin-top: 8px; }
+  .progress-btns button { background: rgba(255,153,0,0.15); border: 1px solid var(--aws-orange); color: var(--aws-orange); padding: 4px 12px; border-radius: 6px; cursor: pointer; font-size: 0.78rem; font-weight: 600; }
+  .progress-btns button:hover { background: var(--aws-orange); color: var(--aws-dark); }
+
+  /* SECTIONS */
+  .section { padding: 28px 32px; border-bottom: 1px solid var(--border); }
+  .section:last-child { border-bottom: none; }
+  .section-title { font-size: 1.1rem; font-weight: 700; color: var(--aws-dark); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .section-title::before { content: ''; display: inline-block; width: 4px; height: 20px; background: var(--aws-orange); border-radius: 2px; }
+
+  /* QUÉ ES */
+  .definition-box { background: #fffbf2; border-left: 4px solid var(--aws-orange); padding: 16px 20px; border-radius: 0 8px 8px 0; margin-bottom: 12px; }
+  .analogy-box { background: #f0f7ff; border-left: 4px solid var(--aws-blue); padding: 12px 16px; border-radius: 0 8px 8px 0; font-size: 0.9rem; color: #444; }
+  .analogy-box strong { color: var(--aws-blue); }
+
+  /* CASOS DE USO */
+  .use-cases { display: grid; gap: 10px; }
+  .use-case { background: var(--aws-light); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; display: flex; gap: 10px; align-items: flex-start; }
+  .use-case-icon { font-size: 1.2rem; flex-shrink: 0; }
+  .use-case-text strong { display: block; font-size: 0.9rem; color: var(--aws-dark); }
+  .use-case-text span { font-size: 0.82rem; color: var(--muted); }
+
+  /* TABLAS */
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th { background: var(--aws-dark); color: #fff; padding: 10px 14px; text-align: left; font-weight: 600; }
+  td { padding: 9px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:nth-child(even) td { background: var(--aws-light); }
+  tr:last-child td { border-bottom: none; }
+  .highlight { background: #fff8e6 !important; font-weight: 600; }
+  .golden-rule td { background: #fff3cd !important; font-weight: 600; border-top: 2px solid var(--aws-orange); }
+  .golden-rule td:first-child { color: var(--aws-orange); }
+  .vs-table th:first-child { background: var(--aws-orange); color: var(--aws-dark); }
+
+  /* COMPARACION FUNCTIONS */
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .compare-card { border: 2px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .compare-card-header { padding: 10px 14px; font-weight: 700; font-size: 0.9rem; }
+  .compare-card-header.cf { background: var(--aws-orange); color: var(--aws-dark); }
+  .compare-card-header.le { background: var(--aws-purple); color: #fff; }
+  .compare-card-body { padding: 12px 14px; font-size: 0.82rem; }
+  .compare-card-body li { margin-bottom: 5px; list-style: none; padding-left: 14px; position: relative; }
+  .compare-card-body li::before { content: '→'; position: absolute; left: 0; color: var(--aws-orange); font-weight: 700; }
+
+  /* ARQUITECTURA */
+  .arch-section { margin-bottom: 26px; }
+  .arch-section h4 { font-size: 0.82rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; font-weight: 600; }
+  .arch-diagram { display: flex; align-items: center; justify-content: center; gap: 0; flex-wrap: wrap; }
+  .arch-box { background: var(--aws-dark); color: #fff; border-radius: 8px; padding: 9px 14px; font-size: 0.8rem; font-weight: 600; text-align: center; min-width: 90px; border: 2px solid transparent; }
+  .arch-box.cf { background: var(--aws-orange); color: var(--aws-dark); border-color: var(--aws-orange); }
+  .arch-box.s3 { background: #3a7d44; border-color: #3a7d44; }
+  .arch-box.user { background: #545b64; }
+  .arch-box.alb { background: var(--aws-blue); }
+  .arch-box.lambda { background: #f38020; }
+  .arch-box.ec2 { background: #e8821c; }
+  .arch-box.waf { background: #e83524; }
+  .arch-box.oac { background: #1a9c3e; color: #fff; border: 2px dashed #fff; }
+  .arch-box.edge { background: #6f42c1; border-color: #6f42c1; }
+  .arch-box.kin { background: #0d7cc7; }
+  .arch-label { font-size: 0.68rem; color: var(--muted); text-align: center; margin-top: 3px; }
+  .arch-arrow { color: var(--aws-orange); font-size: 1.3rem; padding: 0 5px; font-weight: 700; line-height: 1; }
+  .arch-stack { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .arch-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0; }
+  .arch-col { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .arch-arrow-v { color: var(--aws-orange); font-size: 1.2rem; text-align: center; display: block; line-height: 1.2; }
+
+  /* TRAMPAS */
+  .trap { background: #fff5f5; border: 1px solid #f5c6cb; border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; }
+  .trap:last-child { margin-bottom: 0; }
+  .trap-error { color: var(--error); font-weight: 700; font-size: 0.88rem; margin-bottom: 6px; }
+  .trap-fix { color: var(--success); font-size: 0.88rem; padding-left: 12px; border-left: 2px solid var(--success); margin-top: 6px; }
+
+  /* MINI-TEST */
+  .quiz-question { background: var(--aws-light); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; }
+  .quiz-question.answered-correct { border-color: var(--success); background: #f0fff4; }
+  .quiz-question.answered-wrong { border-color: var(--error); background: #fff5f5; }
+  .quiz-q-text { font-weight: 600; font-size: 0.92rem; margin-bottom: 12px; color: var(--aws-dark); }
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-option { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; background: #fff; transition: all 0.15s; font-size: 0.88rem; }
+  .quiz-option:hover:not(.disabled) { border-color: var(--aws-orange); background: #fffbf2; }
+  .quiz-option.correct { border-color: var(--success); background: #d4edda; color: #155724; font-weight: 600; }
+  .quiz-option.wrong { border-color: var(--error); background: #f8d7da; color: #721c24; }
+  .quiz-option.disabled { cursor: default; }
+  .quiz-option input[type=radio] { flex-shrink: 0; margin-top: 2px; accent-color: var(--aws-orange); }
+  .quiz-explanation { margin-top: 10px; font-size: 0.84rem; padding: 10px 12px; border-radius: 6px; display: none; }
+  .quiz-explanation.show { display: block; }
+  .quiz-explanation.correct-exp { background: #d4edda; color: #155724; border-left: 3px solid var(--success); }
+  .quiz-explanation.wrong-exp { background: #f8d7da; color: #721c24; border-left: 3px solid var(--error); }
+  .quiz-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .quiz-score { font-size: 1rem; font-weight: 700; color: var(--aws-dark); }
+  .quiz-score span { color: var(--aws-orange); font-size: 1.3rem; }
+  .btn { padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: all 0.15s; }
+  .btn-primary { background: var(--aws-orange); color: var(--aws-dark); }
+  .btn-primary:hover { background: #e68a00; }
+  .btn-secondary { background: var(--aws-dark); color: #fff; }
+  .btn-secondary:hover { background: #1a2230; }
+  .score-msg { font-size: 0.88rem; color: var(--muted); font-style: italic; }
+
+  /* INFO BOX */
+  .info-box { background: #e8f4fd; border-left: 4px solid var(--aws-blue); padding: 10px 14px; border-radius: 0 6px 6px 0; font-size: 0.85rem; margin-bottom: 12px; }
+  .info-box strong { color: var(--aws-blue); }
+
+  @media (max-width: 640px) {
+    .header { padding: 16px; }
+    .section { padding: 20px 16px; }
+    .service-name { font-size: 1.6rem; }
+    .compare-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<div class="header">
+  <div class="header-top">
+    <div class="service-name">Amazon CloudFront</div>
+    <span class="badge">DVA-C02</span>
+    <span class="badge-sub">Storage &amp; Development with AWS Services</span>
+    <span class="badge-sub">Security &amp; Compliance</span>
+  </div>
+  <div class="progress-area">
+    <div class="progress-label">
+      <span>Progreso de estudio</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-bar-wrap" id="progress-bar" title="Click para marcar progreso">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="progress-btns">
+      <button onclick="addProgress(25)">+25%</button>
+      <button onclick="resetProgress()">Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 1. QUÉ ES ===== -->
+<div class="section">
+  <div class="section-title">¿Qué es? (30 segundos)</div>
+  <div class="definition-box">
+    <p><strong>CloudFront es la CDN (Content Delivery Network) de AWS</strong>: distribuye contenido (estático y dinámico) desde <strong>216+ puntos de presencia</strong> (edge locations) globales, acercando el contenido al usuario final. Reduce latencia, mejora rendimiento y protege con Shield + WAF de forma nativa.</p>
+  </div>
+  <div class="analogy-box">
+    <strong>Analogía:</strong> Es como tener <strong>fotocopiadoras en cada ciudad del mundo</strong>. En lugar de que todos viajen a la biblioteca central (tu origen), CloudFront pone copias del contenido en la ciudad más cercana al usuario. La primera petición va al origen; las demás se sirven desde el caché local.
+  </div>
+</div>
+
+<!-- ===== 2. CASOS DE USO ===== -->
+<div class="section">
+  <div class="section-title">Casos de uso clave (examen)</div>
+  <div class="use-cases">
+    <div class="use-case">
+      <div class="use-case-icon">🌍</div>
+      <div class="use-case-text">
+        <strong>Distribución de contenido estático global</strong>
+        <span>App con usuarios en múltiples continentes que necesitan baja latencia al servir HTML/JS/CSS/imágenes desde S3 → CloudFront + S3 como origen.</span>
+      </div>
+    </div>
+    <div class="use-case">
+      <div class="use-case-icon">🔐</div>
+      <div class="use-case-text">
+        <strong>Contenido privado / premium (Signed URLs)</strong>
+        <span>Videos de pago, archivos exclusivos para usuarios autenticados → CloudFront Signed URL (1 archivo) o Signed Cookies (múltiples archivos).</span>
+      </div>
+    </div>
+    <div class="use-case">
+      <div class="use-case-icon">🛡️</div>
+      <div class="use-case-text">
+        <strong>Protección DDoS + WAF en el edge</strong>
+        <span>Necesitas filtrar tráfico malicioso antes de que llegue a tu backend → CloudFront + AWS WAF + Shield Standard (gratis) en el edge.</span>
+      </div>
+    </div>
+    <div class="use-case">
+      <div class="use-case-icon">⚡</div>
+      <div class="use-case-text">
+        <strong>Manipulación de requests/responses sin servidor en el edge</strong>
+        <span>Reescribir URLs, agregar headers de seguridad, autenticación en milisegundos → CloudFront Functions. Si necesitas más compute → Lambda@Edge.</span>
+      </div>
+    </div>
+    <div class="use-case">
+      <div class="use-case-icon">🔁</div>
+      <div class="use-case-text">
+        <strong>Alta disponibilidad con failover de origen</strong>
+        <span>Origen primario falla → CloudFront Origin Groups redirige automáticamente al origen secundario sin intervención manual.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 3. CONCEPTOS CLAVE ===== -->
+<div class="section">
+  <div class="section-title">Conceptos clave &amp; límites</div>
+  <table>
+    <tr><th>Parámetro</th><th>Valor</th><th>Por qué importa en el examen</th></tr>
+    <tr><td>Edge Locations</td><td>216+ puntos de presencia globales</td><td>CloudFront ≠ Regiones AWS; edge locations son propias y más numerosas</td></tr>
+    <tr class="highlight"><td>Orígenes soportados</td><td>S3 Bucket, ALB, EC2, S3 Website, cualquier HTTP custom</td><td>Si el origen es ALB/EC2 → debe ser <strong>publicly accessible</strong></td></tr>
+    <tr><td>OAC (Origin Access Control)</td><td>Reemplaza OAI (Origin Access Identity)</td><td>Forma correcta de restringir S3 solo a CloudFront; OAI está deprecado</td></tr>
+    <tr class="highlight"><td>TTL caché (default)</td><td>1 día (86400 seg). Min: 0s, Max: 1 año</td><td>Controlado por Cache Policy; origin puede enviar Cache-Control/Expires headers</td></tr>
+    <tr><td>Invalidación de caché</td><td>CreateInvalidation API: /*, /images/*</td><td>Tiene costo; no esperes TTL si necesitas forzar actualización</td></tr>
+    <tr><td>Price Class 100</td><td>Solo NA + Europa (más barato)</td><td>Reduce coste a costa de cobertura; opciones: 100, 200, All</td></tr>
+    <tr class="highlight"><td>Signed URL</td><td>1 archivo / 1 URL, cualquier origen</td><td>A diferencia de S3 Pre-Signed URL, puede venir de cualquier origen + filtro IP/fecha</td></tr>
+    <tr><td>Signed Cookies</td><td>Múltiples archivos con 1 cookie</td><td>Para dar acceso a sección completa sin cambiar URLs</td></tr>
+    <tr class="highlight"><td>CloudFront Functions</td><td>JavaScript, &lt;1ms, 2M req/s, sin acceso red/FS</td><td>Viewer Request/Response únicamente; no puede acceder a otros servicios AWS</td></tr>
+    <tr><td>Lambda@Edge</td><td>Node.js/Python, 5-10s, 1000 req/s, red + FS</td><td>Los 4 eventos: Viewer Req, Origin Req, Origin Res, Viewer Res</td></tr>
+    <tr><td>Geo Restriction</td><td>Allowlist / Blocklist por país (3rd party GeoIP)</td><td>Caso: cumplimiento de leyes de copyright por país</td></tr>
+    <tr><td>Field-Level Encryption</td><td>Cifra campos sensibles (hasta 10) en el edge con clave pública</td><td>PII: datos de tarjeta, SSN protegidos hasta el servidor final</td></tr>
+    <tr class="highlight"><td>Origin Groups</td><td>1 primario + 1 secundario (failover automático)</td><td>Alta disponibilidad a nivel de origen sin Route53</td></tr>
+    <tr><td>Real-Time Logs</td><td>→ Kinesis Data Streams, sampling rate 1-100%</td><td>Para monitoreo en tiempo real; diferente de Standard Logs (→ S3)</td></tr>
+    <tr><td>Cache Key</td><td>Por defecto: hostname + ruta del recurso</td><td>Añadir headers/cookies/query strings al Cache Key → más misses pero más correctitud</td></tr>
+  </table>
+
+  <!-- CloudFront Functions vs Lambda@Edge -->
+  <div style="margin-top: 20px;">
+    <div class="info-box">
+      <strong>CloudFront Functions vs Lambda@Edge</strong> — dato frecuente en el examen
+    </div>
+    <div class="compare-grid">
+      <div class="compare-card">
+        <div class="compare-card-header cf">CloudFront Functions</div>
+        <div class="compare-card-body">
+          <ul>
+            <li>JavaScript únicamente</li>
+            <li>Sub-milisegundo (&lt;1ms)</li>
+            <li>2,000,000 req/s</li>
+            <li>Solo Viewer Request / Viewer Response</li>
+            <li>Sin acceso a red ni sistema de archivos</li>
+            <li>Sin acceso al cuerpo de la request</li>
+            <li>Gratis tier; muy barato</li>
+            <li>Casos: header manipulation, URL rewrite/redirect, request auth</li>
+          </ul>
+        </div>
+      </div>
+      <div class="compare-card">
+        <div class="compare-card-header le">Lambda@Edge</div>
+        <div class="compare-card-body">
+          <ul>
+            <li>Node.js o Python</li>
+            <li>Hasta 5-10 segundos</li>
+            <li>1,000 req/s</li>
+            <li>4 eventos: Viewer Req, Origin Req, Origin Res, Viewer Res</li>
+            <li>Acceso a red y sistema de archivos</li>
+            <li>Puede leer/modificar el cuerpo</li>
+            <li>Más caro que CF Functions</li>
+            <li>Casos: A/B testing, auth con 3rd party, imagen resize</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 4. VS SERVICIOS SIMILARES ===== -->
+<div class="section">
+  <div class="section-title">VS Servicios similares</div>
+  <table class="vs-table">
+    <tr><th>Criterio</th><th>CloudFront</th><th>S3 Cross-Region Replication (CRR)</th></tr>
+    <tr><td>Modelo</td><td>Caché en edge (TTL); contenido puede quedar desactualizado</td><td>Replicación casi en tiempo real de objetos</td></tr>
+    <tr><td>Cobertura</td><td>216+ edge locations globales</td><td>Solo las regiones que configures</td></tr>
+    <tr><td>Tipo de contenido</td><td>Estático Y dinámico (mediante behaviors)</td><td>Solo objetos S3</td></tr>
+    <tr><td>Lectura/escritura</td><td>Solo lectura (caché)</td><td>Lectura en región destino</td></tr>
+    <tr><td>Latencia</td><td>Muy baja (edge cerca del usuario)</td><td>Baja (pero solo en regiones replicadas)</td></tr>
+    <tr class="golden-rule"><td>Regla de oro</td><td colspan="2">Si necesitas <strong>contenido estático disponible globalmente</strong> → CloudFront. Si necesitas <strong>contenido dinámico / escritura con baja latencia en pocas regiones específicas</strong> → CRR.</td></tr>
+  </table>
+
+  <table class="vs-table" style="margin-top: 20px;">
+    <tr><th>Criterio</th><th>CloudFront Signed URL</th><th>S3 Pre-Signed URL</th></tr>
+    <tr><td>Origen</td><td>Cualquier origen (S3, ALB, HTTP)</td><td>Solo S3</td></tr>
+    <tr><td>Filtros</td><td>IP, fecha, expiración, path</td><td>Solo expiración</td></tr>
+    <tr><td>Clave usada</td><td>CloudFront Key Pair (cuenta raíz o Trusted Key Groups)</td><td>IAM Access Key del que genera la URL</td></tr>
+    <tr><td>Escala</td><td>Permite gestión con Trusted Key Groups (no root)</td><td>IAM user/role credentials</td></tr>
+    <tr class="golden-rule"><td>Regla de oro</td><td colspan="2">Distribución privada con CDN → <strong>CloudFront Signed URL/Cookie</strong>. Acceso directo a S3 sin CloudFront → <strong>S3 Pre-Signed URL</strong>.</td></tr>
+  </table>
+
+  <table class="vs-table" style="margin-top: 20px;">
+    <tr><th>Criterio</th><th>CloudFront Functions</th><th>Lambda@Edge</th></tr>
+    <tr><td>Lenguaje</td><td>JavaScript (ES5.1)</td><td>Node.js / Python</td></tr>
+    <tr><td>Duración max</td><td>&lt;1 ms</td><td>5-10 segundos</td></tr>
+    <tr><td>Throughput</td><td>2.000.000 req/s</td><td>1.000 req/s</td></tr>
+    <tr><td>Eventos</td><td>Viewer Req + Viewer Res únicamente</td><td>Los 4 eventos CloudFront</td></tr>
+    <tr><td>Acceso red/FS</td><td>No</td><td>Sí</td></tr>
+    <tr class="golden-rule"><td>Regla de oro</td><td colspan="2">Manipulación ligera de headers/URL → <strong>CF Functions</strong> (más barato, más rápido). Lógica compleja, librerías externas, acceso a base de datos → <strong>Lambda@Edge</strong>.</td></tr>
+  </table>
+</div>
+
+<!-- ===== 5. ARQUITECTURA TÍPICA ===== -->
+<div class="section">
+  <div class="section-title">Arquitectura típica</div>
+
+  <div class="arch-section">
+    <h4>Flujo 1: S3 como origen con OAC (restringe acceso directo)</h4>
+    <div class="arch-diagram">
+      <div class="arch-stack">
+        <div class="arch-box user">Usuario</div>
+        <div class="arch-label">Browser / App</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-stack">
+        <div class="arch-box edge">Edge Location</div>
+        <div class="arch-label">Caché CloudFront</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-stack">
+        <div class="arch-box cf">CloudFront Distribution</div>
+        <div class="arch-label">Cache Miss → Origin</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-stack">
+        <div class="arch-box oac">OAC</div>
+        <div class="arch-label">Origin Access Control</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-stack">
+        <div class="arch-box s3">S3 Bucket</div>
+        <div class="arch-label">Privado (solo CF)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arch-section">
+    <h4>Flujo 2: ALB como origen (app dinámica) + WAF</h4>
+    <div class="arch-diagram">
+      <div class="arch-stack">
+        <div class="arch-box user">Usuario</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-stack">
+        <div class="arch-box waf">AWS WAF</div>
+        <div class="arch-label">Filtro tráfico</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-stack">
+        <div class="arch-box cf">CloudFront</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-stack">
+        <div class="arch-box alb">ALB</div>
+        <div class="arch-label">Público (SG permite CF)</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-stack">
+        <div class="arch-box ec2">EC2 / ECS</div>
+        <div class="arch-label">App Backend</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arch-section">
+    <h4>Flujo 3: CloudFront Functions en Viewer Request (auth ligera)</h4>
+    <div class="arch-diagram">
+      <div class="arch-stack">
+        <div class="arch-box user">Browser</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-stack">
+        <div class="arch-box lambda" style="background:#a855f7;">CF Function</div>
+        <div class="arch-label">Viewer Request<br>Valida JWT / reescribe URL</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-stack">
+        <div class="arch-box cf">CloudFront Cache</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-stack">
+        <div class="arch-box s3">S3 / ALB</div>
+        <div class="arch-label">Origen</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arch-section">
+    <h4>Flujo 4: Origin Groups (failover automático)</h4>
+    <div class="arch-diagram">
+      <div class="arch-stack">
+        <div class="arch-box cf">CloudFront</div>
+        <div class="arch-label">Origin Group</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-col">
+        <div class="arch-stack">
+          <div class="arch-box s3">S3 us-east-1</div>
+          <div class="arch-label">Primario</div>
+        </div>
+        <div class="arch-arrow-v">↓ falla</div>
+        <div class="arch-stack">
+          <div class="arch-box s3" style="background:#2d6a4f;">S3 eu-west-1</div>
+          <div class="arch-label">Secundario</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arch-section">
+    <h4>Flujo 5: Real-Time Logs → Kinesis → análisis</h4>
+    <div class="arch-diagram">
+      <div class="arch-stack">
+        <div class="arch-box cf">CloudFront</div>
+        <div class="arch-label">Real-Time Log Config</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-stack">
+        <div class="arch-box kin">Kinesis Data Streams</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-stack">
+        <div class="arch-box lambda">Lambda / Kinesis Firehose</div>
+        <div class="arch-label">Procesamiento</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-stack">
+        <div class="arch-box s3">S3 / OpenSearch</div>
+        <div class="arch-label">Dashboard / Alertas</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 6. TRAMPAS FRECUENTES ===== -->
+<div class="section">
+  <div class="section-title">Trampas frecuentes</div>
+
+  <div class="trap">
+    <div class="trap-error">ERROR: "Para dar acceso privado a S3 via CloudFront uso OAI (Origin Access Identity)"</div>
+    <div class="trap-fix">CORRECCIÓN: OAI está deprecado. La forma correcta y actual es OAC (Origin Access Control). El bucket policy debe permitir s3:GetObject al servicio principal de CloudFront.</div>
+  </div>
+
+  <div class="trap">
+    <div class="trap-error">ERROR: "CloudFront Signed URL = S3 Pre-Signed URL, ambos funcionan igual"</div>
+    <div class="trap-fix">CORRECCIÓN: Son mecanismos completamente distintos. CloudFront Signed URL funciona con CUALQUIER origen (no solo S3), permite filtros por IP/fecha/path, y usa CloudFront Key Pair. S3 Pre-Signed URL solo da acceso directo a S3 usando credenciales IAM.</div>
+  </div>
+
+  <div class="trap">
+    <div class="trap-error">ERROR: "Si el origen (ALB/EC2) tiene un Security Group privado, CloudFront puede acceder a él"</div>
+    <div class="trap-fix">CORRECCIÓN: Para ALB o EC2 como origen de CloudFront, el origen DEBE ser públicamente accesible. El Security Group debe permitir los IPs de las edge locations de CloudFront (o usar listas de IPs públicas de CloudFront).</div>
+  </div>
+
+  <div class="trap">
+    <div class="trap-error">ERROR: "CloudFront Functions puede hacer llamadas a DynamoDB o Lambda durante el procesamiento"</div>
+    <div class="trap-fix">CORRECCIÓN: CloudFront Functions NO tiene acceso a red ni servicios externos. Para eso necesitas Lambda@Edge (que sí puede hacer llamadas a otros servicios AWS).</div>
+  </div>
+
+  <div class="trap">
+    <div class="trap-error">ERROR: "Para distribuir contenido estático globalmente con baja latencia siempre uso S3 CRR"</div>
+    <div class="trap-fix">CORRECCIÓN: S3 CRR replica en pocas regiones específicas. CloudFront tiene 216+ edge locations globales y es la solución correcta para distribución global de contenido estático. CRR es para content que necesita escritura local, no distribución masiva de lectura.</div>
+  </div>
+
+  <div class="trap">
+    <div class="trap-error">ERROR: "Al actualizar archivos en S3, CloudFront sirve automáticamente la versión nueva"</div>
+    <div class="trap-fix">CORRECCIÓN: CloudFront sirve desde caché hasta que expira el TTL. Para forzar actualización inmediata debes hacer una invalidación (CreateInvalidation /*, /path/*) o usar versioned URLs (recommended, sin costo extra).</div>
+  </div>
+
+  <div class="trap">
+    <div class="trap-error">ERROR: "Lambda@Edge y CloudFront Functions pueden usarse en los mismos 4 eventos"</div>
+    <div class="trap-fix">CORRECCIÓN: CloudFront Functions solo se puede usar en Viewer Request y Viewer Response. Lambda@Edge puede usarse en los 4 eventos: Viewer Request, Origin Request, Origin Response y Viewer Response.</div>
+  </div>
+</div>
+
+<!-- ===== 7. MINI-TEST ===== -->
+<div class="section">
+  <div class="section-title">Mini-Test (5 questions)</div>
+  <div id="quiz-container"></div>
+  <div class="quiz-footer" style="margin-top: 20px;">
+    <div>
+      <div class="quiz-score">Score: <span id="score-display">–</span> / 5</div>
+      <div class="score-msg" id="score-msg"></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="submitQuiz()" id="btn-submit">Check Answers</button>
+      <button class="btn btn-secondary" onclick="resetQuiz()">Reset</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== PROGRESS =====
+const SVC = 'cloudfront';
+function loadProgress() {
+  const v = parseInt(localStorage.getItem(SVC + '_progress_v1') || '0');
+  setProgressUI(v);
+}
+function setProgressUI(pct) {
+  pct = Math.min(100, Math.max(0, pct));
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+  localStorage.setItem(SVC + '_progress_v1', pct);
+}
+function addProgress(n) {
+  const cur = parseInt(localStorage.getItem(SVC + '_progress_v1') || '0');
+  if (cur + n >= 100) setProgressUI(0);
+  else setProgressUI(cur + n);
+}
+function resetProgress() { setProgressUI(0); }
+document.getElementById('progress-bar').addEventListener('click', function(e) {
+  const rect = this.getBoundingClientRect();
+  const pct = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+  setProgressUI(pct);
+});
+loadProgress();
+
+// ===== QUIZ =====
+const questions = [
+  {
+    q: "A company hosts a private video library in an S3 bucket behind CloudFront. Users must pay to access individual videos, and each link should expire after 2 hours. Unauthenticated requests must be denied. Which CloudFront feature should be used?",
+    opts: [
+      "S3 Pre-Signed URLs with 2-hour expiration generated by an IAM user",
+      "CloudFront Signed URLs with expiration set to 2 hours using Trusted Key Groups",
+      "CloudFront Signed Cookies to give access to the entire video library",
+      "S3 Bucket Policy allowing public GET access with IP restriction"
+    ],
+    correct: 1,
+    exp: "CloudFront Signed URLs are designed for individual file access with expiration, IP restriction, and path filtering. S3 Pre-Signed URLs only work for direct S3 access — not for CloudFront distribution. Signed Cookies are for granting access to multiple files, not a single video."
+  },
+  {
+    q: "A developer needs to add a security response header (Strict-Transport-Security) to every response served by CloudFront, with minimal latency overhead and lowest cost. What is the best solution?",
+    opts: [
+      "Configure Lambda@Edge on the Viewer Response event to add the header",
+      "Modify the origin server (ALB) to return the security header",
+      "Use a CloudFront Function on the Viewer Response event to add the header",
+      "Create a CloudFront Cache Policy that injects the header automatically"
+    ],
+    correct: 2,
+    exp: "CloudFront Functions are the ideal choice for lightweight header manipulation — they run in sub-millisecond, cost far less than Lambda@Edge, and operate on Viewer Response events. Lambda@Edge works but is overkill and more expensive for this simple use case."
+  },
+  {
+    q: "A solutions architect configures an S3 bucket as a CloudFront origin using OAC (Origin Access Control). Users get 403 errors when accessing objects via CloudFront. What is the most likely cause?",
+    opts: [
+      "The S3 bucket has Transfer Acceleration enabled, which conflicts with CloudFront",
+      "The S3 bucket policy has not been updated to allow s3:GetObject from the CloudFront service principal",
+      "OAC is deprecated; the architect must use OAI (Origin Access Identity) instead",
+      "CloudFront requires the S3 bucket to have public access enabled"
+    ],
+    correct: 1,
+    exp: "With OAC, you must add a bucket policy granting CloudFront's service principal (cloudfront.amazonaws.com) permission to call s3:GetObject. Without this policy update, CloudFront cannot retrieve objects and returns 403. OAC replaced OAI (not the other way around), and public access is NOT required."
+  },
+  {
+    q: "A global media company uses CloudFront to serve its website. After deploying a new version of the website files to S3, some users still see the old version. The TTL is set to 24 hours. What is the fastest way to force all edge locations to serve the new content?",
+    opts: [
+      "Delete and recreate the CloudFront distribution",
+      "Disable the CloudFront distribution and re-enable it",
+      "Use the CreateInvalidation API to invalidate the affected paths (e.g., /*)",
+      "Set the S3 object metadata Cache-Control to max-age=0 and wait"
+    ],
+    correct: 2,
+    exp: "CreateInvalidation forces CloudFront to discard cached objects and re-fetch from origin immediately. /* invalidates all objects. Note: invalidations have a cost after the free tier. Best long-term practice is versioned file names (e.g., app-v2.js) to avoid invalidation costs entirely."
+  },
+  {
+    q: "A Lambda@Edge function needs to be triggered to perform A/B testing by routing users to different origins based on a cookie. At which CloudFront event should this function be attached?",
+    opts: [
+      "Viewer Response — to modify the response before it reaches the user",
+      "Origin Response — to modify the response from the origin server",
+      "Origin Request — to route the request to different origins before CloudFront checks cache",
+      "Viewer Request — to inspect the request and set routing headers before cache lookup"
+    ],
+    correct: 3,
+    exp: "Viewer Request fires before the cache is checked, making it the right place to inspect cookies and set headers that influence routing or caching. If you want to modify which origin receives the request (cache miss), Origin Request is used — but for A/B testing based on user cookie BEFORE cache lookup, Viewer Request is the standard pattern."
+  }
+];
+
+const KEY = SVC + '_test_v1';
+
+function buildQuiz() {
+  const container = document.getElementById('quiz-container');
+  const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+  container.innerHTML = '';
+  questions.forEach((q, qi) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-question' + (saved && saved[qi] !== undefined ? (saved[qi] === q.correct ? ' answered-correct' : ' answered-wrong') : '');
+    div.id = 'q' + qi;
+
+    let optsHTML = q.opts.map((opt, oi) => {
+      let cls = 'quiz-option';
+      let checked = '';
+      if (saved && saved[qi] !== undefined) {
+        cls += ' disabled';
+        if (oi === q.correct) cls += ' correct';
+        else if (oi === saved[qi]) cls += ' wrong';
+        if (oi === saved[qi]) checked = 'checked';
+      }
+      return `<label class="${cls}"><input type="radio" name="q${qi}" value="${oi}" ${checked} ${saved ? 'disabled' : ''}> ${opt}</label>`;
+    }).join('');
+
+    const isAnswered = saved && saved[qi] !== undefined;
+    const isCorrect = isAnswered && saved[qi] === q.correct;
+    const expCls = 'quiz-explanation' + (isAnswered ? ' show ' + (isCorrect ? 'correct-exp' : 'wrong-exp') : '');
+    const expPrefix = isAnswered ? (isCorrect ? '✅ Correct! ' : '❌ Wrong. ') : '';
+
+    div.innerHTML = `<div class="quiz-q-text">Q${qi+1}. ${q.q}</div><div class="quiz-options">${optsHTML}</div><div class="${expCls}" id="exp${qi}">${expPrefix}${q.exp}</div>`;
+    container.appendChild(div);
+  });
+
+  if (saved) {
+    const score = questions.filter((q, i) => saved[i] === q.correct).length;
+    showScore(score);
+    document.getElementById('btn-submit').disabled = true;
+    document.getElementById('btn-submit').style.opacity = '0.5';
+  }
+}
+
+function submitQuiz() {
+  const answers = {};
+  let allAnswered = true;
+  questions.forEach((q, qi) => {
+    const sel = document.querySelector(`input[name="q${qi}"]:checked`);
+    if (!sel) { allAnswered = false; return; }
+    answers[qi] = parseInt(sel.value);
+  });
+  if (!allAnswered) { alert('Please answer all questions before checking.'); return; }
+  localStorage.setItem(KEY, JSON.stringify(answers));
+  buildQuiz();
+}
+
+function resetQuiz() {
+  localStorage.removeItem(KEY);
+  document.getElementById('score-display').textContent = '–';
+  document.getElementById('score-msg').textContent = '';
+  document.getElementById('btn-submit').disabled = false;
+  document.getElementById('btn-submit').style.opacity = '1';
+  buildQuiz();
+}
+
+function showScore(score) {
+  document.getElementById('score-display').textContent = score;
+  const msgs = ['Keep studying — review all sections above.', 'Getting closer — check the tricky comparisons.', 'Good effort — review Functions vs Lambda@Edge.', 'Great work — almost there!', '🎉 Perfect! CloudFront mastered.'];
+  document.getElementById('score-msg').textContent = msgs[score] || '';
+}
+
+buildQuiz();
+</script>
+
+</body>
+</html>

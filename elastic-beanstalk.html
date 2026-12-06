@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Elastic Beanstalk – DVA-C02</title>
+<style>
+  :root {
+    --aws-orange: #FF9900;
+    --aws-dark: #232F3E;
+    --aws-light: #F8F8F8;
+    --green: #1d8348;
+    --red: #922b21;
+    --blue: #1a5276;
+    --border: #ddd;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #fff; color: #222; line-height: 1.6; }
+
+  /* ── HEADER ── */
+  header { background: var(--aws-dark); color: #fff; padding: 28px 32px 20px; }
+  header h1 { font-size: 2rem; color: var(--aws-orange); font-weight: 700; margin-bottom: 6px; }
+  .badge { display: inline-block; background: var(--aws-orange); color: #fff; font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 12px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 16px; }
+
+  /* Progress bar */
+  .progress-wrap { margin-top: 12px; }
+  .progress-label { font-size: 0.82rem; color: #ccc; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+  .progress-label span { font-weight: 700; color: var(--aws-orange); }
+  .progress-track { background: #444; border-radius: 20px; height: 18px; cursor: pointer; position: relative; overflow: hidden; }
+  .progress-fill { background: linear-gradient(90deg, var(--aws-orange), #ffb84d); height: 100%; border-radius: 20px; transition: width 0.3s ease; pointer-events: none; }
+  .progress-btn { margin-top: 8px; display: flex; gap: 8px; }
+  .progress-btn button { background: transparent; border: 1px solid #888; color: #ccc; font-size: 0.75rem; padding: 3px 10px; border-radius: 8px; cursor: pointer; }
+  .progress-btn button:hover { border-color: var(--aws-orange); color: var(--aws-orange); }
+
+  /* ── SECTIONS ── */
+  section { padding: 28px 32px; border-bottom: 1px solid #eee; }
+  section h2 { font-size: 1.15rem; color: var(--aws-dark); font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  section h2::before { content: ''; display: inline-block; width: 4px; height: 1.1em; background: var(--aws-orange); border-radius: 2px; }
+
+  /* Qué es */
+  .def-box { background: #fff8ed; border-left: 4px solid var(--aws-orange); padding: 14px 18px; border-radius: 4px; margin-bottom: 12px; font-size: 0.97rem; }
+  .analogy { background: #f0f7ff; border-left: 4px solid #2980b9; padding: 10px 16px; border-radius: 4px; font-size: 0.9rem; color: #1a4a6e; }
+  .analogy strong { font-weight: 700; }
+
+  /* Casos de uso */
+  .casos { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .casos li { background: var(--aws-light); border: 1px solid #e0e0e0; border-left: 4px solid var(--aws-orange); padding: 10px 16px; border-radius: 4px; font-size: 0.93rem; }
+  .casos li strong { color: var(--aws-dark); }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th { background: var(--aws-dark); color: #fff; padding: 9px 12px; text-align: left; font-weight: 600; }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:nth-child(even) td { background: #fafafa; }
+  tr.golden td { background: #fff3e0; font-weight: 600; color: var(--aws-dark); }
+  tr.golden td:first-child { color: var(--aws-orange); }
+  .tag-bad { color: var(--red); font-weight: 600; }
+  .tag-good { color: var(--green); font-weight: 600; }
+
+  /* Deployment modes inline table */
+  .deploy-table th:nth-child(1) { width: 18%; }
+  .deploy-table th:nth-child(2) { width: 12%; }
+  .deploy-table th:nth-child(3) { width: 12%; }
+  .deploy-table th:nth-child(4) { width: 16%; }
+  .deploy-table th:nth-child(5) { width: 14%; }
+  .deploy-table th:nth-child(6) { width: 28%; }
+
+  /* Architecture */
+  .arch { display: flex; flex-direction: column; gap: 16px; }
+  .arch-env { display: flex; gap: 14px; flex-wrap: wrap; }
+  .arch-box { display: flex; flex-direction: column; gap: 8px; }
+  .arch-title { font-size: 0.78rem; font-weight: 700; text-align: center; text-transform: uppercase; letter-spacing: 0.07em; color: #666; margin-bottom: 4px; }
+  .env-card { border: 2px solid var(--aws-orange); border-radius: 8px; padding: 14px 16px; min-width: 260px; flex: 1; }
+  .env-card h4 { color: var(--aws-orange); font-size: 0.88rem; font-weight: 700; margin-bottom: 10px; text-align: center; }
+
+  .flow { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+  .node { background: var(--aws-dark); color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; text-align: center; white-space: nowrap; }
+  .node.orange { background: var(--aws-orange); color: #fff; }
+  .node.blue { background: var(--blue); }
+  .node.green { background: var(--green); }
+  .node.gray { background: #555; }
+  .arrow { color: var(--aws-orange); font-size: 1.1rem; font-weight: 700; }
+
+  .arch-note { font-size: 0.82rem; color: #555; background: #f9f9f9; border: 1px solid #ddd; border-radius: 4px; padding: 8px 12px; margin-top: 8px; }
+
+  /* Trampas */
+  .trampas { display: flex; flex-direction: column; gap: 12px; }
+  .trampa { background: #fff; border: 1px solid #e0e0e0; border-radius: 6px; overflow: hidden; }
+  .trampa-err { background: #fdf2f2; padding: 9px 14px; font-size: 0.88rem; color: var(--red); font-weight: 600; }
+  .trampa-fix { background: #f2fdf5; padding: 9px 14px; font-size: 0.88rem; color: var(--green); }
+  .label-err { font-size: 0.7rem; text-transform: uppercase; font-weight: 700; margin-right: 6px; letter-spacing: 0.05em; }
+
+  /* Mini-test */
+  .test-intro { font-size: 0.85rem; color: #555; margin-bottom: 18px; }
+  .question-block { background: var(--aws-light); border: 1px solid #ddd; border-radius: 8px; padding: 16px 18px; margin-bottom: 14px; }
+  .question-block p { font-weight: 600; margin-bottom: 10px; font-size: 0.93rem; }
+  .option { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 7px; cursor: pointer; padding: 6px 10px; border-radius: 5px; font-size: 0.88rem; border: 1px solid transparent; transition: background 0.15s; }
+  .option:hover { background: #fff3e0; }
+  .option input { margin-top: 2px; cursor: pointer; }
+  .option.correct { background: #e8f8f0; border-color: #1d8348; }
+  .option.wrong { background: #fdf2f2; border-color: #922b21; }
+  .explanation { display: none; background: #fff; border-left: 4px solid var(--aws-orange); margin-top: 10px; padding: 8px 12px; font-size: 0.85rem; color: #444; border-radius: 0 4px 4px 0; }
+  .explanation.show { display: block; }
+  .test-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .btn-submit { background: var(--aws-orange); color: #fff; border: none; padding: 9px 24px; border-radius: 6px; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
+  .btn-submit:hover { background: #e68900; }
+  .btn-reset { background: transparent; border: 1px solid #aaa; color: #555; padding: 9px 18px; border-radius: 6px; font-size: 0.88rem; cursor: pointer; }
+  .btn-reset:hover { border-color: var(--aws-dark); color: var(--aws-dark); }
+  .score-msg { font-weight: 700; font-size: 0.95rem; }
+  .score-msg.great { color: var(--green); }
+  .score-msg.ok { color: #d68910; }
+  .score-msg.bad { color: var(--red); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════ HEADER ═══════════════════════════════════ -->
+<header>
+  <h1>AWS Elastic Beanstalk</h1>
+  <div class="badge">Dominio: Deployment (DVA-C02)</div>
+
+  <div class="progress-wrap">
+    <div class="progress-label">
+      Progreso de estudio
+      <span id="pct-label">0%</span>
+    </div>
+    <div class="progress-track" id="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="progress-btn">
+      <button onclick="addProgress(25)">+25%</button>
+      <button onclick="resetProgress()">Reset</button>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════ QUÉ ES ═══════════════════════════════════ -->
+<section>
+  <h2>¿Qué es? (30 segundos)</h2>
+  <div class="def-box">
+    Elastic Beanstalk es una <strong>vista centrada en el desarrollador</strong> para desplegar aplicaciones en AWS.
+    Gestiona automáticamente la capacidad, el balanceo de carga, el escalado y el monitoreo de salud — usando EC2, ASG, ELB y RDS bajo el capó.
+    El desarrollador solo entrega el código; la infraestructura la maneja Beanstalk. <strong>El servicio en sí es gratis</strong>; se paga por las instancias subyacentes.
+  </div>
+  <div class="analogy">
+    <strong>Analogía:</strong> Es como un hotel "todo incluido" para tu app. Llegas con tu maleta (código), y el hotel gestiona habitaciones (EC2), recepción (ELB), escalado de personal (ASG) y limpieza (monitoreo). Tú solo disfrutas la estadía — pero sigues siendo el dueño de la habitación.
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ CASOS DE USO ═══════════════════════════════════ -->
+<section>
+  <h2>Casos de Uso Clave (para el examen)</h2>
+  <ul class="casos">
+    <li><strong>Despliegue rápido sin gestionar infraestructura:</strong> El equipo quiere llevar código a AWS sin configurar EC2, ASG y ELB manualmente.</li>
+    <li><strong>Entornos múltiples (dev/test/prod):</strong> Crear versiones aisladas de la app con un click; copiar configuración entre entornos con Clone.</li>
+    <li><strong>Actualizaciones zero-downtime en producción:</strong> Usar Immutable o Traffic Splitting para desplegar sin interrumpir a usuarios.</li>
+    <li><strong>Worker con cola SQS:</strong> Procesar trabajos en segundo plano con el Worker Tier; escala según número de mensajes en la cola.</li>
+    <li><strong>Migrar load balancer sin recrear entorno:</strong> Crear nuevo entorno con otro LB type y hacer CNAME swap / Route 53 update.</li>
+  </ul>
+</section>
+
+<!-- ═══════════════════════════════════ CONCEPTOS CLAVE ═══════════════════════════════════ -->
+<section>
+  <h2>Conceptos Clave &amp; Límites</h2>
+  <table>
+    <thead><tr><th>Parámetro</th><th>Valor</th><th>Por qué importa en el examen</th></tr></thead>
+    <tbody>
+      <tr><td>Versiones de app (máximo)</td><td>1000</td><td>Sin Lifecycle Policy → no puedes seguir desplegando. Configura policy basada en tiempo o espacio.</td></tr>
+      <tr><td>Plataformas soportadas</td><td>Node.js, Python, Ruby, Java, .NET, Go, PHP, Docker (Single/Multi)</td><td>Preguntan qué plataformas soporta; Docker es opción válida para apps custom.</td></tr>
+      <tr><td>Tiers disponibles</td><td>Web Server Tier / Worker Tier</td><td>Worker Tier escala con mensajes SQS; Web Tier usa ELB + ASG clásico.</td></tr>
+      <tr><td>Coste del servicio</td><td>Gratis (pagas instancias subyacentes)</td><td>Distinción clave: Beanstalk no tiene cargo propio, pero EC2/RDS/ALB sí.</td></tr>
+      <tr><td>Archivos de configuración</td><td>.ebextensions/*.config (YAML/JSON)</td><td>Permiten configurar entorno como código; se eliminan si el entorno desaparece.</td></tr>
+      <tr><td>Motor bajo el capó</td><td>CloudFormation</td><td>Beanstalk usa CF stacks; si el entorno falla puede quedar en DELETE_FAILED → eliminar CF stack manualmente.</td></tr>
+      <tr><td>Clonar entorno</td><td>Sí (misma config; RDS clona estructura pero NO datos)</td><td>Trampa clásica: clone no migra datos RDS.</td></tr>
+      <tr><td>Cambiar tipo de LB</td><td>NO (solo configuración)</td><td>Para cambiar tipo (CLB→ALB): nuevo entorno + CNAME swap. Imposible in-place.</td></tr>
+      <tr><td>RDS en producción</td><td>RDS separado (no acoplado al entorno)</td><td>Si RDS está dentro de EB, se borra con el entorno. En prod: RDS externo + connection string.</td></tr>
+    </tbody>
+  </table>
+
+  <br>
+  <p style="font-weight:700; margin-bottom:8px; color:var(--aws-dark);">Estrategias de Despliegue — Comparativa</p>
+  <table class="deploy-table">
+    <thead><tr><th>Estrategia</th><th>Downtime</th><th>Coste extra</th><th>Rollback</th><th>Capacidad</th><th>Ideal para</th></tr></thead>
+    <tbody>
+      <tr><td>All at once</td><td class="tag-bad">Sí</td><td class="tag-good">No</td><td>Re-deploy</td><td>Baja (downtime)</td><td>Dev / iteraciones rápidas</td></tr>
+      <tr><td>Rolling</td><td class="tag-good">No</td><td class="tag-good">No</td><td>Re-deploy</td><td>Reducida (bucket fuera)</td><td>Dev / Prod bajo riesgo</td></tr>
+      <tr><td>Rolling + batches</td><td class="tag-good">No</td><td>Pequeño</td><td>Re-deploy</td><td>Completa</td><td>Prod (capacidad continua)</td></tr>
+      <tr><td>Immutable</td><td class="tag-good">No</td><td class="tag-bad">Doble</td><td>Rápido (terminar ASG)</td><td>Doble temporalmente</td><td>Prod (mayor seguridad)</td></tr>
+      <tr><td>Blue / Green</td><td class="tag-good">No</td><td class="tag-bad">Doble</td><td>Swap URL</td><td>Doble temporalmente</td><td>Prod (validación aislada)</td></tr>
+      <tr><td>Traffic Splitting</td><td class="tag-good">No</td><td class="tag-bad">Doble</td><td>Automático (rollback)</td><td>Doble temporalmente</td><td>Canary testing en prod</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════ VS SIMILARES ═══════════════════════════════════ -->
+<section>
+  <h2>VS Servicios Similares</h2>
+  <table>
+    <thead><tr><th>Servicio</th><th>Gestión infraestructura</th><th>Flexibilidad</th><th>Ideal para</th><th>Diferenciador clave</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Elastic Beanstalk</strong></td>
+        <td>Automática (EB gestiona)</td>
+        <td>Media (control via .ebextensions)</td>
+        <td>Devs que quieren desplegar rápido sin ops</td>
+        <td>PaaS sobre EC2; código ZIP → app en minutos</td>
+      </tr>
+      <tr>
+        <td><strong>EC2 + ASG + ALB (manual)</strong></td>
+        <td>Manual (tú configuras todo)</td>
+        <td>Total</td>
+        <td>Equipos con ops dedicado, configs muy custom</td>
+        <td>Máximo control; no hay abstracción</td>
+      </tr>
+      <tr>
+        <td><strong>ECS / Fargate</strong></td>
+        <td>Semi-auto (clusters/tasks)</td>
+        <td>Alta (contenedores)</td>
+        <td>Apps containerizadas a escala</td>
+        <td>Orquestación de containers; no solo ZIP de código</td>
+      </tr>
+      <tr>
+        <td><strong>Lambda</strong></td>
+        <td>Totalmente gestionada (serverless)</td>
+        <td>Baja (solo función, 15 min max)</td>
+        <td>Eventos, funciones cortas, sin servidor</td>
+        <td>Sin instancias; pago por invocación; límite 15 min</td>
+      </tr>
+      <tr>
+        <td><strong>CodeDeploy</strong></td>
+        <td>Solo despliegue (no provisiona)</td>
+        <td>Alta</td>
+        <td>Desplegar en EC2, Lambda, On-premise ya existentes</td>
+        <td>CI/CD tool; Beanstalk incluye CodeDeploy internamente</td>
+      </tr>
+      <tr class="golden">
+        <td>🏆 Regla de oro</td>
+        <td colspan="4">Si el escenario dice "desarrollador quiere desplegar código sin gestionar infraestructura" → <strong>Elastic Beanstalk</strong>. Si dice "sin servidor / event-driven" → Lambda. Si dice "contenedores en producción a escala" → ECS/Fargate.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════ ARQUITECTURA ═══════════════════════════════════ -->
+<section>
+  <h2>Arquitectura Típica</h2>
+  <div class="arch">
+
+    <div class="arch-box">
+      <div class="arch-title">Web Server Tier (3-tier app)</div>
+      <div class="flow">
+        <div class="node">Usuario / Internet</div>
+        <div class="arrow">→</div>
+        <div class="node">Route 53</div>
+        <div class="arrow">→</div>
+        <div class="node orange">ALB (ELB)</div>
+        <div class="arrow">→</div>
+        <div class="node blue">Auto Scaling Group<br><small>EC2 Web Servers</small></div>
+        <div class="arrow">→</div>
+        <div class="node green">RDS (externo)</div>
+      </div>
+      <div style="margin-top:6px;" class="flow">
+        <div style="width:260px;"></div>
+        <div class="arrow" style="opacity:0">→</div>
+        <div style="width:70px;"></div>
+        <div class="arrow" style="opacity:0">→</div>
+        <div class="arrow">↓</div>
+        <div style="margin-left:4px;" class="node gray">ElastiCache<br><small>(sesión / caché)</small></div>
+      </div>
+      <div class="arch-note">Multi-AZ. ASG escala instancias EC2. EB gestiona health checks, rotaciones de versión y configuración de ELB.</div>
+    </div>
+
+    <div class="arch-box" style="margin-top:16px;">
+      <div class="arch-title">Worker Tier (procesamiento asíncrono)</div>
+      <div class="flow">
+        <div class="node blue">Web Tier<br>(otro entorno EB)</div>
+        <div class="arrow">→</div>
+        <div class="node orange">SQS Queue</div>
+        <div class="arrow">→</div>
+        <div class="node">Worker ASG<br><small>EC2 Instances</small></div>
+        <div class="arrow">→</div>
+        <div class="node green">Procesamiento<br>en background</div>
+      </div>
+      <div class="arch-note">Worker ASG escala automáticamente según profundidad de la cola SQS. El worker hace "pull" de mensajes periódicamente.</div>
+    </div>
+
+    <div class="arch-box" style="margin-top:16px;">
+      <div class="arch-title">Flujo de despliegue</div>
+      <div class="flow">
+        <div class="node gray">Código + ZIP<br>(.ebextensions/)</div>
+        <div class="arrow">→</div>
+        <div class="node orange">EB CLI / Consola</div>
+        <div class="arrow">→</div>
+        <div class="node blue">S3 (source bundle)</div>
+        <div class="arrow">→</div>
+        <div class="node">CloudFormation Stack</div>
+        <div class="arrow">→</div>
+        <div class="node green">EC2 Instances<br>(nueva versión)</div>
+      </div>
+      <div class="arch-note">Beanstalk usa CloudFormation internamente. Los recursos en .ebextensions (RDS, ElastiCache…) viven dentro del CF stack y se destruyen con el entorno.</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ TRAMPAS ═══════════════════════════════════ -->
+<section>
+  <h2>Trampas Frecuentes</h2>
+  <div class="trampas">
+
+    <div class="trampa">
+      <div class="trampa-err"><span class="label-err">✗ Error</span>Usar All at once en producción para desplegar rápido.</div>
+      <div class="trampa-fix"><span class="label-err" style="color:var(--green)">✓ Fix</span>All at once causa downtime. En prod usar Immutable o Traffic Splitting. All at once solo para dev.</div>
+    </div>
+
+    <div class="trampa">
+      <div class="trampa-err"><span class="label-err">✗ Error</span>Clonar el entorno para cambiar el tipo de load balancer (ej. de CLB a ALB).</div>
+      <div class="trampa-fix"><span class="label-err" style="color:var(--green)">✓ Fix</span>Clone preserva el mismo LB type. Para cambiar tipo: crear nuevo entorno (sin clone) + CNAME swap o Route 53.</div>
+    </div>
+
+    <div class="trampa">
+      <div class="trampa-err"><span class="label-err">✗ Error</span>Provisionsar RDS dentro del entorno EB en producción.</div>
+      <div class="trampa-fix"><span class="label-err" style="color:var(--green)">✓ Fix</span>Si RDS está acoplado a EB, se elimina al terminar el entorno. En prod: RDS externo separado; pasar connection string como variable de entorno.</div>
+    </div>
+
+    <div class="trampa">
+      <div class="trampa-err"><span class="label-err">✗ Error</span>No configurar Lifecycle Policy y llegar al límite de 1000 versiones.</div>
+      <div class="trampa-fix"><span class="label-err" style="color:var(--green)">✓ Fix</span>Al alcanzar 1000 versiones Beanstalk bloquea nuevos deploys. Lifecycle Policy elimina versiones por tiempo o por cantidad.</div>
+    </div>
+
+    <div class="trampa">
+      <div class="trampa-err"><span class="label-err">✗ Error</span>Pensar que Blue/Green es una feature nativa de Elastic Beanstalk.</div>
+      <div class="trampa-fix"><span class="label-err" style="color:var(--green)">✓ Fix</span>Blue/Green no es una opción de deployment directa en EB. Se implementa creando un segundo entorno y usando "Swap URLs" (CNAME) o Route 53 weighted routing.</div>
+    </div>
+
+    <div class="trampa">
+      <div class="trampa-err"><span class="label-err">✗ Error</span>Confundir Traffic Splitting con Blue/Green — parecen lo mismo.</div>
+      <div class="trampa-fix"><span class="label-err" style="color:var(--green)">✓ Fix</span>Traffic Splitting es canary: % configurable va al nuevo ASG temporal, con rollback automático si hay fallos. Blue/Green es swap total con validación manual.</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ MINI-TEST ═══════════════════════════════════ -->
+<section>
+  <h2>Mini-Test (English)</h2>
+  <p class="test-intro">5 exam-style questions. Select one answer per question, then click Submit to see your score.</p>
+
+  <form id="test-form">
+
+    <!-- Q1 -->
+    <div class="question-block" id="q1-block">
+      <p>1. A development team wants to deploy their Node.js application to AWS without managing the underlying infrastructure. They need multiple environments (dev, staging, prod) and automated health monitoring. Which service fits best?</p>
+      <label class="option"><input type="radio" name="q1" value="A"> A. AWS ECS with Fargate</label>
+      <label class="option"><input type="radio" name="q1" value="B"> B. AWS Elastic Beanstalk</label>
+      <label class="option"><input type="radio" name="q1" value="C"> C. AWS Lambda with API Gateway</label>
+      <label class="option"><input type="radio" name="q1" value="D"> D. EC2 Auto Scaling Group with manual ALB</label>
+      <div class="explanation" id="q1-exp">
+        <strong>Correct: B.</strong> Elastic Beanstalk is the developer-centric PaaS that handles capacity provisioning, load balancing, scaling, and health monitoring automatically. It natively supports multiple environments. ECS/Fargate requires container expertise; Lambda has a 15-min limit and is event-driven; manual EC2+ASG is precisely what EB was designed to avoid.
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="question-block" id="q2-block">
+      <p>2. Your Elastic Beanstalk production application needs a deployment update with zero downtime and the ability to quickly roll back by simply terminating a temporary Auto Scaling Group. Which deployment strategy should you use?</p>
+      <label class="option"><input type="radio" name="q2" value="A"> A. Rolling</label>
+      <label class="option"><input type="radio" name="q2" value="B"> B. All at once</label>
+      <label class="option"><input type="radio" name="q2" value="C"> C. Immutable</label>
+      <label class="option"><input type="radio" name="q2" value="D"> D. Blue/Green</label>
+      <div class="explanation" id="q2-exp">
+        <strong>Correct: C.</strong> Immutable deploys the new version to a fresh temporary ASG. Zero downtime, and rollback is instant: just terminate the temporary ASG. Blue/Green also has zero downtime but rollback is a URL swap, not ASG termination. Rolling has reduced capacity. All at once causes downtime.
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="question-block" id="q3-block">
+      <p>3. A company's Elastic Beanstalk environment uses a Classic Load Balancer. They now need to switch to an Application Load Balancer. What is the correct approach?</p>
+      <label class="option"><input type="radio" name="q3" value="A"> A. Modify the load balancer type in the existing environment's configuration.</label>
+      <label class="option"><input type="radio" name="q3" value="B"> B. Clone the existing environment and change the LB type in the clone.</label>
+      <label class="option"><input type="radio" name="q3" value="C"> C. Create a new environment with ALB (cannot clone), deploy the app, then do a CNAME swap or Route 53 update.</label>
+      <label class="option"><input type="radio" name="q3" value="D"> D. Use Elastic Beanstalk's Blue/Green feature to swap load balancers.</label>
+      <div class="explanation" id="q3-exp">
+        <strong>Correct: C.</strong> You cannot change the LB type of an existing EB environment — only its configuration. Cloning preserves the same LB type, so that won't work either. The only path is: create a NEW environment (not a clone) with the desired LB type, deploy the application, then perform a CNAME swap or Route 53 update to redirect traffic.
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="question-block" id="q4-block">
+      <p>4. A team needs to process image resizing tasks triggered by uploads to S3. Processing can take up to 5 minutes per image. They want automatic scaling based on queue depth. Which Elastic Beanstalk configuration is appropriate?</p>
+      <label class="option"><input type="radio" name="q4" value="A"> A. Web Server Tier with ALB and target-tracking scaling</label>
+      <label class="option"><input type="radio" name="q4" value="B"> B. Worker Tier connected to an SQS Queue</label>
+      <label class="option"><input type="radio" name="q4" value="C"> C. Multi-container Docker environment in Web Tier</label>
+      <label class="option"><input type="radio" name="q4" value="D"> D. Lambda function triggered by S3 events</label>
+      <div class="explanation" id="q4-exp">
+        <strong>Correct: B.</strong> Worker Tier is designed for background processing: it pulls messages from an SQS queue and scales based on queue depth. The 5-minute processing time rules out Lambda (15-min max is fine, but Worker Tier + SQS is the EB-native answer the exam expects). Web Tier is for HTTP requests, not background jobs.
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="question-block" id="q5-block">
+      <p>5. A developer is configuring an Elastic Beanstalk environment. They want to add an ElastiCache cluster that is automatically created and destroyed with the environment, using infrastructure-as-code within the application bundle. What is the correct approach?</p>
+      <label class="option"><input type="radio" name="q5" value="A"> A. Use a CloudFormation template separately and reference the ElastiCache endpoint as an env variable.</label>
+      <label class="option"><input type="radio" name="q5" value="B"> B. Add an ElastiCache configuration in the .ebextensions/ directory using a .config file with resource definitions.</label>
+      <label class="option"><input type="radio" name="q5" value="C"> C. Create the ElastiCache cluster manually in the AWS console and hard-code the endpoint.</label>
+      <label class="option"><input type="radio" name="q5" value="D"> D. Add ElastiCache configuration in the buildspec.yml file.</label>
+      <div class="explanation" id="q5-exp">
+        <strong>Correct: B.</strong> .ebextensions/*.config files (YAML/JSON) can define additional AWS resources like ElastiCache using CloudFormation syntax under the hood. These resources are created with the environment and deleted when the environment is terminated — exactly what the question requires. buildspec.yml is CodeBuild, not EB. A standalone CF stack would not be deleted with the EB environment.
+      </div>
+    </div>
+
+    <div class="test-footer">
+      <div>
+        <button type="button" class="btn-submit" onclick="submitTest()">Submit</button>
+        <button type="button" class="btn-reset" onclick="resetTest()" style="margin-left:8px">Reset</button>
+      </div>
+      <div class="score-msg" id="score-msg"></div>
+    </div>
+  </form>
+</section>
+
+<script>
+// ── Progress bar ──
+const PROG_KEY = 'elasticbeanstalk_progress_v1';
+const TEST_KEY = 'elasticbeanstalk_test_v1';
+
+function loadProgress() {
+  const v = parseInt(localStorage.getItem(PROG_KEY) || '0');
+  setProgress(v);
+}
+function setProgress(pct) {
+  pct = Math.max(0, Math.min(100, pct));
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('pct-label').textContent = pct + '%';
+  localStorage.setItem(PROG_KEY, pct);
+  if (pct >= 100) {
+    document.getElementById('progress-fill').style.background = 'linear-gradient(90deg,#27ae60,#2ecc71)';
+  }
+}
+function addProgress(delta) {
+  const cur = parseInt(localStorage.getItem(PROG_KEY) || '0');
+  const next = cur + delta >= 100 ? 0 : cur + delta;
+  setProgress(next === 0 && cur + delta >= 100 ? 100 : next < 100 ? next : 0);
+  // cycle: 0→25→50→75→100→0
+  const cycled = (cur + delta > 100) ? 0 : cur + delta;
+  setProgress(cycled > 100 ? 0 : cycled);
+}
+function resetProgress() { setProgress(0); }
+
+document.getElementById('progress-track').addEventListener('click', function(e) {
+  const rect = this.getBoundingClientRect();
+  const pct = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+  setProgress(pct);
+});
+
+// ── Mini Test ──
+const ANSWERS = { q1: 'B', q2: 'C', q3: 'C', q4: 'B', q5: 'B' };
+const EXPS = ['q1-exp','q2-exp','q3-exp','q4-exp','q5-exp'];
+
+function submitTest() {
+  let score = 0;
+  let answered = 0;
+  const state = {};
+
+  for (const [q, correct] of Object.entries(ANSWERS)) {
+    const sel = document.querySelector(`input[name="${q}"]:checked`);
+    if (!sel) continue;
+    answered++;
+    const chosen = sel.value;
+    state[q] = chosen;
+    const block = document.getElementById(`${q}-block`);
+    block.querySelectorAll('.option').forEach(opt => {
+      const radio = opt.querySelector('input');
+      if (radio.value === correct) opt.classList.add('correct');
+      else if (radio.value === chosen && chosen !== correct) opt.classList.add('wrong');
+      radio.disabled = true;
+    });
+    document.getElementById(`${q}-exp`).classList.add('show');
+    if (chosen === correct) score++;
+  }
+
+  if (answered < 5) {
+    alert('Please answer all 5 questions before submitting.');
+    return;
+  }
+
+  const msg = document.getElementById('score-msg');
+  msg.textContent = `Score: ${score}/5`;
+  msg.className = 'score-msg ' + (score >= 4 ? 'great' : score >= 3 ? 'ok' : 'bad');
+  const tag = score >= 4 ? ' 🎯 Excellent!' : score >= 3 ? ' 👍 Good, review mistakes.' : ' 📖 Study more.';
+  msg.textContent += tag;
+
+  localStorage.setItem(TEST_KEY, JSON.stringify({ score, state, submitted: true }));
+}
+
+function resetTest() {
+  document.querySelectorAll('input[type=radio]').forEach(r => { r.checked = false; r.disabled = false; });
+  document.querySelectorAll('.option').forEach(o => { o.classList.remove('correct','wrong'); });
+  EXPS.forEach(id => document.getElementById(id).classList.remove('show'));
+  document.getElementById('score-msg').textContent = '';
+  localStorage.removeItem(TEST_KEY);
+}
+
+function loadTest() {
+  const saved = localStorage.getItem(TEST_KEY);
+  if (!saved) return;
+  const { state, submitted } = JSON.parse(saved);
+  if (!submitted) return;
+  for (const [q, chosen] of Object.entries(state)) {
+    const radio = document.querySelector(`input[name="${q}"][value="${chosen}"]`);
+    if (radio) radio.checked = true;
+  }
+  submitTest();
+}
+
+loadProgress();
+loadTest();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS CDK — Ficha DVA-C02</title>
+<style>
+  :root{
+    --orange:#FF9900;
+    --dark:#232F3E;
+    --gray:#f4f4f4;
+    --border:#e0e0e0;
+    --green:#1a7f37;
+    --red:#c0392b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:#fff;color:var(--dark);margin:0;padding:0;line-height:1.55;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:24px 20px 80px;}
+  header.hero{
+    background:var(--dark);color:#fff;border-radius:14px;padding:26px 28px;margin-bottom:28px;
+  }
+  header.hero h1{margin:0;font-size:2.1rem;}
+  header.hero h1 .svc{color:var(--orange);}
+  .badge{
+    display:inline-block;background:var(--orange);color:var(--dark);font-weight:700;
+    font-size:.78rem;padding:5px 12px;border-radius:20px;margin-top:10px;letter-spacing:.3px;
+  }
+  .progress-box{margin-top:18px;}
+  .progress-label{font-size:.8rem;opacity:.85;margin-bottom:6px;}
+  .bar{background:#3b4a5e;border-radius:20px;height:22px;overflow:hidden;cursor:pointer;position:relative;}
+  .bar-fill{background:var(--orange);height:100%;width:0;transition:width .25s;border-radius:20px;}
+  .bar-pct{position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:.72rem;font-weight:700;line-height:22px;color:#fff;}
+  .prog-btns{margin-top:8px;display:flex;gap:8px;}
+  .prog-btns button{
+    background:var(--orange);color:var(--dark);border:none;border-radius:8px;padding:6px 12px;
+    font-weight:700;cursor:pointer;font-size:.78rem;
+  }
+  .prog-btns button.reset{background:#5a6b7e;color:#fff;}
+  section{margin-bottom:34px;}
+  h2{
+    font-size:1.3rem;border-left:5px solid var(--orange);padding-left:12px;margin-bottom:14px;
+    display:flex;align-items:center;gap:8px;
+  }
+  h2 .num{
+    background:var(--orange);color:var(--dark);border-radius:6px;font-size:.85rem;
+    width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;
+  }
+  .card{background:var(--gray);border:1px solid var(--border);border-radius:12px;padding:18px 20px;}
+  .analogy{
+    background:#fff7e6;border-left:4px solid var(--orange);padding:12px 16px;border-radius:8px;margin-top:12px;
+  }
+  ul.cases{list-style:none;padding:0;margin:0;}
+  ul.cases li{
+    background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:10px;
+  }
+  ul.cases li b{color:var(--orange);}
+  table{width:100%;border-collapse:collapse;font-size:.92rem;background:#fff;border-radius:10px;overflow:hidden;}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top;}
+  th{background:var(--dark);color:#fff;font-size:.85rem;}
+  tr:last-child td{border-bottom:none;}
+  .golden td{background:#fff7e6;font-weight:600;}
+  code{background:#eef0f2;padding:1px 6px;border-radius:5px;font-size:.88em;color:#c0392b;}
+  /* diagram */
+  .diagram{display:flex;flex-direction:column;align-items:center;gap:0;}
+  .row{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;}
+  .node{
+    background:#fff;border:2px solid var(--orange);border-radius:10px;padding:12px 16px;
+    text-align:center;font-size:.85rem;font-weight:600;min-width:120px;
+  }
+  .node.dark{background:var(--dark);color:#fff;border-color:var(--dark);}
+  .node small{display:block;font-weight:400;opacity:.8;font-size:.72rem;margin-top:3px;}
+  .arrow{font-size:1.6rem;color:var(--orange);font-weight:800;}
+  .arrow.down{margin:4px 0;}
+  .lbl{font-size:.72rem;color:#666;font-style:italic;}
+  /* traps */
+  .trap{background:#fff;border:1px solid var(--border);border-left:4px solid var(--red);border-radius:10px;padding:12px 16px;margin-bottom:12px;}
+  .trap .err{color:var(--red);font-weight:700;}
+  .trap .fix{color:var(--green);font-weight:700;}
+  /* quiz */
+  .q{background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:16px;}
+  .q .qtext{font-weight:700;margin-bottom:10px;}
+  .opt{
+    display:block;width:100%;text-align:left;background:var(--gray);border:1px solid var(--border);
+    border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer;font-size:.9rem;transition:.15s;
+  }
+  .opt:hover{background:#ececec;}
+  .opt.correct{background:#d7f5dd;border-color:var(--green);}
+  .opt.wrong{background:#fbdcd8;border-color:var(--red);}
+  .opt.disabled{cursor:default;pointer-events:none;}
+  .expl{margin-top:8px;font-size:.85rem;padding:10px 12px;border-radius:8px;background:#eef4ff;display:none;}
+  .expl.show{display:block;}
+  .score{
+    background:var(--dark);color:#fff;border-radius:12px;padding:18px;text-align:center;font-size:1.1rem;font-weight:700;
+  }
+  .score button{
+    background:var(--orange);color:var(--dark);border:none;border-radius:8px;padding:8px 18px;
+    font-weight:700;cursor:pointer;margin-top:12px;font-size:.9rem;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 1. CABECERA -->
+  <header class="hero">
+    <h1><span class="svc">AWS CDK</span> — Cloud Development Kit</h1>
+    <span class="badge">Dominio 4: Despliegue (Deployment)</span>
+    <div class="progress-box">
+      <div class="progress-label">Progreso de estudio (clic en la barra o usa los botones)</div>
+      <div class="bar" id="bar">
+        <div class="bar-fill" id="barFill"></div>
+        <div class="bar-pct" id="barPct">0%</div>
+      </div>
+      <div class="prog-btns">
+        <button onclick="addProg()">+25%</button>
+        <button class="reset" onclick="resetProg()">Reiniciar</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. QUE ES -->
+  <section>
+    <h2><span class="num">1</span>¿Qué es? (30 segundos)</h2>
+    <div class="card">
+      <p>AWS CDK te permite <b>definir tu infraestructura usando un lenguaje de programación familiar</b> (JavaScript/TypeScript, Python, Java, .NET). El código se <b>"compila" a una plantilla CloudFormation</b> (JSON/YAML) que luego se despliega.</p>
+      <p>Usa componentes de alto nivel llamados <b>constructs</b>. Permite desplegar infraestructura y código de aplicación <b>juntos</b> — ideal para Lambda y contenedores Docker en ECS/EKS.</p>
+      <div class="analogy">
+        🧱 <b>Analogía:</b> CloudFormation es escribir un plano a mano en YAML. CDK es como tener un arquitecto que escribe ese plano por ti usando tu lenguaje favorito — tú das instrucciones de alto nivel (<code>new Bucket()</code>) y él genera el YAML completo.
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. CASOS DE USO -->
+  <section>
+    <h2><span class="num">2</span>Casos de uso clave (para el examen)</h2>
+    <ul class="cases">
+      <li><b>Quieres usar un lenguaje de programación</b> (TS/Python/Java/.NET) en vez de escribir YAML/JSON a mano → CDK.</li>
+      <li><b>Desplegar infra + código de app juntos</b> (ej. función Lambda con su bucket y permisos) en un solo proyecto.</li>
+      <li><b>Cualquier servicio AWS</b>, no solo serverless — a diferencia de SAM que es serverless-focused.</li>
+      <li><b>Reutilizar patrones complejos</b> con una línea (L3 constructs): API Gateway + Lambda, o Fargate + ALB.</li>
+      <li><b>Testear infra con frameworks conocidos</b> (Jest / Pytest) usando el módulo de Assertions de CDK.</li>
+    </ul>
+  </section>
+
+  <!-- 4. CONCEPTOS CLAVE -->
+  <section>
+    <h2><span class="num">3</span>Conceptos clave &amp; límites</h2>
+    <div class="card" style="padding:0;overflow:hidden;">
+    <table>
+      <tr><th>Parámetro</th><th>Valor</th><th>Por qué importa en el examen</th></tr>
+      <tr><td>Lenguajes soportados</td><td>JavaScript/TypeScript, Python, Java, .NET</td><td>Pregunta directa: CDK NO usa YAML/JSON para definir (eso es SAM/CFN).</td></tr>
+      <tr><td>Salida del CDK</td><td>Plantilla CloudFormation (JSON/YAML)</td><td>CDK "compila" a CFN. CFN hace el despliegue real.</td></tr>
+      <tr><td>L1 Constructs (CFN Resources)</td><td>Nombres empiezan con <code>Cfn</code> (ej. <code>CfnBucket</code>)</td><td>Debes configurar <b>TODAS</b> las propiedades manualmente. Mapeo 1:1 con CFN.</td></tr>
+      <tr><td>L2 Constructs</td><td>API intent-based, defaults convenientes</td><td>Métodos útiles como <code>bucket.addLifeCycleRule()</code>. No necesitas saber todos los detalles.</td></tr>
+      <tr><td>L3 Constructs (Patterns)</td><td>Múltiples recursos relacionados</td><td>Ej. <code>LambdaRestApi</code>, <code>ApplicationLoadBalancerFargateService</code>.</td></tr>
+      <tr><td>Bootstrapping</td><td>Crea stack <code>CDKToolkit</code> (S3 Bucket + IAM Roles)</td><td>Obligatorio <b>una vez por entorno</b> (cuenta + región). <code>cdk bootstrap aws://account/region</code>.</td></tr>
+      <tr><td>Test — Fine-grained Assertions</td><td>Lo más común</td><td>Verifica aspectos específicos de la plantilla (recurso tiene propiedad X con valor Y).</td></tr>
+      <tr><td>Test — Snapshot Tests</td><td>Vs. baseline guardado</td><td>Compara plantilla sintetizada contra una baseline previa.</td></tr>
+      <tr><td>Test local</td><td>SAM CLI + <code>cdk synth</code> primero</td><td>Puedes testear apps CDK localmente con SAM CLI, pero debes correr <code>cdk synth</code> antes.</td></tr>
+    </table>
+    </div>
+  </section>
+
+  <!-- 5. VS -->
+  <section>
+    <h2><span class="num">4</span>VS servicios similares</h2>
+    <div class="card" style="padding:0;overflow:hidden;">
+    <table>
+      <tr><th>Aspecto</th><th>AWS CDK</th><th>AWS SAM</th><th>CloudFormation</th></tr>
+      <tr><td>Cómo se define</td><td>Lenguaje de programación (TS/Python/Java/.NET)</td><td>YAML/JSON declarativo</td><td>YAML/JSON declarativo</td></tr>
+      <tr><td>Alcance</td><td>Todos los servicios AWS</td><td>Serverless focused (Lambda)</td><td>Todos los servicios AWS</td></tr>
+      <tr><td>Motor de despliegue</td><td>CloudFormation</td><td>CloudFormation</td><td>(es el motor)</td></tr>
+      <tr><td>Mejor para</td><td>Infra + código juntos, lógica programática</td><td>Empezar rápido con Lambda</td><td>Control declarativo total</td></tr>
+      <tr class="golden"><td>Regla de oro</td><td colspan="3">Si pregunta por <b>lenguaje de programación</b> para infra → <b>CDK</b>. Si pregunta por <b>serverless rápido en YAML</b> → <b>SAM</b>. Ambos generan y usan <b>CloudFormation</b> por debajo.</td></tr>
+    </table>
+    </div>
+  </section>
+
+  <!-- 6. ARQUITECTURA -->
+  <section>
+    <h2><span class="num">5</span>Arquitectura típica</h2>
+    <div class="card">
+      <p style="margin-top:0;font-size:.88rem;color:#555;">Flujo CDK: del código a recursos desplegados.</p>
+      <div class="diagram">
+        <div class="node">CDK App<br><small>Constructs en TS/Python/Java/.NET</small></div>
+        <div class="arrow down">⬇</div>
+        <span class="lbl">cdk synth</span>
+        <div class="arrow down">⬇</div>
+        <div class="node dark">CloudFormation Template<br><small>JSON/YAML generado</small></div>
+        <div class="arrow down">⬇</div>
+        <span class="lbl">cdk deploy → CloudFormation</span>
+        <div class="arrow down">⬇</div>
+        <div class="row">
+          <div class="node">AWS Lambda</div>
+          <div class="node">Amazon S3</div>
+          <div class="node">DynamoDB</div>
+          <div class="node">ECS / EKS</div>
+        </div>
+      </div>
+      <p style="margin-bottom:0;font-size:.85rem;color:#555;">📌 Ejemplo hands-on del curso: subir imagen a <b>S3</b> → trigger <b>Lambda</b> → <b>Rekognition</b> analiza → guarda resultados en <b>DynamoDB</b>. Todo definido en una sola CDK App.</p>
+    </div>
+  </section>
+
+  <!-- 7. TRAMPAS -->
+  <section>
+    <h2><span class="num">6</span>Trampas frecuentes</h2>
+    <div class="trap"><span class="err">ERROR:</span> "CDK se escribe en YAML/JSON." → <span class="fix">CORRECCIÓN:</span> CDK se escribe en un <b>lenguaje de programación</b> (TS/Python/Java/.NET). SAM y CFN usan YAML/JSON.</div>
+    <div class="trap"><span class="err">ERROR:</span> "CDK reemplaza a CloudFormation." → <span class="fix">CORRECCIÓN:</span> CDK <b>se apoya en</b> CloudFormation — compila a una plantilla CFN que hace el despliegue real.</div>
+    <div class="trap"><span class="err">ERROR:</span> "Puedo desplegar sin bootstrap." → <span class="fix">CORRECCIÓN:</span> Debes correr <code>cdk bootstrap</code> una vez por entorno (cuenta+región), o verás el error <i>"Policy contains a statement with one or more invalid principal"</i>.</div>
+    <div class="trap"><span class="err">ERROR:</span> "Los L1 constructs traen defaults listos." → <span class="fix">CORRECCIÓN:</span> Los <b>L1</b> (empiezan con <code>Cfn</code>) exigen configurar TODAS las propiedades. Los <b>defaults</b> son de L2.</div>
+    <div class="trap"><span class="err">ERROR:</span> "SAM no funciona con CDK." → <span class="fix">CORRECCIÓN:</span> Puedes usar <b>SAM CLI para testear localmente</b> apps CDK, pero primero corre <code>cdk synth</code>.</div>
+  </section>
+
+  <!-- 8. MINI-TEST -->
+  <section>
+    <h2><span class="num">7</span>Mini-Test (5 questions · English)</h2>
+    <div id="quiz"></div>
+    <div class="score" id="scoreBox" style="display:none;">
+      <div id="scoreText"></div>
+      <button onclick="resetQuiz()">Reset</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ---------- PROGRESS ---------- */
+var PKEY='cdk_progress_v1';
+function renderProg(p){
+  document.getElementById('barFill').style.width=p+'%';
+  document.getElementById('barPct').textContent=p+'%';
+}
+function getProg(){return parseInt(localStorage.getItem(PKEY)||'0',10);}
+function setProg(p){p=Math.max(0,Math.min(100,p));localStorage.setItem(PKEY,p);renderProg(p);}
+function addProg(){var p=getProg();p=p>=100?0:p+25;setProg(p);}
+function resetProg(){setProg(0);}
+document.getElementById('bar').addEventListener('click',function(e){
+  var r=this.getBoundingClientRect();
+  var pct=Math.round(((e.clientX-r.left)/r.width)*100);
+  setProg(Math.round(pct/5)*5);
+});
+renderProg(getProg());
+
+/* ---------- QUIZ ---------- */
+var QKEY='cdk_test_v1';
+var questions=[
+  {
+    q:"A developer wants to define AWS infrastructure using TypeScript and deploy a Lambda function together with its resources. Which tool fits best?",
+    opts:["AWS SAM","AWS CDK","AWS CloudFormation (raw YAML)","AWS Elastic Beanstalk"],
+    ans:1,
+    expl:"CDK lets you define infrastructure in a programming language (TS/Python/Java/.NET) and deploy infra + app code together."
+  },
+  {
+    q:"What does AWS CDK ultimately produce that gets deployed to AWS?",
+    opts:["A Terraform state file","A CloudFormation template (JSON/YAML)","A raw API call sequence","A Docker image"],
+    ans:1,
+    expl:"CDK code is 'compiled' (synthesized) into a CloudFormation template, which CloudFormation then deploys."
+  },
+  {
+    q:"Which CDK construct level requires you to explicitly configure ALL resource properties and uses names starting with 'Cfn'?",
+    opts:["Layer 1 (L1 / CFN Resources)","Layer 2 (L2)","Layer 3 (L3 / Patterns)","Construct Hub constructs"],
+    ans:0,
+    expl:"L1 constructs (CfnBucket, etc.) map 1:1 to CloudFormation and require all properties to be set explicitly."
+  },
+  {
+    q:"A developer runs 'cdk deploy' in a brand-new account/region and gets: 'Policy contains a statement with one or more invalid principal'. What was skipped?",
+    opts:["Running cdk synth","Running cdk diff","Running cdk bootstrap for that environment","Installing aws-cdk-lib"],
+    ans:2,
+    expl:"Bootstrapping (cdk bootstrap aws://account/region) provisions the CDKToolkit stack (S3 + IAM roles) once per environment. Skipping it causes that error."
+  },
+  {
+    q:"How can you locally test a CDK application using the SAM CLI?",
+    opts:["Run sam local invoke directly on the .ts file","Run cdk synth first, then sam local invoke against the generated template","SAM CLI cannot test CDK apps","Convert the CDK app to YAML manually first"],
+    ans:1,
+    expl:"You must first run cdk synth to generate the CloudFormation template, then use SAM CLI (e.g. sam local invoke -t MyCDKStack.template.json) to test locally."
+  }
+];
+
+var state=JSON.parse(localStorage.getItem(QKEY)||'{}'); // {idx:chosen}
+
+function render(){
+  var box=document.getElementById('quiz');
+  box.innerHTML='';
+  questions.forEach(function(item,i){
+    var chosen=state[i];
+    var answered=(chosen!==undefined);
+    var div=document.createElement('div');
+    div.className='q';
+    var html='<div class="qtext">'+(i+1)+'. '+item.q+'</div>';
+    item.opts.forEach(function(o,j){
+      var cls='opt';
+      if(answered){
+        cls+=' disabled';
+        if(j===item.ans)cls+=' correct';
+        else if(j===chosen)cls+=' wrong';
+      }
+      html+='<button class="'+cls+'" onclick="choose('+i+','+j+')">'+String.fromCharCode(65+j)+') '+o+'</button>';
+    });
+    html+='<div class="expl'+(answered?' show':'')+'">'+(answered?(chosen===item.ans?'✅ Correct. ':'❌ Incorrect. ')+item.expl:'')+'</div>';
+    div.innerHTML=html;
+    box.appendChild(div);
+  });
+  updateScore();
+}
+function choose(i,j){
+  if(state[i]!==undefined)return;
+  state[i]=j;
+  localStorage.setItem(QKEY,JSON.stringify(state));
+  render();
+}
+function updateScore(){
+  var done=Object.keys(state).length;
+  var box=document.getElementById('scoreBox');
+  if(done===questions.length){
+    var correct=0;
+    questions.forEach(function(it,i){if(state[i]===it.ans)correct++;});
+    var msg='Score: '+correct+' / '+questions.length+'. ';
+    if(correct===5)msg+='🏆 Perfect — CDK mastered!';
+    else if(correct>=3)msg+='👍 Good, review the missed ones.';
+    else msg+='📚 Re-study the section and retry.';
+    document.getElementById('scoreText').textContent=msg;
+    box.style.display='block';
+  }else{
+    box.style.display='none';
+  }
+}
+function resetQuiz(){
+  state={};
+  localStorage.removeItem(QKEY);
+  render();
+}
+render();
+</script>
+</body>
+</html>

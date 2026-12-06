@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Lambda — Ficha DVA-C02</title>
+<style>
+  :root{
+    --orange:#FF9900;
+    --dark:#232F3E;
+    --grey:#f4f4f4;
+    --border:#d9d9d9;
+    --green:#1a7f37;
+    --red:#c0392b;
+  }
+  *{box-sizing:border-box}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    margin:0;background:#fff;color:var(--dark);line-height:1.5;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:24px 18px 80px}
+  /* HEADER */
+  header{border-bottom:4px solid var(--orange);padding-bottom:16px;margin-bottom:28px}
+  h1{margin:0;font-size:2.2rem}
+  h1 .lam{color:var(--orange)}
+  .badge{display:inline-block;background:var(--dark);color:#fff;font-size:.72rem;
+    padding:4px 10px;border-radius:12px;margin-top:8px;letter-spacing:.5px}
+  .badge.sec{background:var(--orange);color:var(--dark);font-weight:700}
+  /* progress */
+  .progress-box{margin-top:18px}
+  .progress-label{font-size:.8rem;margin-bottom:6px;display:flex;justify-content:space-between}
+  .bar{height:18px;background:var(--grey);border-radius:10px;overflow:hidden;cursor:pointer;
+    border:1px solid var(--border)}
+  .bar-fill{height:100%;width:0;background:linear-gradient(90deg,var(--orange),#ffb84d);
+    transition:width .3s;border-radius:10px}
+  .pbtns{margin-top:8px}
+  button.mini{background:var(--dark);color:#fff;border:none;padding:6px 12px;border-radius:6px;
+    font-size:.78rem;cursor:pointer;margin-right:6px}
+  button.mini:hover{background:#3a4a5e}
+  /* sections */
+  section{margin-bottom:34px}
+  h2{font-size:1.3rem;border-left:5px solid var(--orange);padding-left:10px;margin-bottom:14px}
+  h2 .n{color:var(--orange);font-weight:800;margin-right:6px}
+  .card{background:var(--grey);border:1px solid var(--border);border-radius:10px;padding:16px}
+  .analogy{background:#fff4e0;border-left:4px solid var(--orange);padding:10px 14px;
+    border-radius:6px;margin-top:12px;font-size:.95rem}
+  ul.uses{list-style:none;padding:0;margin:0}
+  ul.uses li{background:var(--grey);border:1px solid var(--border);border-radius:8px;
+    padding:10px 14px;margin-bottom:8px}
+  ul.uses li b{color:var(--dark)}
+  table{width:100%;border-collapse:collapse;font-size:.9rem;background:#fff}
+  th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--dark);color:#fff;font-weight:600}
+  tr:nth-child(even) td{background:#fafafa}
+  .gold td{background:#fff4e0!important;font-weight:600}
+  /* arch diagram */
+  .arch{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;
+    background:var(--grey);border:1px solid var(--border);border-radius:10px;padding:20px 12px}
+  .node{background:#fff;border:2px solid var(--dark);border-radius:8px;padding:10px 12px;
+    font-size:.82rem;text-align:center;min-width:96px;font-weight:600}
+  .node.orange{border-color:var(--orange);background:#fff4e0}
+  .arrow{color:var(--orange);font-size:1.4rem;font-weight:800}
+  .arch-note{font-size:.8rem;color:#555;text-align:center;margin-top:10px}
+  .col{display:flex;flex-direction:column;gap:6px;align-items:center}
+  /* traps */
+  .trap{border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-bottom:10px;
+    background:#fff}
+  .trap .err{color:var(--red);font-weight:700}
+  .trap .fix{color:var(--green);font-weight:700}
+  .trap .arrowdown{color:var(--orange);font-weight:800;margin:0 6px}
+  /* test */
+  .q{border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px;background:#fff}
+  .q h4{margin:0 0 10px}
+  .opt{display:block;width:100%;text-align:left;background:var(--grey);border:1px solid var(--border);
+    border-radius:6px;padding:10px 12px;margin-bottom:7px;cursor:pointer;font-size:.92rem}
+  .opt:hover{background:#ececec}
+  .opt.correct{background:#d7f5dd;border-color:var(--green)}
+  .opt.wrong{background:#fadbd8;border-color:var(--red)}
+  .opt:disabled{cursor:default}
+  .expl{font-size:.86rem;margin-top:8px;padding:10px;background:#fff4e0;border-radius:6px;display:none}
+  .score{font-size:1.1rem;font-weight:700;text-align:center;padding:16px;border-radius:10px;
+    background:var(--dark);color:#fff;margin-top:10px}
+  #resetBtn{display:block;margin:14px auto 0;background:var(--orange);color:var(--dark);border:none;
+    padding:10px 20px;border-radius:8px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- 1. HEADER -->
+<header>
+  <h1><span class="lam">AWS Lambda</span></h1>
+  <div>
+    <span class="badge sec">Domain 1 — Development with AWS Services</span>
+    <span class="badge">Serverless / FaaS</span>
+  </div>
+  <div class="progress-box">
+    <div class="progress-label"><span>Progreso de estudio</span><span id="pct">0%</span></div>
+    <div class="bar" id="bar"><div class="bar-fill" id="fill"></div></div>
+    <div class="pbtns">
+      <button class="mini" onclick="addProg()">+25%</button>
+      <button class="mini" onclick="resetProg()">Reset</button>
+      <span style="font-size:.75rem;color:#666">(o haz clic en la barra)</span>
+    </div>
+  </div>
+</header>
+
+<!-- 2. QUE ES -->
+<section>
+  <h2><span class="n">2</span>¿Qué es? (30s)</h2>
+  <div class="card">
+    Funciones virtuales <b>sin servidores que gestionar</b>. Subes tu código, se ejecuta
+    <b>bajo demanda</b> cuando un evento lo dispara, escala solo y pagas solo por petición
+    + tiempo de cómputo. Pensado para ejecuciones <b>cortas</b> (máx 15 min).
+    <div class="analogy">
+      🚕 <b>Analogía:</b> EC2 es comprarte un coche (lo tienes parado, pagas aunque no conduzcas).
+      Lambda es un <b>taxi</b>: aparece cuando lo llamas, te lleva, y solo pagas el trayecto.
+      Cuando no lo usas, no pagas nada.
+    </div>
+  </div>
+</section>
+
+<!-- 3. CASOS DE USO -->
+<section>
+  <h2><span class="n">3</span>Casos de uso clave</h2>
+  <ul class="uses">
+    <li><b>Procesar archivos al subir a S3</b> → evento S3 ObjectCreated dispara Lambda (ej: crear thumbnails + guardar metadata en DynamoDB).</li>
+    <li><b>CRON / tareas programadas</b> → EventBridge (CloudWatch Events) regla rate/cron dispara Lambda cada X tiempo.</li>
+    <li><b>Backend serverless de API</b> → API Gateway o ALB exponen Lambda como endpoint HTTP(S).</li>
+    <li><b>Procesar streams</b> → Kinesis Data Streams / DynamoDB Streams / SQS vía Event Source Mapping (polling).</li>
+    <li><b>Lógica en el edge</b> → Lambda@Edge con CloudFront para personalizar contenido cerca del usuario.</li>
+  </ul>
+</section>
+
+<!-- 4. CONCEPTOS Y LIMITES -->
+<section>
+  <h2><span class="n">4</span>Conceptos clave & límites</h2>
+  <div class="card" style="padding:0;overflow-x:auto">
+  <table>
+    <tr><th>Parámetro</th><th>Valor</th><th>Por qué importa en el examen</th></tr>
+    <tr><td>RAM</td><td>128 MB → 10 GB (incrementos 1 MB)</td><td>Más RAM = más vCPU. A <b>1.792 MB</b> = 1 vCPU completa. Si es CPU-bound → sube RAM.</td></tr>
+    <tr><td>Timeout</td><td>Default 3s, <b>máx 900s (15 min)</b></td><td>Pregunta clásica. Si necesitas más → no es trabajo para Lambda (usa Fargate/EC2).</td></tr>
+    <tr><td>Deployment .zip</td><td>50 MB comprimido / 250 MB descomprimido</td><td>Si supera 50 MB → subir primero a S3. Container image hasta 10 GB.</td></tr>
+    <tr><td>/tmp</td><td>512 MB → 10 GB</td><td>Caché transitoria entre invocaciones. Para persistencia real usa S3.</td></tr>
+    <tr><td>Env variables</td><td>Máx 4 KB</td><td>Secretos cifrados con KMS (clave del servicio o tu propia CMK).</td></tr>
+    <tr><td>Concurrencia</td><td>1000 por región (ampliable)</td><td>Superarlo = Throttle. Sync → 429 ThrottleError; Async → reintenta y va a DLQ.</td></tr>
+    <tr><td>Async retries</td><td>3 intentos (1 min, luego 2 min)</td><td>Procesamiento debe ser <b>idempotente</b>. Logs duplicados en CloudWatch.</td></tr>
+    <tr><td>Lambda Layers</td><td>5 layers / función, 250 MB total</td><td>Externalizar dependencias y reusarlas entre funciones.</td></tr>
+    <tr><td>Runtimes</td><td>Node, Python, Java, C#/.NET, Ruby, Go (custom)</td><td>Para Docker arbitrario → ECS/Fargate. Container image debe implementar Runtime API.</td></tr>
+  </table>
+  </div>
+</section>
+
+<!-- 5. VS -->
+<section>
+  <h2><span class="n">5</span>VS Servicios similares</h2>
+  <div class="card" style="padding:0;overflow-x:auto">
+  <table>
+    <tr><th>Aspecto</th><th>Lambda</th><th>EC2 / Fargate</th><th>CloudFront Functions</th></tr>
+    <tr><td>Gestión servidores</td><td>Cero (FaaS)</td><td>EC2 gestionas; Fargate no servers</td><td>Cero (nativo CloudFront)</td></tr>
+    <tr><td>Duración</td><td>Corta, máx 15 min</td><td>Continua / sin límite</td><td>&lt; 1 ms</td></tr>
+    <tr><td>Escalado</td><td>Automático</td><td>EC2 manual; Fargate auto</td><td>Millones req/s</td></tr>
+    <tr><td>Lenguaje</td><td>Runtimes soportados</td><td>Docker arbitrario (Fargate)</td><td>Solo JavaScript</td></tr>
+    <tr><td>Uso típico</td><td>Eventos, APIs, streams</td><td>Apps largas / Docker custom</td><td>Manipular req/resp CDN</td></tr>
+    <tr class="gold"><td>Regla de oro</td><td colspan="3">Evento + ejecución corta + sin gestionar nada → <b>Lambda</b>. Docker arbitrario o &gt;15 min → <b>Fargate/EC2</b>. Lógica ultraligera JS en el CDN → <b>CloudFront Functions</b>; lógica más pesada en edge → <b>Lambda@Edge</b>.</td></tr>
+  </table>
+  </div>
+</section>
+
+<!-- 6. ARQUITECTURA -->
+<section>
+  <h2><span class="n">6</span>Arquitectura típica</h2>
+  <div class="arch">
+    <div class="col">
+      <div class="node">Usuario sube<br>imagen</div>
+    </div>
+    <span class="arrow">→</span>
+    <div class="node orange">S3 Bucket<br>(ObjectCreated)</div>
+    <span class="arrow">→</span>
+    <div class="node orange">Lambda<br>(async)</div>
+    <span class="arrow">→</span>
+    <div class="col">
+      <div class="node">S3<br>(thumbnail)</div>
+      <div class="node">DynamoDB<br>(metadata)</div>
+    </div>
+  </div>
+  <p class="arch-note">Flujo serverless de thumbnails: evento S3 invoca Lambda <b>asíncrono</b> →
+  Lambda crea miniatura en S3 y escribe metadata en DynamoDB. Si falla tras 3 reintentos → <b>DLQ</b> (SQS/SNS).</p>
+
+  <div class="arch" style="margin-top:14px">
+    <div class="node">Cliente</div>
+    <span class="arrow">→</span>
+    <div class="node">API Gateway<br>/ ALB</div>
+    <span class="arrow">→</span>
+    <div class="node orange">Lambda<br>(sync)</div>
+    <span class="arrow">→</span>
+    <div class="node">DynamoDB</div>
+  </div>
+  <p class="arch-note">Backend API serverless: invocación <b>síncrona</b> (respuesta inmediata, retry del lado cliente).</p>
+</section>
+
+<!-- 7. TRAMPAS -->
+<section>
+  <h2><span class="n">7</span>Trampas frecuentes</h2>
+
+  <div class="trap">
+    <span class="err">ERROR:</span> "Lambda por defecto puede acceder a mi RDS en la VPC."
+    <span class="arrowdown">→</span>
+    <span class="fix">CORRECCIÓN:</span> Por defecto Lambda corre <b>fuera de tu VPC</b>. Para alcanzar RDS/ElastiCache/ELB interno
+    debes configurar VPC ID + Subnets + Security Groups (crea una ENI) y usar <code>AWSLambdaVPCAccessExecutionRole</code>.
+  </div>
+
+  <div class="trap">
+    <span class="err">ERROR:</span> "Pongo Lambda en una subnet pública para que tenga acceso a Internet."
+    <span class="arrowdown">→</span>
+    <span class="fix">CORRECCIÓN:</span> Subnet pública <b>NO</b> da Internet a Lambda. Necesitas subnet <b>privada + NAT Gateway</b>.
+    Para servicios AWS sin NAT → VPC Endpoints. (CloudWatch Logs funciona sin NAT ni endpoint.)
+  </div>
+
+  <div class="trap">
+    <span class="err">ERROR:</span> "El DLQ de Lambda captura los fallos de mi cola SQS."
+    <span class="arrowdown">→</span>
+    <span class="fix">CORRECCIÓN:</span> El DLQ de Lambda es solo para invocaciones <b>asíncronas</b>. Para SQS (Event Source Mapping)
+    el DLQ se configura <b>en la cola SQS</b>, no en Lambda. Visibility timeout recomendado = 6× el timeout de la función.
+  </div>
+
+  <div class="trap">
+    <span class="err">ERROR:</span> "Abro la conexión a la base de datos dentro del handler."
+    <span class="arrowdown">→</span>
+    <span class="fix">CORRECCIÓN:</span> Inicializa conexiones/SDK <b>fuera del handler</b> (execution context). Se reutiliza entre
+    invocaciones → menos latencia. Trabajo pesado fuera del handler.
+  </div>
+
+  <div class="trap">
+    <span class="err">ERROR:</span> "Versions y Aliases son lo mismo / un alias puede apuntar a otro alias."
+    <span class="arrowdown">→</span>
+    <span class="fix">CORRECCIÓN:</span> Versions son <b>inmutables</b> (código+config). Aliases son <b>punteros mutables</b> (dev/prod)
+    que permiten canary con pesos. Un alias <b>NO</b> puede referenciar a otro alias.
+  </div>
+</section>
+
+<!-- 8. MINI TEST -->
+<section>
+  <h2><span class="n">8</span>Mini-Test (English)</h2>
+  <div id="quiz"></div>
+  <div class="score" id="score">Score: 0 / 5</div>
+  <button id="resetBtn" onclick="resetQuiz()">Reset Test</button>
+</section>
+
+</div>
+
+<script>
+/* ---------- PROGRESS ---------- */
+const PKEY='lambda_progress_v1';
+function loadProg(){return parseInt(localStorage.getItem(PKEY)||'0',10)}
+function renderProg(v){
+  v=Math.max(0,Math.min(100,v));
+  document.getElementById('fill').style.width=v+'%';
+  document.getElementById('pct').textContent=v+'%';
+}
+function saveProg(v){localStorage.setItem(PKEY,v);renderProg(v)}
+function addProg(){let v=loadProg();v=v>=100?0:v+25;saveProg(v)}
+function resetProg(){saveProg(0)}
+document.getElementById('bar').addEventListener('click',e=>{
+  const r=e.currentTarget.getBoundingClientRect();
+  saveProg(Math.round(((e.clientX-r.left)/r.width)*100));
+});
+renderProg(loadProg());
+
+/* ---------- QUIZ ---------- */
+const TKEY='lambda_test_v1';
+const questions=[
+ {q:"A Lambda function must download a large file and process it on local disk. Which option provides up to 10 GB of transient storage included with Lambda?",
+  opts:["Lambda Layers","The /tmp directory","Amazon EFS mount","Environment variables"],
+  a:1,
+  e:"/tmp ephemeral storage goes from 512 MB up to 10 GB, is included in Lambda and persists while the execution context is frozen. For permanent storage use S3."},
+
+ {q:"By default a Lambda function cannot reach a private RDS database in your VPC. What must you configure?",
+  opts:["Increase the function timeout to 900s","Attach VPC ID, subnets and security groups (creates an ENI)","Enable Provisioned Concurrency","Add a Lambda Layer with the DB driver"],
+  a:1,
+  e:"By default Lambda runs in an AWS-owned VPC. To access VPC resources you define VPC ID + Subnets + Security Groups; Lambda creates an ENI and needs AWSLambdaVPCAccessExecutionRole."},
+
+ {q:"Which invocation type returns a 429 ThrottleError to the caller when the concurrency limit is exceeded?",
+  opts:["Asynchronous (S3, SNS)","Event Source Mapping (SQS)","Synchronous (API Gateway, ALB)","Provisioned Concurrency"],
+  a:2,
+  e:"Synchronous invocations return ThrottleError 429 immediately. Asynchronous invocations retry automatically and then go to a DLQ."},
+
+ {q:"You read records from Kinesis Data Streams and DynamoDB Streams with Lambda. How are these processed?",
+  opts:["Lambda is invoked asynchronously by the stream","An Event Source Mapping polls the stream and invokes Lambda synchronously","S3 event notifications trigger the function","CloudFront triggers the function at the edge"],
+  a:1,
+  e:"Kinesis, DynamoDB Streams and SQS use Event Source Mapping: records are polled from the source and Lambda is invoked synchronously, one invocation per shard."},
+
+ {q:"What is the correct relationship between Lambda Versions and Aliases?",
+  opts:["Versions are mutable; aliases are immutable","Aliases are pointers to versions and can reference other aliases","Versions are immutable; aliases are mutable pointers enabling canary by weight","Both versions and aliases are immutable"],
+  a:2,
+  e:"Versions = code+config, immutable, own ARN. Aliases are mutable pointers (dev/prod) that enable canary deployment via weights. An alias cannot reference another alias."}
+];
+
+let answered={};
+function loadTest(){try{return JSON.parse(localStorage.getItem(TKEY))||{}}catch(e){return{}}}
+function saveTest(){localStorage.setItem(TKEY,JSON.stringify(answered))}
+
+function render(){
+  answered=loadTest();
+  const box=document.getElementById('quiz');box.innerHTML='';
+  questions.forEach((item,qi)=>{
+    const d=document.createElement('div');d.className='q';
+    const h=document.createElement('h4');h.textContent=(qi+1)+'. '+item.q;d.appendChild(h);
+    item.opts.forEach((o,oi)=>{
+      const b=document.createElement('button');b.className='opt';b.textContent=o;
+      if(answered[qi]!==undefined){
+        b.disabled=true;
+        if(oi===item.a)b.classList.add('correct');
+        if(oi===answered[qi]&&answered[qi]!==item.a)b.classList.add('wrong');
+      }
+      b.onclick=()=>{answered[qi]=oi;saveTest();render();};
+      d.appendChild(b);
+    });
+    const ex=document.createElement('div');ex.className='expl';ex.textContent='💡 '+item.e;
+    if(answered[qi]!==undefined)ex.style.display='block';
+    d.appendChild(ex);
+    box.appendChild(d);
+  });
+  updateScore();
+}
+function updateScore(){
+  let s=0;questions.forEach((it,i)=>{if(answered[i]===it.a)s++;});
+  const el=document.getElementById('score');
+  let msg='Score: '+s+' / 5';
+  if(Object.keys(answered).length===5){
+    if(s===5)msg+=' 🏆 Perfect!';
+    else if(s>=3)msg+=' 👍 Almost there!';
+    else msg+=' 📚 Review the section!';
+  }
+  el.textContent=msg;
+}
+function resetQuiz(){answered={};localStorage.removeItem(TKEY);render();}
+render();
+</script>
+</body>
+</html>

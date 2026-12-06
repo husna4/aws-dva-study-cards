@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amazon EventBridge — Ficha DVA-C02</title>
+<style>
+  :root{
+    --aws-orange:#FF9900;
+    --aws-dark:#232F3E;
+    --gray:#f4f4f4;
+    --green:#1a8754;
+    --red:#c0392b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:#fff;color:var(--aws-dark);line-height:1.55;
+    max-width:1000px;margin:0 auto;padding:20px;
+  }
+  h1{font-size:2.1rem;color:var(--aws-orange);}
+  h2{
+    color:var(--aws-dark);font-size:1.35rem;margin:34px 0 12px;
+    border-left:6px solid var(--aws-orange);padding-left:12px;
+  }
+  .badge{
+    display:inline-block;background:var(--aws-dark);color:#fff;
+    font-size:.78rem;font-weight:600;padding:5px 12px;border-radius:14px;margin-top:8px;
+  }
+  .subtitle{color:#666;font-size:.95rem;margin-top:4px;}
+  section{margin-bottom:10px;}
+
+  /* progress */
+  .progress-wrap{margin:18px 0 6px;}
+  .progress-bar{
+    background:var(--gray);border-radius:20px;height:26px;overflow:hidden;
+    cursor:pointer;border:1px solid #ddd;position:relative;
+  }
+  .progress-fill{
+    background:linear-gradient(90deg,var(--aws-orange),#ffb84d);
+    height:100%;width:0;transition:width .3s;
+  }
+  .progress-label{font-size:.85rem;color:#555;margin-top:6px;display:flex;justify-content:space-between;}
+  .btn{
+    background:var(--aws-orange);color:#fff;border:none;padding:7px 14px;
+    border-radius:6px;cursor:pointer;font-weight:600;font-size:.85rem;
+  }
+  .btn:hover{filter:brightness(.93);}
+
+  /* cards */
+  .qcard{background:var(--gray);border-radius:10px;padding:16px 20px;border-left:5px solid var(--aws-orange);}
+  .analogy{background:#fff7eb;border-radius:8px;padding:12px 16px;margin-top:12px;font-style:italic;border:1px dashed var(--aws-orange);}
+
+  ul.cases{list-style:none;}
+  ul.cases li{background:var(--gray);margin:8px 0;padding:12px 16px;border-radius:8px;border-left:4px solid var(--aws-dark);}
+  ul.cases li strong{color:var(--aws-orange);}
+
+  table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.92rem;}
+  th,td{border:1px solid #ddd;padding:10px 12px;text-align:left;vertical-align:top;}
+  th{background:var(--aws-dark);color:#fff;}
+  tr:nth-child(even) td{background:#fafafa;}
+  .golden td{background:#fff3d6 !important;font-weight:600;}
+
+  /* arch diagram */
+  .arch{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;background:var(--gray);padding:22px;border-radius:10px;margin-top:8px;}
+  .node{
+    background:var(--aws-dark);color:#fff;padding:12px 14px;border-radius:8px;
+    text-align:center;font-size:.82rem;min-width:108px;font-weight:600;
+  }
+  .node.orange{background:var(--aws-orange);}
+  .node small{display:block;font-weight:400;font-size:.7rem;opacity:.85;margin-top:3px;}
+  .arrow{color:var(--aws-orange);font-size:1.6rem;font-weight:bold;}
+  .col{display:flex;flex-direction:column;gap:8px;}
+  .arch-note{font-size:.82rem;color:#666;text-align:center;margin-top:10px;}
+
+  /* traps */
+  .trap{background:var(--gray);border-radius:8px;padding:14px 16px;margin:10px 0;border-left:4px solid var(--red);}
+  .trap .err{color:var(--red);font-weight:600;}
+  .trap .fix{color:var(--green);font-weight:600;}
+  .trap .arrowt{color:var(--aws-orange);font-weight:bold;}
+
+  /* test */
+  .question{background:var(--gray);border-radius:10px;padding:16px 18px;margin:14px 0;}
+  .question p.q{font-weight:600;margin-bottom:10px;}
+  .opt{
+    display:block;background:#fff;border:1px solid #ccc;border-radius:6px;
+    padding:9px 12px;margin:6px 0;cursor:pointer;transition:.15s;font-size:.92rem;
+  }
+  .opt:hover{border-color:var(--aws-orange);}
+  .opt.correct{background:#d8f5e3;border-color:var(--green);}
+  .opt.wrong{background:#fcdada;border-color:var(--red);}
+  .opt.disabled{pointer-events:none;}
+  .explain{margin-top:8px;font-size:.86rem;background:#fff;border-left:4px solid var(--aws-orange);padding:8px 12px;border-radius:5px;display:none;}
+  #score{font-size:1.15rem;font-weight:700;margin:16px 0;text-align:center;padding:14px;border-radius:10px;background:var(--aws-dark);color:#fff;}
+  footer{margin:40px 0 12px;text-align:center;color:#999;font-size:.8rem;}
+</style>
+</head>
+<body>
+
+<!-- 1. CABECERA -->
+<header>
+  <h1>Amazon EventBridge</h1>
+  <div class="subtitle">Antes llamado <em>CloudWatch Events</em> — Bus de eventos serverless de AWS</div>
+  <span class="badge">Dominio 1 · Development with AWS Services</span>
+
+  <div class="progress-wrap">
+    <div class="progress-bar" id="pbar" title="Click para fijar % de estudio">
+      <div class="progress-fill" id="pfill"></div>
+    </div>
+    <div class="progress-label">
+      <span id="ptext">Progreso: 0% estudiado</span>
+      <span>
+        <button class="btn" id="pplus">+25%</button>
+        <button class="btn" id="preset" style="background:var(--aws-dark)">Reset</button>
+      </span>
+    </div>
+  </div>
+</header>
+
+<!-- 2. QUE ES -->
+<section>
+  <h2>¿Qué es? (30 segundos)</h2>
+  <div class="qcard">
+    Servicio <strong>serverless</strong> que conecta aplicaciones usando <strong>eventos</strong>. Reacciona a algo que pasa en AWS
+    (un patrón de evento) o lanza tareas <strong>programadas (Cron / Schedule)</strong>, y enruta esos eventos hacia más de
+    18 destinos AWS (Lambda, SQS, SNS, Step Functions…).
+    <div class="analogy">
+      🚍 Analogía: es la <strong>centralita de un edificio</strong>. Cada vez que pasa algo (alguien entra, suena la alarma,
+      son las 3 PM), la centralita escucha el aviso, comprueba sus reglas y manda a la persona correcta a actuar.
+      No hace el trabajo; <strong>avisa y enruta</strong>.
+    </div>
+  </div>
+</section>
+
+<!-- 3. CASOS DE USO -->
+<section>
+  <h2>Casos de uso clave (para el examen)</h2>
+  <ul class="cases">
+    <li><strong>Cron / tareas programadas serverless:</strong> disparar una Lambda cada hora, lanzar una tarea ECS cada 1 h para batch processing. ("Schedule").</li>
+    <li><strong>Reaccionar a un servicio AWS:</strong> build de CodeBuild falla → notificar; instancia EC2 cambia de estado; objeto subido a S3. ("Event Pattern").</li>
+    <li><strong>Interceptar llamadas API vía CloudTrail:</strong> alguien hace <em>DeleteTable</em> o <em>AuthorizeSecurityGroupIngress</em> → enviar alerta SNS.</li>
+    <li><strong>Alertar sobre Root user sign-in:</strong> detectar login del usuario Root → SNS con email.</li>
+    <li><strong>Agregar eventos de varias cuentas:</strong> centralizar eventos de toda la Organización en un único Event Bus mediante Resource-based Policy.</li>
+  </ul>
+</section>
+
+<!-- 4. CONCEPTOS CLAVE -->
+<section>
+  <h2>Conceptos clave &amp; límites</h2>
+  <table>
+    <thead><tr><th>Parámetro</th><th>Valor</th><th>Por qué importa en el examen</th></tr></thead>
+    <tbody>
+      <tr><td>Nombre antiguo</td><td>CloudWatch Events</td><td>El examen usa ambos nombres como sinónimos. Es el MISMO servicio.</td></tr>
+      <tr><td>2 tipos de regla</td><td>Schedule (Cron/Rate) · Event Pattern</td><td>Schedule = tiempo; Event Pattern = reacción a un servicio.</td></tr>
+      <tr><td>Default Event Bus</td><td>Eventos de servicios AWS</td><td>Bus por defecto que recibe los eventos nativos de AWS.</td></tr>
+      <tr><td>Partner Event Bus</td><td>SaaS (Datadog, Zendesk…)</td><td>Recibe eventos de partners SaaS externos.</td></tr>
+      <tr><td>Custom Event Bus</td><td>Tus propias apps</td><td>Para eventos de aplicaciones propias (PutEvents).</td></tr>
+      <tr><td>Resource-based Policy</td><td>Acceso cross-account / cross-region</td><td>Permite que OTRAS cuentas envíen/lean eventos. Clave para agregación multi-cuenta.</td></tr>
+      <tr><td>Archive</td><td>Todos o filtrados, indefinido o por periodo</td><td>Se pueden archivar eventos enviados a un bus.</td></tr>
+      <tr><td>Replay</td><td>Reproducir eventos archivados</td><td>Reenviar eventos pasados para reprocesar.</td></tr>
+      <tr><td>Schema Registry</td><td>Infiere y versiona el esquema</td><td>Analiza el bus, genera código para tu app, esquemas versionados.</td></tr>
+      <tr><td>Filtrado JSON</td><td>Reglas sobre metadata</td><td>Filtra por contenido del evento (nombre objeto, tamaño…) antes de enrutar.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 5. VS SERVICIOS -->
+<section>
+  <h2>VS servicios similares</h2>
+  <table>
+    <thead><tr><th>Servicio</th><th>Qué hace</th><th>Cuándo elegirlo</th></tr></thead>
+    <tbody>
+      <tr><td><strong>EventBridge</strong></td><td>Bus de eventos: reacciona a patrones o programa Cron, enruta a 18+ destinos</td><td>Routing de eventos, Cron serverless, filtrado, multi-cuenta, archive/replay.</td></tr>
+      <tr><td>SNS</td><td>Pub/Sub: 1 mensaje → N suscriptores</td><td>Fan-out simple de notificaciones. Sin reglas de patrón ni Cron.</td></tr>
+      <tr><td>SQS</td><td>Cola: desacopla y guarda mensajes</td><td>Buffer/cola de trabajo entre productores y consumidores.</td></tr>
+      <tr><td>Step Functions</td><td>Orquestador de workflows (estados)</td><td>Coordinar pasos secuenciales. Suele ser DESTINO de EventBridge.</td></tr>
+      <tr><td>CloudWatch Alarms</td><td>Umbrales sobre métricas</td><td>Disparar cuando una métrica cruza un threshold.</td></tr>
+      <tr class="golden"><td colspan="3">🏆 <strong>Regla de oro:</strong> ¿"reaccionar a un evento de un servicio AWS" o "ejecutar algo en un horario/Cron"? → <strong>EventBridge</strong>. ¿"intercept API call"? → EventBridge + CloudTrail.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 6. ARQUITECTURA -->
+<section>
+  <h2>Arquitectura típica</h2>
+  <div class="arch">
+    <div class="col">
+      <div class="node">Fuente<small>EC2 / S3 / CodeBuild</small></div>
+      <div class="node">CloudTrail<small>cualquier API call</small></div>
+      <div class="node orange">Schedule<small>Cron / cada 1h</small></div>
+    </div>
+    <span class="arrow">➜</span>
+    <div class="node orange" style="min-width:140px">Amazon EventBridge<small>Filtra eventos (regla JSON)</small></div>
+    <span class="arrow">➜</span>
+    <div class="col">
+      <div class="node">Lambda</div>
+      <div class="node">SQS / SNS</div>
+      <div class="node">Step Functions / ECS</div>
+    </div>
+  </div>
+  <p class="arch-note">Flujo: una fuente emite un evento → EventBridge aplica la regla (patrón o schedule) y filtra → enruta al destino que actúa.</p>
+
+  <div class="arch" style="margin-top:14px">
+    <div class="node">CloudTrail<small>DeleteTable API</small></div>
+    <span class="arrow">➜</span>
+    <div class="node orange">EventBridge<small>Event Pattern</small></div>
+    <span class="arrow">➜</span>
+    <div class="node">SNS<small>email al admin</small></div>
+  </div>
+  <p class="arch-note">Patrón "Intercept API Calls": CloudTrail registra la llamada → EventBridge la detecta → alerta SNS.</p>
+</section>
+
+<!-- 7. TRAMPAS -->
+<section>
+  <h2>Trampas frecuentes</h2>
+
+  <div class="trap">
+    <span class="err">ERROR:</span> "EventBridge y CloudWatch Events son servicios distintos."
+    <span class="arrowt">→</span> <span class="fix">CORRECCIÓN:</span> Son el <strong>MISMO servicio</strong>. EventBridge es el nombre nuevo de CloudWatch Events; en el examen aparecen indistintamente.
+  </div>
+
+  <div class="trap">
+    <span class="err">ERROR:</span> "Para un Cron job serverless cada hora uso CloudWatch Alarms / Lambda con timer interno."
+    <span class="arrowt">→</span> <span class="fix">CORRECCIÓN:</span> Usa <strong>EventBridge Schedule (Cron/Rate)</strong> para disparar la Lambda. Es el patrón estándar de Cron serverless.
+  </div>
+
+  <div class="trap">
+    <span class="err">ERROR:</span> "Para detectar una llamada API concreta (ej. DeleteTable) configuro EventBridge solo."
+    <span class="arrowt">→</span> <span class="fix">CORRECCIÓN:</span> Necesitas <strong>CloudTrail + EventBridge</strong>: CloudTrail captura la API call y EventBridge reacciona al evento.
+  </div>
+
+  <div class="trap">
+    <span class="err">ERROR:</span> "Para que otra cuenta AWS mande eventos a mi bus uso un rol IAM."
+    <span class="arrowt">→</span> <span class="fix">CORRECCIÓN:</span> Se usa una <strong>Resource-based Policy</strong> en el Event Bus para permitir cross-account / cross-region.
+  </div>
+
+  <div class="trap">
+    <span class="err">ERROR:</span> "EventBridge no puede reprocesar eventos antiguos."
+    <span class="arrowt">→</span> <span class="fix">CORRECCIÓN:</span> Con <strong>Archive + Replay</strong> sí: archivas eventos (indefinido o por periodo) y los reproduces después.
+  </div>
+</section>
+
+<!-- 8. MINI TEST -->
+<section>
+  <h2>Mini-Test (5 preguntas)</h2>
+  <div id="quiz"></div>
+  <div id="score" style="display:none"></div>
+  <div style="text-align:center"><button class="btn" id="resetTest" style="background:var(--aws-dark)">Reset Test</button></div>
+</section>
+
+<footer>Ficha de estudio DVA-C02 · Amazon EventBridge · basado en slides de Stephane Maarek</footer>
+
+<script>
+/* ---------- PROGRESS BAR ---------- */
+const PKEY='eventbridge_progress_v1';
+const pfill=document.getElementById('pfill');
+const ptext=document.getElementById('ptext');
+const pbar=document.getElementById('pbar');
+function setProgress(v){
+  v=Math.max(0,Math.min(100,Math.round(v)));
+  pfill.style.width=v+'%';
+  ptext.textContent='Progreso: '+v+'% estudiado';
+  localStorage.setItem(PKEY,v);
+}
+setProgress(parseInt(localStorage.getItem(PKEY)||'0',10));
+pbar.addEventListener('click',e=>{
+  const r=pbar.getBoundingClientRect();
+  setProgress(((e.clientX-r.left)/r.width)*100);
+});
+document.getElementById('pplus').addEventListener('click',()=>{
+  let v=parseInt(localStorage.getItem(PKEY)||'0',10);
+  setProgress(v>=100?0:v+25);
+});
+document.getElementById('preset').addEventListener('click',()=>setProgress(0));
+
+/* ---------- QUIZ ---------- */
+const QKEY='eventbridge_test_v1';
+const questions=[
+ {
+  q:"A developer needs to run a Lambda function automatically every hour to perform a cleanup task, with no servers to manage. Which AWS service should be used?",
+  opts:[
+    "Amazon EventBridge Schedule (Cron/Rate)",
+    "Amazon SQS delay queues",
+    "AWS Step Functions wait state",
+    "Amazon CloudWatch Alarms"
+  ],
+  a:0,
+  e:"EventBridge (formerly CloudWatch Events) supports Schedule rules (Cron/Rate) to trigger a Lambda function on a fixed interval — the standard serverless Cron pattern."
+ },
+ {
+  q:"A security team wants to be alerted whenever someone calls the DeleteTable API on DynamoDB. What is the correct setup?",
+  opts:[
+    "Enable DynamoDB Streams and process with Lambda",
+    "Use CloudTrail to capture the API call and an EventBridge rule to trigger SNS",
+    "Create a CloudWatch Alarm on the DeleteTable metric",
+    "Use a Resource-based Policy on the DynamoDB table"
+  ],
+  a:1,
+  e:"CloudTrail logs the API call; an EventBridge Event Pattern rule reacts to it and triggers an SNS notification. This is the 'Intercept API Calls' pattern."
+ },
+ {
+  q:"A company wants to aggregate EventBridge events from multiple AWS accounts into a single central Event Bus. What enables cross-account access to that bus?",
+  opts:[
+    "An IAM user with access keys shared across accounts",
+    "A VPC peering connection between accounts",
+    "A Resource-based Policy on the Event Bus",
+    "AWS Organizations SCPs only"
+  ],
+  a:2,
+  e:"Event buses can be accessed by other AWS accounts using Resource-based Policies, allowing multi-account event aggregation in one central bus/region."
+ },
+ {
+  q:"Which statement about Amazon EventBridge is TRUE?",
+  opts:[
+    "It is a brand-new service unrelated to CloudWatch Events",
+    "It can only trigger Lambda functions",
+    "It was formerly known as CloudWatch Events and can route to 18+ AWS destinations",
+    "It cannot run scheduled (Cron) jobs"
+  ],
+  a:2,
+  e:"EventBridge is the new name for CloudWatch Events. It supports both Schedule and Event Pattern rules and routes events to over 18 AWS service destinations."
+ },
+ {
+  q:"A team needs to reprocess events that were sent to an event bus weeks ago, and also have their application generate code that understands the event structure. Which two EventBridge features apply?",
+  opts:[
+    "Archive & Replay, plus Schema Registry",
+    "Dead-letter Queue, plus Lambda layers",
+    "S3 Event Notifications, plus Kinesis Firehose",
+    "Partner Event Bus, plus VPC endpoints"
+  ],
+  a:0,
+  e:"Archive lets you store events and Replay reprocesses them. The Schema Registry infers and versions the event schema and generates code for your application."
+ }
+];
+
+const quizEl=document.getElementById('quiz');
+const scoreEl=document.getElementById('score');
+let state=JSON.parse(localStorage.getItem(QKEY)||'{}'); // {idx:selected}
+
+function render(){
+  quizEl.innerHTML='';
+  questions.forEach((item,i)=>{
+    const d=document.createElement('div');
+    d.className='question';
+    let html='<p class="q">'+(i+1)+'. '+item.q+'</p>';
+    item.opts.forEach((o,j)=>{
+      html+='<div class="opt" data-q="'+i+'" data-o="'+j+'">'+String.fromCharCode(65+j)+') '+o+'</div>';
+    });
+    html+='<div class="explain" id="exp'+i+'">'+item.e+'</div>';
+    d.innerHTML=html;
+    quizEl.appendChild(d);
+  });
+  // restore answered
+  Object.keys(state).forEach(i=>applyAnswer(parseInt(i,10),state[i]));
+  updateScore();
+}
+
+function applyAnswer(i,sel){
+  const correct=questions[i].a;
+  const opts=quizEl.querySelectorAll('.opt[data-q="'+i+'"]');
+  opts.forEach(o=>{
+    o.classList.add('disabled');
+    const j=parseInt(o.dataset.o,10);
+    if(j===correct)o.classList.add('correct');
+    if(j===sel&&sel!==correct)o.classList.add('wrong');
+  });
+  document.getElementById('exp'+i).style.display='block';
+}
+
+quizEl.addEventListener('click',e=>{
+  const t=e.target.closest('.opt');
+  if(!t||t.classList.contains('disabled'))return;
+  const i=parseInt(t.dataset.q,10), j=parseInt(t.dataset.o,10);
+  if(state[i]!==undefined)return;
+  state[i]=j;
+  localStorage.setItem(QKEY,JSON.stringify(state));
+  applyAnswer(i,j);
+  updateScore();
+});
+
+function updateScore(){
+  const answered=Object.keys(state).length;
+  if(answered===0){scoreEl.style.display='none';return;}
+  let correct=0;
+  Object.keys(state).forEach(i=>{if(state[i]===questions[i].a)correct++;});
+  scoreEl.style.display='block';
+  let msg='Aciertos: '+correct+' / '+questions.length;
+  if(answered===questions.length){
+    if(correct===questions.length)msg+='  🏆 ¡Perfecto! EventBridge dominado.';
+    else if(correct>=3)msg+='  👍 Bien, repasa las trampas.';
+    else msg+='  📚 Repasa la ficha y reintenta.';
+  }else{
+    msg+='  ('+answered+'/'+questions.length+' respondidas)';
+  }
+  scoreEl.textContent=msg;
+}
+
+document.getElementById('resetTest').addEventListener('click',()=>{
+  state={};localStorage.removeItem(QKEY);render();
+});
+
+render();
+</script>
+</body>
+</html>

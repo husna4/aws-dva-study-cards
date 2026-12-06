@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amazon ElastiCache – DVA-C02 Study Card</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f7fa; color: #232F3E; line-height: 1.6; }
+  a { color: #FF9900; }
+
+  /* ── HEADER ── */
+  header { background: #232F3E; color: #fff; padding: 24px 32px 16px; }
+  header h1 { font-size: 2rem; color: #FF9900; letter-spacing: .5px; }
+  .badge { display: inline-block; background: #FF9900; color: #232F3E; font-size: .75rem;
+           font-weight: 700; padding: 3px 10px; border-radius: 12px; margin: 6px 0 14px; text-transform: uppercase; }
+
+  /* progress bar */
+  .prog-wrap { margin-top: 10px; }
+  .prog-label { font-size: .8rem; color: #aaa; margin-bottom: 4px; }
+  .prog-track { background: #3d4f60; border-radius: 8px; height: 18px; cursor: pointer; position: relative; user-select: none; }
+  .prog-fill  { background: #FF9900; height: 100%; border-radius: 8px; transition: width .3s; pointer-events: none; }
+  .prog-pct   { position: absolute; right: 8px; top: 0; font-size: .72rem; color: #fff; line-height: 18px; }
+  .prog-btn   { background: #FF9900; border: none; color: #232F3E; font-weight: 700; padding: 4px 14px;
+                border-radius: 6px; cursor: pointer; margin-top: 6px; font-size: .8rem; }
+
+  /* ── SECTIONS ── */
+  .container { max-width: 900px; margin: 0 auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 24px; }
+  .card { background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.08); overflow: hidden; }
+  .card-head { background: #232F3E; color: #FF9900; padding: 10px 20px; font-size: 1rem; font-weight: 700; letter-spacing: .3px; }
+  .card-body { padding: 20px; }
+
+  /* ── QUÉ ES ── */
+  .definition { font-size: 1.05rem; margin-bottom: 12px; }
+  .analogy { background: #fff8ee; border-left: 4px solid #FF9900; padding: 10px 14px; border-radius: 4px; font-style: italic; }
+
+  /* ── CASOS ── */
+  .casos { list-style: none; }
+  .casos li { padding: 8px 0; border-bottom: 1px solid #f0f0f0; display: flex; gap: 10px; align-items: flex-start; }
+  .casos li:last-child { border: none; }
+  .caso-icon { font-size: 1.1rem; flex-shrink: 0; }
+
+  /* ── TABLES ── */
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th { background: #232F3E; color: #FF9900; padding: 8px 12px; text-align: left; }
+  td { padding: 8px 12px; border-bottom: 1px solid #eee; vertical-align: top; }
+  tr:last-child td { border: none; }
+  tr:nth-child(even) td { background: #fafafa; }
+  .golden { background: #fff8ee !important; font-weight: 700; }
+  .golden td { background: transparent !important; }
+
+  /* ── REDIS VS MEMCACHED ── */
+  .rvm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .rvm-box { border-radius: 8px; padding: 14px; }
+  .rvm-redis { background: #fff0e0; border: 2px solid #FF9900; }
+  .rvm-mem   { background: #e8f4f8; border: 2px solid #4a90d9; }
+  .rvm-box h3 { font-size: .9rem; font-weight: 700; margin-bottom: 8px; }
+  .rvm-box ul { padding-left: 16px; font-size: .88rem; }
+  .rvm-box li { margin-bottom: 4px; }
+
+  /* ── ARQUITECTURA ── */
+  .arch { display: flex; align-items: center; justify-content: center; gap: 0; flex-wrap: wrap; padding: 10px 0; }
+  .arch-box { background: #232F3E; color: #fff; border-radius: 8px; padding: 10px 16px; text-align: center; font-size: .82rem; font-weight: 600; min-width: 100px; }
+  .arch-box.orange { background: #FF9900; color: #232F3E; }
+  .arch-box.blue   { background: #1a6fa8; }
+  .arch-arrow { color: #FF9900; font-size: 1.4rem; padding: 0 4px; }
+  .arch-label { font-size: .7rem; opacity: .85; margin-top: 3px; font-weight: 400; }
+  .arch-row { display: flex; flex-direction: column; align-items: center; }
+  .arch-col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .arch-note { font-size: .78rem; color: #666; text-align: center; margin-top: 14px; font-style: italic; }
+
+  /* ── TRAMPAS ── */
+  .trampa { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
+            padding: 10px 0; border-bottom: 1px solid #eee; }
+  .trampa:last-child { border: none; }
+  .err { background: #fdecea; border-radius: 6px; padding: 8px 12px; font-size: .87rem; color: #c0392b; }
+  .ok  { background: #e8f5e9; border-radius: 6px; padding: 8px 12px; font-size: .87rem; color: #1b5e20; }
+  .arrow-fix { color: #FF9900; font-size: 1.2rem; text-align: center; }
+
+  /* ── MINI-TEST ── */
+  .quiz-q { margin-bottom: 20px; }
+  .quiz-q p { font-weight: 600; margin-bottom: 8px; }
+  .quiz-opt { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 6px; cursor: pointer; padding: 6px 10px; border-radius: 6px; border: 1px solid #ddd; transition: background .15s; }
+  .quiz-opt:hover { background: #fff8ee; }
+  .quiz-opt.correct { background: #e8f5e9 !important; border-color: #4caf50; }
+  .quiz-opt.wrong   { background: #fdecea !important; border-color: #f44336; }
+  .quiz-opt.disabled { pointer-events: none; }
+  .quiz-opt input   { margin-top: 3px; }
+  .quiz-explanation { display: none; background: #f0f7ff; border-left: 3px solid #1a6fa8; padding: 8px 12px; margin-top: 6px; font-size: .87rem; border-radius: 4px; }
+  .quiz-score { background: #232F3E; color: #FF9900; text-align: center; font-size: 1.1rem; font-weight: 700;
+                padding: 14px; border-radius: 8px; margin-top: 16px; display: none; }
+  .quiz-btn { background: #FF9900; border: none; color: #232F3E; font-weight: 700; padding: 8px 22px;
+              border-radius: 6px; cursor: pointer; font-size: .9rem; margin-top: 8px; }
+  .quiz-btn:hover { background: #e68900; }
+
+  @media (max-width: 600px) {
+    .rvm-grid { grid-template-columns: 1fr; }
+    .trampa { grid-template-columns: 1fr; }
+    .arrow-fix { transform: rotate(90deg); }
+    .arch { gap: 4px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 1 – HEADER
+══════════════════════════════════════════════ -->
+<header>
+  <h1>Amazon ElastiCache</h1>
+  <div class="badge">Dominio: Development with AWS Services</div>
+  <div class="prog-wrap">
+    <div class="prog-label">Progreso de estudio</div>
+    <div class="prog-track" id="progTrack" title="Haz clic para ajustar progreso">
+      <div class="prog-fill" id="progFill" style="width:0%"></div>
+      <span class="prog-pct" id="progPct">0%</span>
+    </div>
+    <button class="prog-btn" id="progBtn">+25%</button>
+  </div>
+</header>
+
+<div class="container">
+
+<!-- ══════════════════════════════════════════════
+     SECTION 2 – QUÉ ES (30s)
+══════════════════════════════════════════════ -->
+<div class="card">
+  <div class="card-head">¿Qué es? (30 segundos)</div>
+  <div class="card-body">
+    <p class="definition">
+      ElastiCache es Redis o Memcached gestionado por AWS: bases de datos <strong>en memoria</strong>
+      con altísimo rendimiento y baja latencia. Reduce la carga sobre RDS en workloads de lectura intensiva
+      y hace la aplicación <strong>sin estado</strong>. AWS se encarga de parches, configuración,
+      monitoreo, failover y backups — pero requiere <strong>cambios importantes en el código</strong> de la app.
+    </p>
+    <div class="analogy">
+      <strong>Analogía:</strong> Es como la <em>pizarra borrable</em> justo al lado del chef (tu app).
+      En lugar de bajar cada vez al almacén (RDS/base de datos), el chef consulta la pizarra primero.
+      Si la respuesta está ahí → rapidísimo. Si no → baja al almacén, anota en la pizarra, y la próxima vez no baja.
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 3 – CASOS DE USO CLAVE
+══════════════════════════════════════════════ -->
+<div class="card">
+  <div class="card-head">Casos de uso clave (para el examen)</div>
+  <div class="card-body">
+    <ul class="casos">
+      <li>
+        <span class="caso-icon">🗄️</span>
+        <div><strong>DB Cache (Lazy Loading):</strong> App lee de ElastiCache primero; si falla (cache miss), lee de RDS y escribe en caché. Elige esto cuando quieras aliviar carga de lectura sobre una DB relacional.</div>
+      </li>
+      <li>
+        <span class="caso-icon">🔐</span>
+        <div><strong>Session Store:</strong> La app escribe la sesión del usuario en ElastiCache. Cualquier instancia puede leerla → app queda sin estado. Elige esto para escalar horizontalmente sin sesiones pegajosas.</div>
+      </li>
+      <li>
+        <span class="caso-icon">🏆</span>
+        <div><strong>Leaderboards en tiempo real:</strong> Redis <em>Sorted Sets</em> permiten ranking ordenado instantáneo. Elige Redis cuando el examen mencione clasificaciones o rankings.</div>
+      </li>
+      <li>
+        <span class="caso-icon">⚡</span>
+        <div><strong>Reducir latencia de lectura:</strong> Cualquier workload de alta frecuencia de lectura con datos que no cambian constantemente. Elige ElastiCache cuando la pregunta mencione "millisecond latency" + "relieve RDS".</div>
+      </li>
+      <li>
+        <span class="caso-icon">🔁</span>
+        <div><strong>Write-Through con RDS:</strong> Actualizar caché en cada escritura a DB. Elige esto cuando el examen pida que los datos en caché nunca estén desactualizados.</div>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 4 – CONCEPTOS CLAVE & LÍMITES
+══════════════════════════════════════════════ -->
+<div class="card">
+  <div class="card-head">Conceptos clave &amp; límites</div>
+  <div class="card-body">
+
+    <h3 style="margin-bottom:8px;font-size:.95rem;color:#232F3E;">Redis vs Memcached</h3>
+    <div class="rvm-grid">
+      <div class="rvm-box rvm-redis">
+        <h3 style="color:#FF9900;">Redis</h3>
+        <ul>
+          <li>Multi-AZ con Auto-Failover</li>
+          <li>Read Replicas → alta disponibilidad</li>
+          <li>Durabilidad: AOF persistence</li>
+          <li>Backup y restore</li>
+          <li>Soporta Sets y <strong>Sorted Sets</strong></li>
+        </ul>
+      </div>
+      <div class="rvm-box rvm-mem">
+        <h3 style="color:#1a6fa8;">Memcached</h3>
+        <ul>
+          <li>Multi-nodo: sharding (particionado)</li>
+          <li>Sin alta disponibilidad (sin replicación)</li>
+          <li>No persistente</li>
+          <li>Backup/restore (solo Serverless)</li>
+          <li>Arquitectura multi-threaded</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin:14px 0 8px;font-size:.95rem;color:#232F3E;">Estrategias de caché</h3>
+    <table>
+      <thead><tr><th>Parámetro</th><th>Valor / Comportamiento</th><th>Por qué importa en el examen</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Lazy Loading</strong><br><small>(Cache-Aside)</small></td>
+          <td>Leer caché → miss → leer DB → escribir caché<br>3 viajes de red en miss</td>
+          <td>Datos pueden quedar <em>stale</em>; nodo caído solo añade latencia, no rompe la app</td>
+        </tr>
+        <tr>
+          <td><strong>Write Through</strong></td>
+          <td>Escribir DB + escribir caché simultáneamente<br>2 llamadas por escritura</td>
+          <td>Datos nunca stale; cache churn si se escribe más de lo que se lee</td>
+        </tr>
+        <tr>
+          <td><strong>TTL (Time-to-live)</strong></td>
+          <td>Segundos → días; configurable por clave</td>
+          <td>Siempre buena idea excepto con Write-Through. Controla frescura de datos</td>
+        </tr>
+        <tr>
+          <td><strong>Eviction (LRU)</strong></td>
+          <td>Automático cuando memoria llena; elimina clave menos usada recientemente</td>
+          <td>Muchas evictions = señal de que hay que escalar up/out el nodo</td>
+        </tr>
+        <tr>
+          <td><strong>Cache miss penalty</strong></td>
+          <td>Lazy Loading: 3 round trips (check cache, read DB, write cache)</td>
+          <td>Primer acceso siempre lento; datos nuevos no están en caché hasta primer acceso</td>
+        </tr>
+        <tr>
+          <td><strong>Código de la app</strong></td>
+          <td>Cambios <strong>pesados</strong> obligatorios</td>
+          <td>ElastiCache NO es transparente como RDS Proxy; el dev debe implementar la lógica de caché</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 5 – VS SERVICIOS SIMILARES
+══════════════════════════════════════════════ -->
+<div class="card">
+  <div class="card-head">VS Servicios similares</div>
+  <div class="card-body">
+    <table>
+      <thead>
+        <tr>
+          <th>Servicio</th>
+          <th>Tipo</th>
+          <th>Persistencia</th>
+          <th>Uso principal</th>
+          <th>Cuándo elegir</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>ElastiCache (Redis)</strong></td>
+          <td>In-memory cache</td>
+          <td>Opcional (AOF)</td>
+          <td>Cache de DB, sesiones, leaderboards</td>
+          <td>Reduce carga RDS, sesiones compartidas, sorted sets</td>
+        </tr>
+        <tr>
+          <td><strong>ElastiCache (Memcached)</strong></td>
+          <td>In-memory cache</td>
+          <td>No</td>
+          <td>Cache simple, sharding</td>
+          <td>Sharding horizontal, multi-thread, sin HA requerida</td>
+        </tr>
+        <tr>
+          <td><strong>DAX (DynamoDB Accelerator)</strong></td>
+          <td>Cache dedicado a DynamoDB</td>
+          <td>No</td>
+          <td>Cache de objetos individuales, Query/Scan</td>
+          <td>DynamoDB es tu DB → usa DAX (sin cambio de código)</td>
+        </tr>
+        <tr>
+          <td><strong>DynamoDB</strong></td>
+          <td>NoSQL serverless</td>
+          <td>Sí (durable)</td>
+          <td>Session store serverless, clave-valor</td>
+          <td>Necesitas serverless + durabilidad para sesiones</td>
+        </tr>
+        <tr>
+          <td><strong>MemoryDB for Redis</strong></td>
+          <td>Base de datos primaria en memoria</td>
+          <td>Sí (Multi-AZ transactional log)</td>
+          <td>App que necesita velocidad Redis + durabilidad de DB</td>
+          <td>Necesitas Redis como DB principal (no solo caché)</td>
+        </tr>
+        <tr class="golden">
+          <td colspan="5">
+            <strong>Regla de oro para el examen:</strong>
+            RDS/Aurora con alta lectura → ElastiCache (Redis o Memcached).
+            DynamoDB lento → DAX.
+            Sesiones + serverless → DynamoDB.
+            Redis como DB primaria durable → MemoryDB for Redis.
+            Sorted Sets / leaderboards → Redis obligatorio.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 6 – ARQUITECTURA TÍPICA
+══════════════════════════════════════════════ -->
+<div class="card">
+  <div class="card-head">Arquitectura típica</div>
+  <div class="card-body">
+
+    <p style="font-size:.88rem;font-weight:600;color:#555;margin-bottom:12px;">Patrón 1: DB Cache (Lazy Loading)</p>
+    <div class="arch">
+      <div class="arch-row">
+        <div class="arch-box orange">App / EC2<div class="arch-label">Auto Scaling Group</div></div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-row">
+        <div class="arch-box" style="background:#FF9900;color:#232F3E;">ElastiCache<div class="arch-label">Redis / Memcached</div></div>
+      </div>
+      <div class="arch-col" style="gap:4px;margin:0 4px;">
+        <div style="font-size:.72rem;color:#888;">HIT ↑</div>
+        <div class="arch-arrow" style="transform:rotate(0);">⇄</div>
+        <div style="font-size:.72rem;color:#c0392b;">MISS ↓</div>
+      </div>
+      <div class="arch-row">
+        <div class="arch-box blue">Amazon RDS<div class="arch-label">MySQL / PostgreSQL</div></div>
+      </div>
+    </div>
+    <div class="arch-note">
+      Cache HIT → respuesta inmediata desde ElastiCache.<br>
+      Cache MISS → lee RDS (3 viajes) → escribe en caché para próxima vez.<br>
+      Requiere estrategia de invalidación para evitar datos stale.
+    </div>
+
+    <hr style="margin:20px 0;border-color:#eee;">
+
+    <p style="font-size:.88rem;font-weight:600;color:#555;margin-bottom:12px;">Patrón 2: User Session Store (App sin estado)</p>
+    <div class="arch" style="gap:4px;">
+      <div class="arch-row">
+        <div class="arch-box orange">App instancia A<div class="arch-label">escribe sesión →</div></div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box" style="background:#FF9900;color:#232F3E;min-width:120px;">ElastiCache<div class="arch-label">session store</div></div>
+      <div class="arch-arrow">←</div>
+      <div class="arch-row">
+        <div class="arch-box orange">App instancia B<div class="arch-label">← lee sesión</div></div>
+      </div>
+    </div>
+    <div class="arch-note">
+      Usuario se loguea en instancia A → sesión en ElastiCache.<br>
+      Siguiente request va a instancia B → lee ElastiCache → usuario ya logueado.<br>
+      App completamente stateless. Escala horizontal sin sticky sessions.
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 7 – TRAMPAS FRECUENTES
+══════════════════════════════════════════════ -->
+<div class="card">
+  <div class="card-head">Trampas frecuentes</div>
+  <div class="card-body">
+
+    <div class="trampa">
+      <div class="err">❌ "Memcached tiene alta disponibilidad con Multi-AZ y failover automático"</div>
+      <div class="arrow-fix">→</div>
+      <div class="ok">✅ Solo Redis tiene Multi-AZ + Auto-Failover. Memcached = sharding sin HA.</div>
+    </div>
+
+    <div class="trampa">
+      <div class="err">❌ "Lazy Loading mantiene el caché siempre actualizado, nunca hay datos stale"</div>
+      <div class="arrow-fix">→</div>
+      <div class="ok">✅ Lazy Loading puede servir datos stale. Write-Through es el que garantiza datos frescos en caché.</div>
+    </div>
+
+    <div class="trampa">
+      <div class="err">❌ "Usar DAX para acelerar una app con RDS"</div>
+      <div class="arrow-fix">→</div>
+      <div class="ok">✅ DAX es exclusivo de DynamoDB. Para RDS → ElastiCache. No son intercambiables.</div>
+    </div>
+
+    <div class="trampa">
+      <div class="err">❌ "MemoryDB for Redis y ElastiCache Redis son lo mismo"</div>
+      <div class="arrow-fix">→</div>
+      <div class="ok">✅ ElastiCache = caché delante de otra DB. MemoryDB = base de datos primaria durable con 160M req/s y Multi-AZ transactional log.</div>
+    </div>
+
+    <div class="trampa">
+      <div class="err">❌ "ElastiCache no requiere cambios en el código de la aplicación"</div>
+      <div class="arrow-fix">→</div>
+      <div class="ok">✅ El PDF lo indica explícitamente: "Using ElastiCache involves heavy application code changes". La app debe implementar la lógica de caché.</div>
+    </div>
+
+    <div class="trampa">
+      <div class="err">❌ "Con Write-Through no hace falta TTL"</div>
+      <div class="arrow-fix">→</div>
+      <div class="ok">✅ Sin TTL + Write-Through → cache churn (datos escritos que nunca se leen ocupan memoria). Combina con Lazy Loading para datos fríos.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 8 – MINI-TEST (English)
+══════════════════════════════════════════════ -->
+<div class="card">
+  <div class="card-head">Mini-Test (5 questions)</div>
+  <div class="card-body">
+    <div id="quizContainer"></div>
+    <button class="quiz-btn" id="resetBtn" style="display:none;">Reset Test</button>
+    <div class="quiz-score" id="quizScore"></div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// ── Progress bar ──────────────────────────────────────────
+const PROG_KEY = 'elasticache_progress_v1';
+const fill  = document.getElementById('progFill');
+const pct   = document.getElementById('progPct');
+const track = document.getElementById('progTrack');
+const btn   = document.getElementById('progBtn');
+
+function setProgress(p) {
+  p = Math.max(0, Math.min(100, p));
+  fill.style.width = p + '%';
+  pct.textContent  = p + '%';
+  localStorage.setItem(PROG_KEY, p);
+  btn.textContent = p >= 100 ? 'Reset' : '+25%';
+}
+(function initProgress() { setProgress(parseInt(localStorage.getItem(PROG_KEY) || '0', 10)); })();
+
+track.addEventListener('click', function(e) {
+  const rect = track.getBoundingClientRect();
+  const ratio = (e.clientX - rect.left) / rect.width;
+  setProgress(Math.round(ratio * 100));
+});
+btn.addEventListener('click', function() {
+  const cur = parseInt(localStorage.getItem(PROG_KEY) || '0', 10);
+  setProgress(cur >= 100 ? 0 : cur + 25);
+});
+
+// ── Quiz ──────────────────────────────────────────────────
+const TEST_KEY = 'elasticache_test_v1';
+
+const questions = [
+  {
+    q: "A developer is building a web application backed by Amazon RDS. During peak hours, read queries overwhelm the database. Which solution best addresses this with minimal database changes?",
+    opts: [
+      "Add an RDS Read Replica and update connection strings",
+      "Implement Amazon ElastiCache with Lazy Loading in front of RDS",
+      "Switch to Amazon DynamoDB DAX",
+      "Enable RDS Multi-AZ deployment"
+    ],
+    correct: 1,
+    explanation: "ElastiCache with Lazy Loading caches frequent read results and relieves RDS load. DAX is only for DynamoDB. Read Replicas help but ElastiCache gives sub-millisecond latency. Multi-AZ is for HA, not read performance."
+  },
+  {
+    q: "Your application needs a cache that supports leaderboards with real-time ranking. Which ElastiCache engine and feature should you use?",
+    opts: [
+      "Memcached with multi-threaded sharding",
+      "Redis with Sorted Sets",
+      "Memcached with multi-node partitioning",
+      "Redis with AOF persistence only"
+    ],
+    correct: 1,
+    explanation: "Redis Sorted Sets are specifically designed for ranked data structures (leaderboards). Memcached has no equivalent data structure. The PDF explicitly lists 'Sets and Sorted Sets' as a Redis feature."
+  },
+  {
+    q: "A team uses the Write-Through caching strategy. They notice the cache fills up with data that is never read. What is this phenomenon and how should they mitigate it?",
+    opts: [
+      "Cache stampede — use exponential backoff",
+      "Cache churn — combine with Lazy Loading and set TTLs on written entries",
+      "Stale data — switch entirely to Lazy Loading",
+      "LRU eviction — increase node memory and disable eviction"
+    ],
+    correct: 1,
+    explanation: "The PDF names this 'cache churn': data written to cache that is never read wastes memory. The mitigation is to combine Write-Through with Lazy Loading and set a TTL so unused entries expire."
+  },
+  {
+    q: "An application requires a Redis-compatible in-memory database that must be the PRIMARY data store (not a cache) with multi-AZ durability. Which AWS service should be used?",
+    opts: [
+      "Amazon ElastiCache for Redis with AOF persistence enabled",
+      "Amazon ElastiCache for Redis with Multi-AZ",
+      "Amazon MemoryDB for Redis",
+      "Amazon DynamoDB DAX"
+    ],
+    correct: 2,
+    explanation: "MemoryDB for Redis is a durable, Redis-compatible PRIMARY database with a Multi-AZ transactional log, 160M requests/second, and scales from tens of GBs to hundreds of TBs. ElastiCache is a cache (not a primary DB). DAX is for DynamoDB."
+  },
+  {
+    q: "A Lazy Loading cache strategy has been implemented. A user complains that after updating their profile in the database, the application still shows old information for several minutes. What is the root cause?",
+    opts: [
+      "The cache TTL is set too high and eviction is not happening",
+      "Memcached was chosen instead of Redis",
+      "Lazy Loading can serve stale data — the cache was not updated when the DB was written",
+      "Multi-AZ replication lag is causing the issue"
+    ],
+    correct: 2,
+    explanation: "Lazy Loading's main drawback is stale data: the DB is updated but the cache is not. The old value remains until TTL expires or the cache is explicitly invalidated. Write-Through would keep the cache current on every write."
+  }
+];
+
+const savedState = JSON.parse(localStorage.getItem(TEST_KEY) || '{}');
+const answered   = savedState.answered || {};
+let   score      = savedState.score    || 0;
+
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  questions.forEach(function(q, qi) {
+    const div = document.createElement('div');
+    div.className = 'quiz-q';
+
+    const p = document.createElement('p');
+    p.textContent = (qi + 1) + '. ' + q.q;
+    div.appendChild(p);
+
+    q.opts.forEach(function(opt, oi) {
+      const label = document.createElement('label');
+      label.className = 'quiz-opt';
+      if (answered[qi] !== undefined) {
+        label.classList.add('disabled');
+        if (oi === q.correct) label.classList.add('correct');
+        if (oi === answered[qi] && oi !== q.correct) label.classList.add('wrong');
+      }
+
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = 'q' + qi;
+      radio.value = oi;
+      if (answered[qi] === oi) radio.checked = true;
+      radio.disabled = answered[qi] !== undefined;
+
+      label.appendChild(radio);
+      label.appendChild(document.createTextNode(' ' + opt));
+      label.addEventListener('click', function() {
+        if (answered[qi] !== undefined) return;
+        handleAnswer(qi, oi, q, div);
+      });
+      div.appendChild(label);
+    });
+
+    const exp = document.createElement('div');
+    exp.className = 'quiz-explanation';
+    exp.textContent = q.explanation;
+    if (answered[qi] !== undefined) exp.style.display = 'block';
+    div.appendChild(exp);
+
+    container.appendChild(div);
+  });
+
+  const allDone = Object.keys(answered).length === questions.length;
+  if (allDone) showScore();
+}
+
+function handleAnswer(qi, chosen, q, div) {
+  answered[qi] = chosen;
+  if (chosen === q.correct) score++;
+
+  // highlight options
+  const labels = div.querySelectorAll('.quiz-opt');
+  labels.forEach(function(lbl, oi) {
+    lbl.classList.add('disabled');
+    lbl.querySelector('input').disabled = true;
+    if (oi === q.correct) lbl.classList.add('correct');
+    if (oi === chosen && oi !== q.correct) lbl.classList.add('wrong');
+  });
+  div.querySelector('.quiz-explanation').style.display = 'block';
+
+  localStorage.setItem(TEST_KEY, JSON.stringify({ answered: answered, score: score }));
+
+  if (Object.keys(answered).length === questions.length) showScore();
+}
+
+function showScore() {
+  const scoreEl = document.getElementById('quizScore');
+  const pct = Math.round((score / questions.length) * 100);
+  let msg = pct === 100 ? '🏆 Perfect! ElastiCache master!' :
+            pct >= 80  ? '✅ Excellent! Almost there.' :
+            pct >= 60  ? '📚 Good. Review the tricky ones.' :
+                         '🔄 Keep studying — review the explanations.';
+  scoreEl.innerHTML = 'Score: ' + score + ' / ' + questions.length + ' (' + pct + '%) &nbsp;|&nbsp; ' + msg;
+  scoreEl.style.display = 'block';
+  document.getElementById('resetBtn').style.display = 'inline-block';
+}
+
+document.getElementById('resetBtn').addEventListener('click', function() {
+  Object.keys(answered).forEach(function(k) { delete answered[k]; });
+  score = 0;
+  localStorage.removeItem(TEST_KEY);
+  document.getElementById('quizScore').style.display = 'none';
+  document.getElementById('resetBtn').style.display = 'none';
+  renderQuiz();
+});
+
+// Restore score display on load if already done
+if (Object.keys(answered).length === questions.length) {
+  document.getElementById('resetBtn').style.display = 'inline-block';
+}
+
+renderQuiz();
+if (Object.keys(answered).length === questions.length) showScore();
+</script>
+</body>
+</html>

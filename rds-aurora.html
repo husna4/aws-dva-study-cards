@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amazon RDS & Aurora – DVA-C02</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; color: #1a1a1a; }
+  .card { max-width: 960px; margin: 0 auto; background: #fff; }
+
+  /* HEADER */
+  .header { background: #232F3E; color: #fff; padding: 24px 32px; }
+  .header h1 { font-size: 2rem; color: #FF9900; font-weight: 700; letter-spacing: -0.5px; }
+  .badge { display: inline-block; background: #FF9900; color: #232F3E; font-size: 0.7rem; font-weight: 700; padding: 3px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; margin: 6px 0 16px; }
+  .progress-wrap { display: flex; align-items: center; gap: 12px; }
+  .progress-bar-bg { flex: 1; height: 12px; background: #3a4a5a; border-radius: 6px; cursor: pointer; position: relative; }
+  .progress-fill { height: 100%; background: #FF9900; border-radius: 6px; transition: width 0.3s; pointer-events: none; }
+  .progress-label { color: #FF9900; font-size: 0.85rem; font-weight: 700; min-width: 38px; }
+  .btn-prog { background: transparent; border: 1px solid #FF9900; color: #FF9900; padding: 4px 12px; border-radius: 4px; cursor: pointer; font-size: 0.78rem; }
+  .btn-prog:hover { background: #FF9900; color: #232F3E; }
+
+  /* SECTIONS */
+  section { padding: 28px 32px; border-bottom: 1px solid #eee; }
+  section:last-child { border-bottom: none; }
+  .section-title { font-size: 1.05rem; font-weight: 700; color: #232F3E; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.5px; border-left: 4px solid #FF9900; padding-left: 10px; }
+
+  /* QUE ES */
+  .def-box { background: #fffbf2; border: 1px solid #ffe0a0; border-radius: 8px; padding: 16px 20px; }
+  .def-box p { line-height: 1.6; margin-bottom: 10px; }
+  .analogy { font-style: italic; color: #555; margin-top: 10px; }
+  .analogy strong { color: #FF9900; font-style: normal; }
+
+  /* CASOS */
+  .case-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .case-list li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; background: #f9f9f9; border-radius: 6px; border-left: 3px solid #FF9900; line-height: 1.5; }
+  .case-list li::before { content: "▶"; color: #FF9900; font-size: 0.7rem; margin-top: 4px; flex-shrink: 0; }
+
+  /* TABLA CONCEPTOS */
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th { background: #232F3E; color: #FF9900; padding: 10px 12px; text-align: left; }
+  td { padding: 9px 12px; border-bottom: 1px solid #eee; vertical-align: top; line-height: 1.5; }
+  tr:nth-child(even) td { background: #fafafa; }
+  td:first-child { font-weight: 600; color: #232F3E; white-space: nowrap; }
+  td code { background: #f0f0f0; padding: 1px 5px; border-radius: 3px; font-size: 0.83rem; }
+
+  /* VS TABLE */
+  .vs-table th:first-child { width: 20%; }
+  .golden { background: #232F3E !important; }
+  .golden td { color: #fff !important; background: #232F3E !important; }
+  .golden td:first-child { color: #FF9900 !important; }
+  .tag { display: inline-block; padding: 1px 7px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; }
+  .tag-green { background: #e6f9ee; color: #1a7a3a; }
+  .tag-red { background: #fde; color: #a00; }
+  .tag-orange { background: #fff3e0; color: #b85c00; }
+
+  /* ARCHITECTURE */
+  .arch { display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .arch-row { display: flex; align-items: center; gap: 16px; justify-content: center; flex-wrap: wrap; margin: 6px 0; }
+  .arch-box { background: #232F3E; color: #fff; border-radius: 8px; padding: 10px 18px; font-size: 0.82rem; font-weight: 600; text-align: center; min-width: 120px; line-height: 1.4; }
+  .arch-box.orange { background: #FF9900; color: #232F3E; }
+  .arch-box.light { background: #f0f0f0; color: #232F3E; border: 1px solid #ddd; }
+  .arch-box.blue { background: #1a6fa8; }
+  .arch-arrow { font-size: 1.3rem; color: #FF9900; }
+  .arch-label { font-size: 0.72rem; color: #888; text-align: center; margin-top: -4px; }
+  .arch-note { font-size: 0.78rem; color: #555; text-align: center; margin-top: 16px; background: #f9f9f9; padding: 10px 20px; border-radius: 6px; max-width: 680px; line-height: 1.6; }
+
+  /* TRAMPAS */
+  .trap { display: flex; gap: 12px; padding: 12px 14px; background: #fff8f8; border: 1px solid #fcd; border-radius: 6px; margin-bottom: 10px; }
+  .trap:last-child { margin-bottom: 0; }
+  .trap-err { color: #c0392b; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; flex-shrink: 0; margin-top: 2px; }
+  .trap-body { line-height: 1.5; font-size: 0.9rem; }
+  .trap-fix { color: #1a7a3a; font-weight: 600; margin-top: 4px; }
+
+  /* MINI TEST */
+  .test-section { background: #f8f8f8; }
+  .question-block { background: #fff; border-radius: 8px; padding: 18px; margin-bottom: 14px; border: 1px solid #e0e0e0; }
+  .question-block.correct { border-color: #27ae60; background: #f0fdf4; }
+  .question-block.wrong { border-color: #e74c3c; background: #fff5f5; }
+  .q-text { font-weight: 600; margin-bottom: 12px; line-height: 1.5; font-size: 0.92rem; }
+  .q-num { color: #FF9900; font-weight: 700; margin-right: 6px; }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .option { display: flex; gap: 10px; align-items: flex-start; padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; cursor: pointer; font-size: 0.88rem; transition: background 0.15s; line-height: 1.5; }
+  .option:hover { background: #fff3e0; border-color: #FF9900; }
+  .option input { margin-top: 3px; flex-shrink: 0; accent-color: #FF9900; }
+  .option.selected-correct { background: #e6f9ee; border-color: #27ae60; }
+  .option.selected-wrong { background: #fde8e8; border-color: #e74c3c; }
+  .option.show-correct { background: #e6f9ee; border-color: #27ae60; }
+  .explanation { margin-top: 12px; padding: 10px 14px; background: #f9f9f9; border-left: 3px solid #FF9900; border-radius: 0 6px 6px 0; font-size: 0.84rem; line-height: 1.6; color: #333; display: none; }
+  .explanation.visible { display: block; }
+  .score-box { background: #232F3E; color: #fff; border-radius: 8px; padding: 20px 24px; text-align: center; margin-top: 8px; display: none; }
+  .score-box.visible { display: block; }
+  .score-num { font-size: 2.5rem; font-weight: 700; color: #FF9900; }
+  .score-msg { margin-top: 6px; font-size: 0.95rem; color: #ccc; }
+  .btn-check { background: #FF9900; color: #232F3E; border: none; padding: 10px 28px; border-radius: 6px; font-size: 0.9rem; font-weight: 700; cursor: pointer; margin-top: 8px; }
+  .btn-check:hover { background: #e08800; }
+  .btn-reset { background: transparent; color: #FF9900; border: 1px solid #FF9900; padding: 8px 20px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer; margin-top: 10px; }
+  .btn-reset:hover { background: #FF9900; color: #232F3E; }
+  .result-icon { font-size: 1rem; margin-left: 6px; }
+
+  @media(max-width:640px){
+    section { padding: 20px 16px; }
+    .header { padding: 18px 16px; }
+    .header h1 { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <!-- 1. HEADER -->
+  <header class="header">
+    <h1>Amazon RDS &amp; Aurora</h1>
+    <div class="badge">Domain 1 · Development with AWS Services</div>
+    <div class="progress-wrap">
+      <div class="progress-bar-bg" id="progBar" title="Click to set progress">
+        <div class="progress-fill" id="progFill" style="width:0%"></div>
+      </div>
+      <span class="progress-label" id="progLabel">0%</span>
+      <button class="btn-prog" id="btnProg">+25%</button>
+    </div>
+  </header>
+
+  <!-- 2. QUÉ ES -->
+  <section>
+    <div class="section-title">¿Qué es? <span style="font-size:0.75rem;color:#888;font-weight:400">(30 seg)</span></div>
+    <div class="def-box">
+      <p><strong>Amazon RDS</strong> es un servicio gestionado de bases de datos relacionales en la nube que soporta MySQL, PostgreSQL, MariaDB, Oracle, SQL Server e IBM DB2. AWS se encarga del aprovisionamiento, parcheo del OS, backups, failover y escalado.</p>
+      <p><strong>Amazon Aurora</strong> es el motor propietario de AWS, compatible con MySQL y PostgreSQL, con 5× más rendimiento que MySQL en RDS y alta disponibilidad nativa (6 copias en 3 AZs).</p>
+      <p class="analogy"><strong>Analogía:</strong> RDS es como contratar a un equipo de DBA 24/7 para tus bases SQL existentes. Aurora es el motor de Fórmula 1 diseñado por AWS: más rápido, más resistente, pero más costoso.</p>
+    </div>
+  </section>
+
+  <!-- 3. CASOS DE USO -->
+  <section>
+    <div class="section-title">Casos de uso clave</div>
+    <ul class="case-list">
+      <li>Necesitas base de datos relacional SQL gestionada sin administrar el OS → usa <strong>RDS</strong></li>
+      <li>Aplicación de alta disponibilidad que no puede tolerar downtime de más de 30 segundos en failover → usa <strong>Aurora</strong> (failover instantáneo, HA nativo)</li>
+      <li>Tienes workload de lectura intensiva (analytics, reportes) sin afectar producción → usa <strong>Read Replicas</strong> (hasta 15)</li>
+      <li>Muchas conexiones Lambda simultáneas saturan la BD (TooManyConnections) → usa <strong>RDS Proxy</strong> para connection pooling</li>
+      <li>Necesitas que la BD sobreviva a la caída de una AZ completa sin cambios de código → usa <strong>Multi-AZ</strong> (un DNS name, failover automático)</li>
+    </ul>
+  </section>
+
+  <!-- 4. CONCEPTOS CLAVE & LÍMITES -->
+  <section>
+    <div class="section-title">Conceptos clave &amp; límites</div>
+    <table>
+      <thead>
+        <tr><th>Parámetro</th><th>Valor</th><th>Por qué importa en el examen</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Read Replicas (RDS)</td><td>Hasta 15</td><td>Preguntas sobre escalar lecturas; replicas son ASYNC → eventually consistent</td></tr>
+        <tr><td>Replicación Read Replica</td><td>ASYNC</td><td>Distinto de Multi-AZ que es SYNC; no use replicas para escrituras</td></tr>
+        <tr><td>Replicación Multi-AZ</td><td>SYNC</td><td>DR, un DNS, no requiere cambios de código, no mejora rendimiento de lectura</td></tr>
+        <tr><td>Costo red Read Replica</td><td>Misma región = gratis · Cross-region = $$</td><td>Replica en misma región no genera costo de transferencia</td></tr>
+        <tr><td>Aurora copias de datos</td><td>6 copias en 3 AZs</td><td>4/6 para writes · 3/6 para reads · self-healing</td></tr>
+        <tr><td>Aurora failover</td><td>&lt; 30 segundos</td><td>RDS Multi-AZ tarda ~1-2 min; Aurora es más rápido</td></tr>
+        <tr><td>Aurora storage max</td><td>256 TB (auto-expand en 10 GB)</td><td>No defines size manualmente; crece solo</td></tr>
+        <tr><td>Aurora vs RDS costo</td><td>Aurora +20% más caro</td><td>Justificado por rendimiento 5× MySQL, 3× Postgres</td></tr>
+        <tr><td>RDS Proxy failover reduction</td><td>Reduce 66% el tiempo de failover</td><td>Clave para Lambda + RDS: proxy mantiene pool de conexiones</td></tr>
+        <tr><td>RDS Proxy acceso</td><td>Solo desde VPC (nunca público)</td><td>Siempre en subnet privada; usa IAM + Secrets Manager</td></tr>
+        <tr><td>Encriptación en reposo</td><td>KMS, definida al lanzar</td><td>Master sin encriptar → réplicas no pueden encriptarse</td></tr>
+        <tr><td>RDS Storage Auto Scaling</td><td>Se activa si free &lt;10%, &gt;5 min, y 6h desde último cambio</td><td>Requiere definir Maximum Storage Threshold</td></tr>
+        <tr><td>Aurora Backtrack</td><td>Rollback sin backup</td><td>Restaura a cualquier punto sin restaurar un snapshot</td></tr>
+        <tr><td>SSH access</td><td>No disponible (excepto RDS Custom)</td><td>RDS es managed; no hay acceso al OS</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 5. VS SERVICIOS SIMILARES -->
+  <section>
+    <div class="section-title">VS Servicios similares</div>
+    <table class="vs-table">
+      <thead>
+        <tr><th>Criterio</th><th>RDS (no Aurora)</th><th>Aurora</th><th>DynamoDB</th><th>ElastiCache</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Tipo de BD</td>
+          <td>Relacional SQL</td>
+          <td>Relacional SQL (AWS optimized)</td>
+          <td>NoSQL clave-valor/doc</td>
+          <td>In-memory cache</td>
+        </tr>
+        <tr>
+          <td>Failover</td>
+          <td>Multi-AZ: ~1-2 min (SYNC)</td>
+          <td>&lt;30 seg (instantáneo)</td>
+          <td>Multi-region automático</td>
+          <td>Redis Multi-AZ Auto-Failover</td>
+        </tr>
+        <tr>
+          <td>Read Replicas</td>
+          <td>Hasta 15, ASYNC</td>
+          <td>Hasta 15, sub-10ms lag</td>
+          <td>Global Tables</td>
+          <td>Redis Read Replicas</td>
+        </tr>
+        <tr>
+          <td>Storage</td>
+          <td>EBS, manual scaling</td>
+          <td>Auto-expand hasta 256TB</td>
+          <td>Ilimitado</td>
+          <td>In-memory (RAM)</td>
+        </tr>
+        <tr>
+          <td>Esquema</td>
+          <td>Fijo (SQL)</td>
+          <td>Fijo (SQL)</td>
+          <td>Flexible (schema-less)</td>
+          <td>Key-value</td>
+        </tr>
+        <tr>
+          <td>Precio relativo</td>
+          <td>Medio</td>
+          <td>Alto (+20% vs RDS)</td>
+          <td>Variable (por RCU/WCU)</td>
+          <td>Por nodo/hora</td>
+        </tr>
+        <tr>
+          <td>Connection pooling</td>
+          <td>RDS Proxy</td>
+          <td>RDS Proxy</td>
+          <td>No aplica</td>
+          <td>No aplica</td>
+        </tr>
+        <tr class="golden">
+          <td>🥇 Regla de oro</td>
+          <td colspan="4">Si el examen menciona SQL + managed + join/aggregations → RDS. SQL + alta disponibilidad + &lt;30s failover + auto-scaling storage → Aurora. Serverless + Lambda + TooManyConnections → RDS Proxy. Sin SQL, escala masiva, flexible → DynamoDB.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 6. ARQUITECTURA TÍPICA -->
+  <section>
+    <div class="section-title">Arquitectura típica</div>
+    <div class="arch">
+      <div class="arch-row">
+        <div class="arch-box light">Usuarios / Internet</div>
+      </div>
+      <div class="arch-row"><span class="arch-arrow">↓</span></div>
+      <div class="arch-row">
+        <div class="arch-box blue">Application Load Balancer</div>
+      </div>
+      <div class="arch-row"><span class="arch-arrow">↓</span></div>
+      <div class="arch-row">
+        <div class="arch-box light">EC2 / Lambda<br><small>(App Layer · ASG)</small></div>
+      </div>
+      <div class="arch-row">
+        <span class="arch-arrow" style="margin-right:32px">↓ (writes)</span>
+        <span class="arch-arrow" style="margin-left:32px">→ (lecturas)</span>
+      </div>
+      <div class="arch-row">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+          <div class="arch-box orange">RDS Proxy<br><small>(connection pool)</small></div>
+          <span class="arch-arrow">↓</span>
+          <div class="arch-box">Aurora Writer Endpoint<br><small>(Master · AZ-A)</small></div>
+          <span class="arch-arrow">↓ SYNC</span>
+          <div class="arch-box light">Standby Multi-AZ<br><small>(AZ-B · failover)</small></div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;margin-left:32px">
+          <div class="arch-box orange">Aurora Reader Endpoint<br><small>(load balancing)</small></div>
+          <span class="arch-arrow">↓</span>
+          <div class="arch-box" style="font-size:0.78rem">Read Replica 1<br>(AZ-B)</div>
+          <div class="arch-box" style="font-size:0.78rem">Read Replica 2<br>(AZ-C)</div>
+        </div>
+      </div>
+      <div class="arch-row"><span class="arch-arrow">↕</span></div>
+      <div class="arch-row">
+        <div class="arch-box light">ElastiCache<br><small>(Lazy Loading / Write-Through)</small></div>
+        <div class="arch-box light">CloudWatch<br><small>(Audit Logs · Métricas)</small></div>
+        <div class="arch-box light">Secrets Manager<br><small>(Credenciales Proxy)</small></div>
+      </div>
+      <p class="arch-note">
+        <strong>Flujo:</strong> Lambda → RDS Proxy (pool conexiones) → Aurora Writer (writes SYNC a Standby) · Aurora Reader Endpoint balancea entre Read Replicas. Storage compartido se auto-expande. ElastiCache absorbe lecturas repetitivas. Audit logs van a CloudWatch.
+      </p>
+    </div>
+  </section>
+
+  <!-- 7. TRAMPAS FRECUENTES -->
+  <section>
+    <div class="section-title">Trampas frecuentes</div>
+
+    <div class="trap">
+      <div class="trap-err">ERROR</div>
+      <div class="trap-body">
+        Usar Read Replica para Disaster Recovery (DR)
+        <div class="trap-fix">✅ CORRECCIÓN: Read Replicas son para escalar LECTURAS (ASYNC). Para DR usa Multi-AZ (SYNC). Las Read Replicas <em>pueden</em> configurarse como Multi-AZ para DR también, pero su función principal es lectura.</div>
+      </div>
+    </div>
+
+    <div class="trap">
+      <div class="trap-err">ERROR</div>
+      <div class="trap-body">
+        Creer que Multi-AZ mejora el rendimiento de lectura (scaling)
+        <div class="trap-fix">✅ CORRECCIÓN: Multi-AZ tiene un standby que no sirve tráfico. Solo entra en juego en failover. Para escalar lecturas, necesitas Read Replicas.</div>
+      </div>
+    </div>
+
+    <div class="trap">
+      <div class="trap-err">ERROR</div>
+      <div class="trap-body">
+        Intentar encriptar réplicas cuando el master no está encriptado
+        <div class="trap-fix">✅ CORRECCIÓN: Si master no está encriptado, las réplicas tampoco pueden estarlo. Para encriptar una BD existente: tomar snapshot → restaurar como encriptado → actualizar conexiones.</div>
+      </div>
+    </div>
+
+    <div class="trap">
+      <div class="trap-err">ERROR</div>
+      <div class="trap-body">
+        Asumir que Cross-Region Read Replicas son gratuitas como las Same-Region
+        <div class="trap-fix">✅ CORRECCIÓN: Réplicas en la misma región = sin costo de red. Cross-region = costo de transferencia de datos entre regiones.</div>
+      </div>
+    </div>
+
+    <div class="trap">
+      <div class="trap-err">ERROR</div>
+      <div class="trap-body">
+        Exponer RDS Proxy públicamente desde Internet
+        <div class="trap-fix">✅ CORRECCIÓN: RDS Proxy nunca es públicamente accesible. Siempre debe ser accedido desde dentro de la VPC (private subnet). Usa IAM Authentication + Secrets Manager para credenciales.</div>
+      </div>
+    </div>
+
+    <div class="trap">
+      <div class="trap-err">ERROR</div>
+      <div class="trap-body">
+        Provisionar RDS dentro de Elastic Beanstalk para producción
+        <div class="trap-fix">✅ CORRECCIÓN: RDS dentro de Beanstalk es solo para dev/test (su lifecycle está atado al environment). En producción, crea RDS separado y pasa el connection string como variable de entorno.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. MINI TEST -->
+  <section class="test-section">
+    <div class="section-title">Mini-Test <span style="font-size:0.75rem;color:#888;font-weight:400">(English)</span></div>
+
+    <div class="question-block" id="q1">
+      <div class="q-text"><span class="q-num">Q1.</span> A company runs a reporting workload that queries its production RDS MySQL database and causes performance degradation. The application performs only SELECT statements for reports. What is the MOST appropriate solution?</div>
+      <div class="options">
+        <label class="option"><input type="radio" name="q1" value="a"> A) Enable Multi-AZ on the RDS instance to distribute the read load.</label>
+        <label class="option"><input type="radio" name="q1" value="b"> B) Create a Read Replica and point the reporting application to its endpoint.</label>
+        <label class="option"><input type="radio" name="q1" value="c"> C) Upgrade the RDS instance to a larger instance type to handle both workloads.</label>
+        <label class="option"><input type="radio" name="q1" value="d"> D) Enable RDS Storage Auto Scaling to automatically expand storage.</label>
+      </div>
+      <div class="explanation" id="exp1"><strong>✅ Answer: B.</strong> Read Replicas are designed for read-heavy workloads. Reports (SELECT only) can be offloaded to a Read Replica without affecting the production primary. Multi-AZ (A) is for DR, not read scaling — the standby does not serve traffic. Storage Auto Scaling (D) addresses disk space, not CPU/read load.</div>
+    </div>
+
+    <div class="question-block" id="q2">
+      <div class="q-text"><span class="q-num">Q2.</span> A Lambda function is experiencing "TooManyConnections" errors when connecting to an Aurora PostgreSQL database during peak traffic. The function is deployed in 500 concurrent executions. What is the BEST solution?</div>
+      <div class="options">
+        <label class="option"><input type="radio" name="q2" value="a"> A) Increase the Aurora instance size to handle more connections.</label>
+        <label class="option"><input type="radio" name="q2" value="b"> B) Add more Aurora Read Replicas to distribute the connection load.</label>
+        <label class="option"><input type="radio" name="q2" value="c"> C) Place an RDS Proxy between the Lambda functions and Aurora.</label>
+        <label class="option"><input type="radio" name="q2" value="d"> D) Switch from Aurora to DynamoDB which has no connection limits.</label>
+      </div>
+      <div class="explanation" id="exp2"><strong>✅ Answer: C.</strong> RDS Proxy pools and shares database connections, reducing the stress on Aurora when hundreds of Lambda functions try to connect simultaneously. It is serverless, autoscaling, multi-AZ, and requires no code changes. It also reduces failover time by up to 66%.</div>
+    </div>
+
+    <div class="question-block" id="q3">
+      <div class="q-text"><span class="q-num">Q3.</span> An RDS database is unencrypted. A security audit requires all data to be encrypted at rest. The database is in production and must have minimal downtime. What is the correct procedure?</div>
+      <div class="options">
+        <label class="option"><input type="radio" name="q3" value="a"> A) Enable KMS encryption on the existing RDS instance via "Modify" with no downtime.</label>
+        <label class="option"><input type="radio" name="q3" value="b"> B) Create an encrypted Read Replica, promote it, and update the connection string.</label>
+        <label class="option"><input type="radio" name="q3" value="c"> C) Take a snapshot of the DB, restore it as an encrypted instance, then redirect traffic.</label>
+        <label class="option"><input type="radio" name="q3" value="d"> D) Enable Multi-AZ first, then encrypt the standby replica.</label>
+      </div>
+      <div class="explanation" id="exp3"><strong>✅ Answer: C.</strong> You cannot enable encryption on a running RDS instance. The only way is: take a snapshot → copy it with encryption enabled (KMS) → restore from the encrypted snapshot → update the application connection string. You cannot create an encrypted Read Replica (B) from an unencrypted master.</div>
+    </div>
+
+    <div class="question-block" id="q4">
+      <div class="q-text"><span class="q-num">Q4.</span> A developer is choosing between RDS Multi-AZ and Aurora for a critical OLTP application requiring automatic failover in under 30 seconds and storage that scales automatically without manual intervention. Which option best meets BOTH requirements?</div>
+      <div class="options">
+        <label class="option"><input type="radio" name="q4" value="a"> A) RDS Multi-AZ with Storage Auto Scaling enabled.</label>
+        <label class="option"><input type="radio" name="q4" value="b"> B) Aurora, which provides instantaneous failover and auto-expanding storage up to 256 TB.</label>
+        <label class="option"><input type="radio" name="q4" value="c"> C) RDS with Read Replicas across multiple AZs for faster failover.</label>
+        <label class="option"><input type="radio" name="q4" value="d"> D) RDS with manual snapshots for recovery and EBS provisioned IOPS for storage.</label>
+      </div>
+      <div class="explanation" id="exp4"><strong>✅ Answer: B.</strong> Aurora is HA-native with automated failover in under 30 seconds (master + 15 replicas; 6 copies across 3 AZs). Storage automatically expands in 10 GB increments up to 256 TB — no manual action needed. RDS Multi-AZ (A) failover is ~1-2 minutes and Storage Auto Scaling requires setting a maximum threshold manually.</div>
+    </div>
+
+    <div class="question-block" id="q5">
+      <div class="q-text"><span class="q-num">Q5.</span> A developer sets up a Read Replica for an RDS instance in a different AWS region to serve users close to that region. The operations team asks about network costs. Which statement is CORRECT?</div>
+      <div class="options">
+        <label class="option"><input type="radio" name="q5" value="a"> A) There is no network cost for replication regardless of the region where the Read Replica resides.</label>
+        <label class="option"><input type="radio" name="q5" value="b"> B) There is a network cost when data is replicated to a Read Replica in a different region, but no cost for Read Replicas in the same region (even different AZs).</label>
+        <label class="option"><input type="radio" name="q5" value="c"> C) There is a network cost for Read Replicas in a different AZ but not for different regions.</label>
+        <label class="option"><input type="radio" name="q5" value="d"> D) Read Replica replication is always free because it uses AWS backbone network.</label>
+      </div>
+      <div class="explanation" id="exp5"><strong>✅ Answer: B.</strong> AWS charges for data transferred across regions. Read Replicas within the same region (even across different AZs) incur no network replication fee. Cross-region Read Replicas do incur data transfer costs. This is a classic exam trap — same region = free, cross-region = cost.</div>
+    </div>
+
+    <button class="btn-check" onclick="checkAnswers()">Check Answers</button>
+
+    <div class="score-box" id="scoreBox">
+      <div class="score-num" id="scoreNum">0/5</div>
+      <div class="score-msg" id="scoreMsg"></div>
+      <br>
+      <button class="btn-reset" onclick="resetTest()">Reset Test</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  const SVC = 'rds-aurora';
+  const PROG_KEY = SVC + '_progress_v1';
+  const TEST_KEY = SVC + '_test_v1';
+
+  const ANSWERS = { q1:'b', q2:'c', q3:'c', q4:'b', q5:'b' };
+
+  // PROGRESS
+  function setProgress(pct) {
+    pct = Math.max(0, Math.min(100, pct));
+    document.getElementById('progFill').style.width = pct + '%';
+    document.getElementById('progLabel').textContent = pct + '%';
+    localStorage.setItem(PROG_KEY, pct);
+  }
+  document.getElementById('progBar').addEventListener('click', function(e) {
+    const rect = this.getBoundingClientRect();
+    const pct = Math.round(((e.clientX - rect.left) / rect.width) * 100 / 25) * 25;
+    setProgress(pct);
+  });
+  document.getElementById('btnProg').addEventListener('click', function() {
+    const cur = parseInt(localStorage.getItem(PROG_KEY) || '0');
+    setProgress(cur >= 100 ? 0 : cur + 25);
+  });
+  const savedProg = parseInt(localStorage.getItem(PROG_KEY) || '0');
+  setProgress(savedProg);
+
+  // TEST
+  const MSGS = ['Sigue estudiando 💪', 'Buen intento, repasa las trampas 📖', 'Casi! Revisa un par más 🔍', 'Muy bien! Buen dominio 👍', 'Excelente! Casi perfecto 🌟', 'Perfecto! Listo para el examen 🏆'];
+
+  function applyOption(opt, cls) {
+    opt.classList.remove('selected-correct','selected-wrong','show-correct');
+    if (cls) opt.classList.add(cls);
+  }
+
+  function checkAnswers() {
+    let score = 0;
+    const state = {};
+    Object.keys(ANSWERS).forEach(qid => {
+      const block = document.getElementById(qid);
+      const sel = block.querySelector('input[name="'+qid+'"]:checked');
+      const exp = document.getElementById('exp'+qid.slice(1));
+      exp.classList.add('visible');
+      const opts = block.querySelectorAll('.option');
+      opts.forEach(o => {
+        const v = o.querySelector('input').value;
+        applyOption(o, null);
+        if (v === ANSWERS[qid]) applyOption(o, 'show-correct');
+      });
+      if (sel) {
+        state[qid] = sel.value;
+        if (sel.value === ANSWERS[qid]) {
+          score++;
+          block.classList.add('correct'); block.classList.remove('wrong');
+          const opt = block.querySelector('input[value="'+sel.value+'"]').parentElement;
+          applyOption(opt, 'selected-correct');
+        } else {
+          block.classList.add('wrong'); block.classList.remove('correct');
+          const opt = block.querySelector('input[value="'+sel.value+'"]').parentElement;
+          applyOption(opt, 'selected-wrong');
+        }
+      }
+      // disable
+      block.querySelectorAll('input').forEach(i => i.disabled = true);
+    });
+    document.getElementById('scoreNum').textContent = score + '/5';
+    document.getElementById('scoreMsg').textContent = MSGS[score];
+    const sb = document.getElementById('scoreBox');
+    sb.classList.add('visible');
+    state.__score = score;
+    localStorage.setItem(TEST_KEY, JSON.stringify(state));
+  }
+
+  function resetTest() {
+    localStorage.removeItem(TEST_KEY);
+    Object.keys(ANSWERS).forEach(qid => {
+      const block = document.getElementById(qid);
+      block.classList.remove('correct','wrong');
+      block.querySelectorAll('input').forEach(i => { i.disabled = false; i.checked = false; });
+      block.querySelectorAll('.option').forEach(o => applyOption(o, null));
+      document.getElementById('exp'+qid.slice(1)).classList.remove('visible');
+    });
+    document.getElementById('scoreBox').classList.remove('visible');
+  }
+
+  // restore state
+  (function restoreTest() {
+    const raw = localStorage.getItem(TEST_KEY);
+    if (!raw) return;
+    try {
+      const state = JSON.parse(raw);
+      Object.keys(ANSWERS).forEach(qid => {
+        if (state[qid]) {
+          const inp = document.querySelector('input[name="'+qid+'"][value="'+state[qid]+'"]');
+          if (inp) inp.checked = true;
+        }
+      });
+      checkAnswers();
+    } catch(e) { localStorage.removeItem(TEST_KEY); }
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amazon Kinesis — Ficha DVA-C02</title>
+<style>
+  :root{--orange:#FF9900;--dark:#232F3E;--gray:#f4f4f4;--border:#ddd;--green:#1d8102;--red:#c0392b;}
+  *{box-sizing:border-box;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       margin:0;background:#fff;color:var(--dark);line-height:1.55;}
+  .wrap{max-width:1000px;margin:0 auto;padding:24px 18px 80px;}
+  header{border-bottom:4px solid var(--orange);padding-bottom:16px;margin-bottom:8px;}
+  h1{margin:0;font-size:2rem;}
+  h1 .svc{color:var(--orange);}
+  .badge{display:inline-block;background:var(--dark);color:#fff;font-size:.75rem;font-weight:600;
+         padding:4px 10px;border-radius:12px;margin-top:8px;letter-spacing:.3px;}
+  h2{margin-top:38px;font-size:1.35rem;border-left:5px solid var(--orange);padding-left:10px;}
+  h3{color:var(--dark);margin-bottom:4px;}
+  .progress-box{margin-top:14px;}
+  .progress-track{background:var(--gray);border:1px solid var(--border);border-radius:20px;height:26px;
+                  position:relative;cursor:pointer;overflow:hidden;}
+  .progress-fill{background:linear-gradient(90deg,var(--orange),#ffb84d);height:100%;width:0;
+                 transition:width .25s;border-radius:20px 0 0 20px;}
+  .progress-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+                  font-size:.8rem;font-weight:600;color:var(--dark);}
+  .progress-btns{margin-top:8px;}
+  button{cursor:pointer;font-family:inherit;}
+  .pbtn{background:var(--dark);color:#fff;border:none;padding:6px 12px;border-radius:6px;font-size:.8rem;margin-right:6px;}
+  .pbtn:hover{background:#3a4a5e;}
+  .card{background:var(--gray);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:12px 0;}
+  .analogy{border-left:4px solid var(--orange);background:#fff7ec;padding:10px 14px;border-radius:6px;margin-top:10px;}
+  ul{margin:6px 0;padding-left:22px;}
+  li{margin:5px 0;}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.92rem;}
+  th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top;}
+  th{background:var(--dark);color:#fff;}
+  tr:nth-child(even) td{background:#fafafa;}
+  .golden td{background:#fff7ec!important;font-weight:600;border-top:2px solid var(--orange);}
+  code{background:#eceff1;padding:1px 5px;border-radius:4px;font-size:.85em;}
+  .diagram{background:var(--gray);border:1px solid var(--border);border-radius:10px;padding:20px;overflow-x:auto;}
+  .flow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:8px 0;}
+  .node{background:#fff;border:2px solid var(--dark);border-radius:8px;padding:10px 12px;font-size:.82rem;
+        font-weight:600;text-align:center;min-width:92px;}
+  .node.kds{border-color:var(--orange);background:#fff7ec;}
+  .node.fh{border-color:#1d72b8;background:#eaf3fb;}
+  .node.dst{border-color:#7b1fa2;background:#f6ecfa;}
+  .arrow{font-size:1.4rem;color:var(--orange);font-weight:bold;}
+  .col{display:flex;flex-direction:column;gap:6px;}
+  .caption{text-align:center;font-size:.8rem;color:#555;margin-top:6px;}
+  .trap{border:1px solid var(--border);border-left:5px solid var(--red);border-radius:8px;padding:10px 14px;margin:10px 0;background:#fff;}
+  .trap .err{color:var(--red);font-weight:600;}
+  .trap .fix{color:var(--green);font-weight:600;}
+  .q{background:var(--gray);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:14px 0;}
+  .q .opt{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--border);
+          border-radius:6px;padding:9px 12px;margin:6px 0;font-size:.92rem;transition:.15s;}
+  .q .opt:hover{border-color:var(--orange);}
+  .q .opt.correct{background:#e6f4ea;border-color:var(--green);}
+  .q .opt.wrong{background:#fdecea;border-color:var(--red);}
+  .q .opt:disabled{cursor:default;}
+  .explain{margin-top:8px;padding:9px 12px;border-radius:6px;background:#fff;border-left:4px solid var(--orange);
+           font-size:.88rem;display:none;}
+  .score{font-size:1.15rem;font-weight:700;text-align:center;padding:14px;border-radius:10px;
+         background:var(--dark);color:#fff;margin-top:16px;}
+  .reset{background:var(--orange);color:var(--dark);border:none;padding:8px 16px;border-radius:6px;
+         font-weight:700;display:block;margin:14px auto 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- 1. HEADER -->
+<header>
+  <h1><span class="svc">Amazon Kinesis</span></h1>
+  <span class="badge">Dominio 2 — Desarrollo · Streaming en tiempo real (Data Streams · Firehose · Flink)</span>
+  <div class="progress-box">
+    <div class="progress-track" id="ptrack" title="Haz clic para marcar % estudiado">
+      <div class="progress-fill" id="pfill"></div>
+      <div class="progress-label" id="plabel">0% estudiado</div>
+    </div>
+    <div class="progress-btns">
+      <button class="pbtn" id="pplus">+25%</button>
+      <button class="pbtn" id="preset">Reset</button>
+    </div>
+  </div>
+</header>
+
+<!-- 2. QUE ES -->
+<h2>2 · ¿Qué es? (30 segundos)</h2>
+<div class="card">
+  <p><strong>Amazon Kinesis</strong> recoge, procesa y analiza datos en <strong>streaming en tiempo real</strong>
+  (click streams, dispositivos IoT, métricas y logs). Familia de servicios:</p>
+  <ul>
+    <li><strong>Kinesis Data Streams (KDS):</strong> ingesta de stream con <em>shards</em>, retención y <strong>replay</strong>.</li>
+    <li><strong>Amazon Data Firehose:</strong> carga del stream hacia S3 / Redshift / OpenSearch / 3rd party (sin gestión).</li>
+    <li><strong>Managed Service for Apache Flink:</strong> análisis en tiempo real sobre el stream (Java/Scala/SQL).</li>
+  </ul>
+  <div class="analogy">🎢 <strong>Analogía:</strong> KDS = cinta transportadora que graba todo lo que pasa y puedes rebobinar (replay).
+  Firehose = camión que sin que tú hagas nada vacía la cinta en un almacén (S3/Redshift).</div>
+</div>
+
+<!-- 3. CASOS DE USO -->
+<h2>3 · Casos de uso clave (para el examen)</h2>
+<div class="card">
+  <ul>
+    <li><strong>Big data en tiempo real, analytics y ETL</strong> con datos pequeños y muy frecuentes (hasta 1 MB/registro).</li>
+    <li><strong>Necesitas REPLAY / reprocesar datos:</strong> KDS guarda hasta 365 días → única opción que rebobina (SQS/SNS no).</li>
+    <li><strong>Cargar streaming en S3/Redshift/OpenSearch sin código:</strong> usa <strong>Firehose</strong> (near real-time, serverless).</li>
+    <li><strong>Transformar el formato (CSV→JSON) en ruta a destino:</strong> Firehose + Lambda (data transformation).</li>
+    <li><strong>Múltiples consumidores leyendo el MISMO dato en paralelo:</strong> KDS (ordenado por Partition Key); con Enhanced Fan-Out cada consumidor 2 MB/s.</li>
+    <li><strong>Procesar stream con Lambda:</strong> event source mapping → 1 invocación Lambda por shard.</li>
+  </ul>
+</div>
+
+<!-- 4. CONCEPTOS CLAVE -->
+<h2>4 · Conceptos clave &amp; límites</h2>
+<table>
+  <tr><th>Parámetro</th><th>Valor</th><th>Por qué importa en el examen</th></tr>
+  <tr><td>Retención KDS</td><td>Hasta <strong>365 días</strong></td><td>Permite <strong>replay</strong>. Los datos NO se pueden borrar hasta que expiran.</td></tr>
+  <tr><td>Tamaño registro KDS</td><td>Hasta <strong>1 MB</strong></td><td>Pensado para muchos datos "pequeños" en tiempo real.</td></tr>
+  <tr><td>Orden de datos</td><td>Por <strong>Partition ID / Partition Key</strong></td><td>Garantía de orden a nivel de <strong>shard</strong>, no global.</td></tr>
+  <tr><td>Shard — Provisioned IN</td><td><strong>1 MB/s</strong> o 1000 records/s</td><td>Eliges nº de shards y escalas manualmente. Pagas por shard/hora.</td></tr>
+  <tr><td>Shard — Provisioned OUT</td><td><strong>2 MB/s</strong></td><td>Compartido entre consumidores (Standard). Enhanced fan-out = 2 MB/s por consumidor.</td></tr>
+  <tr><td>On-demand mode</td><td>Default <strong>4 MB/s</strong> o 4000 records/s</td><td>Sin provisionar; escala solo según pico de los últimos 30 días. Pagas por stream/hora + GB.</td></tr>
+  <tr><td>KPL / KCL</td><td>Librerías productor / consumidor</td><td>Kinesis Producer Library (escribir) y Kinesis Client Library (consumir) optimizadas.</td></tr>
+  <tr><td>Encriptación</td><td>KMS at-rest · HTTPS in-flight</td><td>Igual que SQS/SNS.</td></tr>
+  <tr><td>Firehose</td><td><strong>Near real-time</strong>, sin storage</td><td>Buffering por tamaño/tiempo. NO replay, NO almacena. Serverless, autoescala.</td></tr>
+  <tr><td>Firehose formatos</td><td>CSV/JSON/Parquet/Avro…</td><td>Conversión a Parquet/ORC, compresión gzip/snappy, transform con Lambda.</td></tr>
+  <tr><td>Lambda + KDS</td><td><strong>1 invocación por shard</strong></td><td>Con paralelización hasta 10 batches por shard; orden por partition key se mantiene.</td></tr>
+</table>
+
+<!-- 5. VS -->
+<h2>5 · VS servicios similares</h2>
+<table>
+  <tr><th></th><th>Kinesis Data Streams</th><th>Amazon Data Firehose</th><th>SQS / SNS</th></tr>
+  <tr><td>Función</td><td>Recogida de stream (ingesta)</td><td><strong>Cargar</strong> stream en destino</td><td>Cola / Pub-Sub (decoupling)</td></tr>
+  <tr><td>Código prod/cons</td><td>Sí (tú lo escribes, KPL/KCL)</td><td>No (fully managed)</td><td>SDK send/poll · subs</td></tr>
+  <tr><td>Tiempo</td><td>Real-time</td><td><strong>Near</strong> real-time (buffer)</td><td>Casi inmediato</td></tr>
+  <tr><td>Storage / Replay</td><td>Hasta 365 días, <strong>replay sí</strong></td><td><strong>No storage, no replay</strong></td><td>SQS borra al consumir; SNS no persiste</td></tr>
+  <tr><td>Escalado</td><td>Provisioned / On-demand (shards)</td><td>Automático</td><td>No se provisiona</td></tr>
+  <tr><td>Destinos</td><td>Consumers (Lambda, Flink, KCL…)</td><td>S3 / Redshift / OpenSearch / 3rd party / HTTP</td><td>Workers / suscriptores</td></tr>
+  <tr class="golden"><td>Regla de oro</td><td colspan="3">¿<strong>Real-time + replay + big data/analytics</strong>? → <strong>Kinesis Data Streams</strong>. ¿Sólo <strong>volcar el stream en S3/Redshift/OpenSearch sin código</strong>? → <strong>Firehose</strong>. ¿<strong>Decoupling de apps</strong> sin streaming/replay? → <strong>SQS/SNS</strong>. ⚠️ Flink <strong>NO</strong> lee de Firehose.</td></tr>
+</table>
+
+<!-- 6. ARQUITECTURA -->
+<h2>6 · Arquitectura típica</h2>
+<div class="diagram">
+  <div class="flow">
+    <div class="col">
+      <div class="node">Click Streams</div>
+      <div class="node">IoT devices</div>
+      <div class="node">Metrics &amp; Logs</div>
+    </div>
+    <span class="arrow">→</span>
+    <div class="node kds">Kinesis<br>Data Streams<br>(shards)</div>
+    <span class="arrow">→</span>
+    <div class="col">
+      <div class="node">Lambda</div>
+      <div class="node">App (KCL)</div>
+      <div class="node fh">Firehose</div>
+      <div class="node">Flink</div>
+    </div>
+    <span class="arrow">→</span>
+    <div class="node dst">Amazon S3<br>Redshift<br>OpenSearch</div>
+  </div>
+  <div class="caption">Productores (KPL/Agent/SDK) → KDS ordena por Partition Key en shards → consumidores en paralelo →
+  Firehose entrega a S3/Redshift/OpenSearch (buffer + transform Lambda). Replay posible mientras no expire.</div>
+</div>
+
+<!-- 7. TRAMPAS -->
+<h2>7 · Trampas frecuentes</h2>
+<div class="trap"><span class="err">ERROR:</span> "Necesito reprocesar/rebobinar datos → uso SQS."
+<br><span class="fix">CORRECCIÓN →</span> SQS borra al consumir; SNS no persiste. <strong>Sólo Kinesis Data Streams</strong> permite <strong>replay</strong> (retención hasta 365 días).</div>
+
+<div class="trap"><span class="err">ERROR:</span> "Firehose almacena los datos y permite replay."
+<br><span class="fix">CORRECCIÓN →</span> Firehose <strong>NO tiene storage</strong> y <strong>NO soporta replay</strong>. Sólo entrega (near real-time) a un destino.</div>
+
+<div class="trap"><span class="err">ERROR:</span> "Kinesis garantiza orden global de todos los registros."
+<br><span class="fix">CORRECCIÓN →</span> El orden se garantiza <strong>por shard</strong> (misma Partition Key). Entre shards no hay orden global.</div>
+
+<div class="trap"><span class="err">ERROR:</span> "Managed Service for Apache Flink puede leer directamente de Firehose."
+<br><span class="fix">CORRECCIÓN →</span> <strong>Flink NO lee de Amazon Data Firehose.</strong> Lee de Kinesis Data Streams o MSK (Kafka).</div>
+
+<div class="trap"><span class="err">ERROR:</span> "Más consumidores = más throughput automáticamente en modo Standard."
+<br><span class="fix">CORRECCIÓN →</span> Standard comparte <strong>2 MB/s OUT por shard</strong> entre todos. Para 2 MB/s por consumidor usa <strong>Enhanced Fan-Out</strong>.</div>
+
+<div class="trap"><span class="err">ERROR:</span> "Lambda escala con muchas instancias por shard en Kinesis (como SQS)."
+<br><span class="fix">CORRECCIÓN →</span> KDS/DynamoDB Streams = <strong>1 invocación Lambda por shard</strong> (hasta 10 batches con paralelización). El escalado masivo de Lambda es para SQS Standard.</div>
+
+<!-- 8. MINI-TEST -->
+<h2>8 · Mini-Test (5 questions)</h2>
+<div id="test"></div>
+<div class="score" id="score">Score: 0 / 5</div>
+<button class="reset" id="resetTest">Reset Test</button>
+
+</div>
+
+<script>
+/* PROGRESS */
+const PKEY='kinesis_progress_v1';
+const ptrack=document.getElementById('ptrack'),pfill=document.getElementById('pfill'),plabel=document.getElementById('plabel');
+function setProg(p){p=Math.max(0,Math.min(100,Math.round(p)));pfill.style.width=p+'%';plabel.textContent=p+'% estudiado';localStorage.setItem(PKEY,p);}
+ptrack.addEventListener('click',e=>{const r=ptrack.getBoundingClientRect();setProg((e.clientX-r.left)/r.width*100);});
+document.getElementById('pplus').addEventListener('click',()=>{let c=+localStorage.getItem(PKEY)||0;setProg(c>=100?0:c+25);});
+document.getElementById('preset').addEventListener('click',()=>setProg(0));
+setProg(+localStorage.getItem(PKEY)||0);
+
+/* TEST */
+const TKEY='kinesis_test_v1';
+const questions=[
+ {q:"An application must be able to REPLAY streaming data and reprocess it later. Which service fits?",
+  opts:["Amazon SQS Standard","Amazon Data Firehose","Kinesis Data Streams","Amazon SNS"],
+  a:2,e:"Only Kinesis Data Streams retains data (up to 365 days) and allows replay/reprocessing. SQS deletes on consume; SNS doesn't persist; Firehose has no storage."},
+ {q:"You need to load streaming data into Amazon S3 and Redshift with no code and no servers to manage. What do you use?",
+  opts:["Kinesis Data Streams with custom KCL consumers","Amazon Data Firehose","Managed Service for Apache Flink","SQS with Lambda"],
+  a:1,e:"Firehose is fully managed, serverless, near real-time, and delivers straight to S3/Redshift/OpenSearch/3rd party with optional Lambda transformation."},
+ {q:"In a Kinesis Data Streams provisioned shard, what is the OUT (read) capacity per shard?",
+  opts:["1 MB/s or 1000 records/s","2 MB/s","4 MB/s","Unlimited"],
+  a:1,e:"Each shard: 1 MB/s IN (1000 records/s) and 2 MB/s OUT. Enhanced Fan-Out gives 2 MB/s per consumer per shard."},
+ {q:"How does data ordering work in Kinesis Data Streams?",
+  opts:["Global ordering across the whole stream","Ordering guaranteed per shard (same Partition Key)","No ordering at all","Ordering only with Firehose"],
+  a:1,e:"Ordering is guaranteed at the shard level for records sharing the same Partition Key — not globally across shards."},
+ {q:"Which statement is TRUE about Lambda consuming a Kinesis Data Stream?",
+  opts:["Lambda adds 60 instances per minute up to 1000 batches","One Lambda invocation per shard (up to 10 batches with parallelization)","Firehose can be read by Apache Flink","Processed items are removed from the stream"],
+  a:1,e:"For KDS/DynamoDB Streams there is one Lambda invocation per shard (up to 10 parallel batches). The 60/min scaling is SQS Standard. Items aren't removed from the stream."}
+];
+const testDiv=document.getElementById('test'),scoreEl=document.getElementById('score');
+let state=JSON.parse(localStorage.getItem(TKEY)||'{}');
+function render(){
+ testDiv.innerHTML='';
+ questions.forEach((item,qi)=>{
+  const d=document.createElement('div');d.className='q';
+  d.innerHTML='<h3>Q'+(qi+1)+'. '+item.q+'</h3>';
+  item.opts.forEach((o,oi)=>{
+   const b=document.createElement('button');b.className='opt';b.textContent=String.fromCharCode(65+oi)+') '+o;
+   const ans=state[qi];
+   if(ans!==undefined){
+    b.disabled=true;
+    if(oi===item.a)b.classList.add('correct');
+    if(oi===ans&&ans!==item.a)b.classList.add('wrong');
+   } else {
+    b.addEventListener('click',()=>{state[qi]=oi;localStorage.setItem(TKEY,JSON.stringify(state));render();});
+   }
+   d.appendChild(b);
+  });
+  const ex=document.createElement('div');
+  ex.className='explain';ex.textContent=(state[qi]===item.a?'✅ Correct. ':'❌ Incorrect. ')+item.e;
+  if(state[qi]!==undefined)ex.style.display='block';
+  d.appendChild(ex);
+  testDiv.appendChild(d);
+ });
+ const sc=Object.keys(state).reduce((n,k)=>n+(state[k]===questions[k].a?1:0),0);
+ const done=Object.keys(state).length;
+ let msg='Score: '+sc+' / 5';
+ if(done===5)msg+=sc===5?' 🏆 Perfect!':sc>=3?' 👍 Good, review the misses.':' 📚 Keep studying!';
+ scoreEl.textContent=msg;
+}
+document.getElementById('resetTest').addEventListener('click',()=>{state={};localStorage.removeItem(TKEY);render();});
+render();
+</script>
+</body>
+</html>

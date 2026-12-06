@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amazon S3 – DVA-C02 Study Card</title>
+<style>
+  :root {
+    --aws-orange: #FF9900;
+    --aws-dark: #232F3E;
+    --aws-light: #F8F9FA;
+    --aws-blue: #1A73E8;
+    --success: #28a745;
+    --error: #dc3545;
+    --warn: #ffc107;
+    --border: #dee2e6;
+    --text: #212529;
+    --muted: #6c757d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #fff; color: var(--text); line-height: 1.6; }
+
+  /* HEADER */
+  .header { background: var(--aws-dark); color: #fff; padding: 24px 32px 16px; }
+  .header-top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+  .service-name { font-size: 2.2rem; font-weight: 700; color: var(--aws-orange); }
+  .badge { background: var(--aws-orange); color: var(--aws-dark); font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 12px; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+  .badge-sub { background: rgba(255,153,0,0.18); color: var(--aws-orange); font-size: 0.72rem; font-weight: 600; padding: 4px 10px; border-radius: 12px; white-space: nowrap; }
+  .progress-area { margin-top: 8px; }
+  .progress-label { font-size: 0.8rem; color: #adb5bd; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .progress-bar-wrap { background: rgba(255,255,255,0.1); border-radius: 8px; height: 14px; cursor: pointer; position: relative; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--aws-orange), #ffbb33); border-radius: 8px; transition: width 0.3s ease; }
+  .progress-btns { display: flex; gap: 8px; margin-top: 8px; }
+  .progress-btns button { background: rgba(255,153,0,0.15); border: 1px solid var(--aws-orange); color: var(--aws-orange); padding: 4px 12px; border-radius: 6px; cursor: pointer; font-size: 0.78rem; font-weight: 600; }
+  .progress-btns button:hover { background: var(--aws-orange); color: var(--aws-dark); }
+
+  /* SECTIONS */
+  .section { padding: 28px 32px; border-bottom: 1px solid var(--border); }
+  .section:last-child { border-bottom: none; }
+  .section-title { font-size: 1.1rem; font-weight: 700; color: var(--aws-dark); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .section-title::before { content: ''; display: inline-block; width: 4px; height: 20px; background: var(--aws-orange); border-radius: 2px; }
+
+  /* QUÉ ES */
+  .definition-box { background: #fffbf2; border-left: 4px solid var(--aws-orange); padding: 16px 20px; border-radius: 0 8px 8px 0; margin-bottom: 12px; }
+  .definition-box p { color: var(--text); }
+  .analogy-box { background: #f0f7ff; border-left: 4px solid var(--aws-blue); padding: 12px 16px; border-radius: 0 8px 8px 0; font-size: 0.9rem; color: #444; }
+  .analogy-box strong { color: var(--aws-blue); }
+
+  /* CASOS DE USO */
+  .use-cases { display: grid; gap: 10px; }
+  .use-case { background: var(--aws-light); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; display: flex; gap: 10px; align-items: flex-start; }
+  .use-case-icon { font-size: 1.2rem; flex-shrink: 0; }
+  .use-case-text strong { display: block; font-size: 0.9rem; color: var(--aws-dark); }
+  .use-case-text span { font-size: 0.82rem; color: var(--muted); }
+
+  /* TABLA */
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th { background: var(--aws-dark); color: #fff; padding: 10px 14px; text-align: left; font-weight: 600; }
+  td { padding: 9px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:nth-child(even) td { background: var(--aws-light); }
+  tr:last-child td { border-bottom: none; }
+  .highlight { background: #fff8e6 !important; font-weight: 600; }
+  .golden-rule td { background: #fff3cd !important; font-weight: 600; border-top: 2px solid var(--aws-orange); }
+  .golden-rule td:first-child { color: var(--aws-orange); }
+
+  /* VS TABLE */
+  .vs-table th:first-child { background: var(--aws-orange); color: var(--aws-dark); }
+
+  /* ARQUITECTURA */
+  .arch-diagram { display: flex; flex-direction: column; gap: 0; align-items: center; margin: 8px 0; }
+  .arch-row { display: flex; align-items: center; justify-content: center; gap: 0; flex-wrap: wrap; }
+  .arch-box { background: var(--aws-dark); color: #fff; border-radius: 8px; padding: 10px 16px; font-size: 0.82rem; font-weight: 600; text-align: center; min-width: 100px; border: 2px solid var(--aws-orange); }
+  .arch-box.s3 { background: var(--aws-orange); color: var(--aws-dark); font-size: 0.9rem; min-width: 120px; }
+  .arch-box.lambda { background: #f38020; color: #fff; }
+  .arch-box.sqs { background: #FF4F8B; color: #fff; }
+  .arch-box.sns { background: #e7157b; color: #fff; }
+  .arch-box.cf { background: #8c4fff; color: #fff; }
+  .arch-box.eb { background: #E83524; color: #fff; }
+  .arch-box.kms { background: #DD344C; color: #fff; }
+  .arch-box.user { background: #545b64; color: #fff; }
+  .arch-box.iam { background: #DD344C; color: #fff; }
+  .arch-arrow { color: var(--aws-orange); font-size: 1.4rem; padding: 0 6px; font-weight: 700; }
+  .arch-arrow.down { transform: rotate(90deg); display: block; text-align: center; }
+  .arch-arrow-down { color: var(--aws-orange); font-size: 1.4rem; font-weight: 700; text-align: center; line-height: 1; }
+  .arch-label { font-size: 0.72rem; color: var(--muted); text-align: center; margin-top: 2px; }
+  .arch-split { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .arch-split-item { display: flex; flex-direction: column; align-items: center; gap: 0; }
+
+  .arch-section { margin-bottom: 24px; }
+  .arch-section h4 { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+
+  /* TRAMPAS */
+  .trap { background: #fff5f5; border: 1px solid #f5c6cb; border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; }
+  .trap:last-child { margin-bottom: 0; }
+  .trap-error { color: var(--error); font-weight: 700; font-size: 0.88rem; margin-bottom: 4px; }
+  .trap-fix { color: var(--success); font-size: 0.88rem; padding-left: 12px; border-left: 2px solid var(--success); margin-top: 6px; }
+  .trap-arrow { color: var(--error); font-weight: 700; margin: 0 4px; }
+
+  /* MINI-TEST */
+  .quiz-question { background: var(--aws-light); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; }
+  .quiz-question.answered-correct { border-color: var(--success); background: #f0fff4; }
+  .quiz-question.answered-wrong { border-color: var(--error); background: #fff5f5; }
+  .quiz-q-text { font-weight: 600; font-size: 0.92rem; margin-bottom: 12px; color: var(--aws-dark); }
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-option { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; background: #fff; transition: all 0.15s; font-size: 0.88rem; }
+  .quiz-option:hover:not(.disabled) { border-color: var(--aws-orange); background: #fffbf2; }
+  .quiz-option.correct { border-color: var(--success); background: #d4edda; color: #155724; font-weight: 600; }
+  .quiz-option.wrong { border-color: var(--error); background: #f8d7da; color: #721c24; }
+  .quiz-option.disabled { cursor: default; }
+  .quiz-option input[type=radio] { flex-shrink: 0; margin-top: 2px; accent-color: var(--aws-orange); }
+  .quiz-explanation { margin-top: 10px; font-size: 0.84rem; padding: 10px 12px; border-radius: 6px; display: none; }
+  .quiz-explanation.show { display: block; }
+  .quiz-explanation.correct-exp { background: #d4edda; color: #155724; border-left: 3px solid var(--success); }
+  .quiz-explanation.wrong-exp { background: #f8d7da; color: #721c24; border-left: 3px solid var(--error); }
+  .quiz-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: gap; gap: 12px; margin-top: 8px; }
+  .quiz-score { font-size: 1rem; font-weight: 700; color: var(--aws-dark); }
+  .quiz-score span { color: var(--aws-orange); font-size: 1.3rem; }
+  .btn { padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: all 0.15s; }
+  .btn-primary { background: var(--aws-orange); color: var(--aws-dark); }
+  .btn-primary:hover { background: #e68a00; }
+  .btn-secondary { background: var(--aws-dark); color: #fff; }
+  .btn-secondary:hover { background: #1a2230; }
+  .score-msg { font-size: 0.88rem; color: var(--muted); font-style: italic; }
+
+  /* STORAGE CLASS MINI VIZ */
+  .sc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin-top: 12px; }
+  .sc-card { border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 0.82rem; }
+  .sc-card h5 { font-size: 0.84rem; color: var(--aws-dark); margin-bottom: 4px; }
+  .sc-card .sc-avail { color: var(--aws-orange); font-weight: 700; }
+  .sc-card .sc-use { color: var(--muted); font-size: 0.78rem; }
+
+  @media (max-width: 600px) {
+    .header { padding: 16px; }
+    .section { padding: 20px 16px; }
+    .service-name { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<div class="header">
+  <div class="header-top">
+    <div class="service-name">Amazon S3</div>
+    <span class="badge">DVA-C02</span>
+    <span class="badge-sub">Storage &amp; Development with AWS Services</span>
+    <span class="badge-sub">Security &amp; Compliance</span>
+  </div>
+  <div class="progress-area">
+    <div class="progress-label">
+      <span>Progreso de estudio</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-bar-wrap" id="progress-bar" title="Click para marcar progreso">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="progress-btns">
+      <button onclick="addProgress(25)">+25%</button>
+      <button onclick="resetProgress()">Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 1. QUÉ ES ===== -->
+<div class="section">
+  <div class="section-title">¿Qué es? (30 segundos)</div>
+  <div class="definition-box">
+    <p>Amazon S3 (Simple Storage Service) es un servicio de almacenamiento de objetos <strong>infinitamente escalable</strong>. Almacena archivos llamados <strong>objetos</strong> dentro de contenedores llamados <strong>buckets</strong>. Un bucket vive en una región, pero su nombre debe ser <em>globalmente único</em> en toda AWS.</p>
+  </div>
+  <div class="analogy-box">
+    <strong>Analogía:</strong> S3 es como <strong>Google Drive de AWS pero con superpoderes</strong>: en lugar de carpetas reales, todo es un archivo con una clave (ruta) muy larga. Puedes guardar desde una foto hasta un dataset de 5 TB, con permisos, versiones y cifrado automático.
+  </div>
+</div>
+
+<!-- ===== 2. CASOS DE USO ===== -->
+<div class="section">
+  <div class="section-title">Casos de uso clave (examen)</div>
+  <div class="use-cases">
+    <div class="use-case">
+      <div class="use-case-icon">🌐</div>
+      <div class="use-case-text">
+        <strong>Hosting de sitio web estático</strong>
+        <span>Necesitas hospedar HTML/CSS/JS sin servidor → S3 Static Website Hosting. Si ves error 403, el bucket policy no permite lectura pública.</span>
+      </div>
+    </div>
+    <div class="use-case">
+      <div class="use-case-icon">📦</div>
+      <div class="use-case-text">
+        <strong>Backup, archivado y disaster recovery</strong>
+        <span>Datos que no se acceden frecuentemente → Standard-IA. Archivado a largo plazo → Glacier Deep Archive. Ciclo automático → Lifecycle Rules.</span>
+      </div>
+    </div>
+    <div class="use-case">
+      <div class="use-case-icon">🔔</div>
+      <div class="use-case-text">
+        <strong>Disparador de eventos (pipelines)</strong>
+        <span>Usuario sube imagen → S3 Event Notification → Lambda genera thumbnail. Alternativa moderna: enrutar a EventBridge para más destinos.</span>
+      </div>
+    </div>
+    <div class="use-case">
+      <div class="use-case-icon">🔗</div>
+      <div class="use-case-text">
+        <strong>Compartir archivos temporalmente</strong>
+        <span>Dar acceso privado por tiempo limitado sin cambiar permisos del bucket → Pre-Signed URL (máx 168 h con CLI).</span>
+      </div>
+    </div>
+    <div class="use-case">
+      <div class="use-case-icon">🔄</div>
+      <div class="use-case-text">
+        <strong>Replicación entre regiones / cuentas</strong>
+        <span>Baja latencia en otra región → CRR. Agregar logs de producción en cuenta test → SRR. Ambos requieren versioning habilitado.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 3. CONCEPTOS CLAVE ===== -->
+<div class="section">
+  <div class="section-title">Conceptos clave &amp; límites</div>
+  <table>
+    <tr><th>Parámetro</th><th>Valor</th><th>Por qué importa en el examen</th></tr>
+    <tr><td>Tamaño máx. objeto</td><td>5 TB</td><td>Límite absoluto por objeto</td></tr>
+    <tr class="highlight"><td>Subida de objeto &gt;5 GB</td><td>Obligatorio Multi-Part Upload</td><td>Trampa frecuente: también recomendado para &gt;100 MB</td></tr>
+    <tr><td>Nombre de bucket</td><td>Globalmente único, 3-63 chars, sin mayúsculas/guiones bajos, no IP, no inicia con xn--, no termina con -s3alias</td><td>Preguntas sobre naming</td></tr>
+    <tr><td>Durabilidad</td><td>99.999999999% (11 nueves)</td><td>IGUAL en todas las clases de almacenamiento</td></tr>
+    <tr><td>Disponibilidad Standard</td><td>99.99% (~53 min/año)</td><td>Varía por clase; One Zone-IA = 99.5%</td></tr>
+    <tr class="highlight"><td>Performance por prefijo</td><td>3.500 PUT / 5.500 GET-HEAD por segundo</td><td>Más prefijos = más throughput (sin límite de prefijos)</td></tr>
+    <tr><td>Pre-Signed URL consola</td><td>1 min – 12 horas</td><td>CLI permite hasta 168 horas (604.800 seg)</td></tr>
+    <tr><td>Glacier Instant Retrieval</td><td>Retrieval en milisegundos, mín. 90 días</td><td>Para datos accedidos 1 vez por trimestre</td></tr>
+    <tr><td>Glacier Flexible Retrieval</td><td>Expedited 1-5 min / Standard 3-5 h / Bulk 5-12 h gratis; mín. 90 días</td><td>Bulk gratis es dato de examen</td></tr>
+    <tr><td>Glacier Deep Archive</td><td>Standard 12 h / Bulk 48 h; mín. 180 días</td><td>Almacenamiento más barato de AWS ($0.00099/GB)</td></tr>
+    <tr class="highlight"><td>Intelligent-Tiering</td><td>Sin cargos de retrieval; auto-mueve en 30/90 días</td><td>Diferencia clave vs Standard-IA (que sí cobra retrieval)</td></tr>
+    <tr><td>Standard-IA mín. billable</td><td>128 KB / 30 días mínimo almacenamiento</td><td>Objetos pequeños = más caro que Standard</td></tr>
+    <tr><td>Object Tags</td><td>Hasta 10 por objeto (Unicode key/value)</td><td>Para permisos granulares y analítica; NO se pueden buscar sin DynamoDB externo</td></tr>
+    <tr><td>User-Defined Metadata</td><td>Prefijo "x-amz-meta-", llaves en minúsculas</td><td>Formato exacto requerido en header HTTP</td></tr>
+    <tr class="highlight"><td>SSE-KMS quota</td><td>5.500 / 10.000 / 30.000 req/s (según región)</td><td>S3 con SSE-KMS puede alcanzar límite KMS → throttle</td></tr>
+    <tr><td>GetObject S3 (API Limit)</td><td>5.500 GET/s por prefijo</td><td>Para más: usar múltiples prefijos</td></tr>
+  </table>
+
+  <div style="margin-top: 20px;">
+    <div class="section-title" style="font-size:0.95rem; margin-bottom:10px;">Clases de almacenamiento (resumen rápido)</div>
+    <div class="sc-grid">
+      <div class="sc-card"><h5>Standard</h5><div class="sc-avail">99.99%</div><div class="sc-use">Datos frecuentes. Sin mín. almacenamiento ni retrieval fee.</div></div>
+      <div class="sc-card"><h5>Standard-IA</h5><div class="sc-avail">99.9% · 3+ AZs</div><div class="sc-use">Acceso infrecuente. DR, backups. 30 días mín. 128 KB mín.</div></div>
+      <div class="sc-card"><h5>One Zone-IA</h5><div class="sc-avail">99.5% · 1 AZ</div><div class="sc-use">Datos recreables. Copias secundarias on-prem. Se pierde si la AZ falla.</div></div>
+      <div class="sc-card"><h5>Glacier Instant</h5><div class="sc-avail">99.9% · ms retrieval</div><div class="sc-use">1 acceso/trimestre. 90 días mín.</div></div>
+      <div class="sc-card"><h5>Glacier Flexible</h5><div class="sc-avail">99.99% · min→horas</div><div class="sc-use">Archivado. Bulk gratis. 90 días mín.</div></div>
+      <div class="sc-card"><h5>Glacier Deep Archive</h5><div class="sc-avail">99.99% · 12–48 h</div><div class="sc-use">Más barato. Compliance largo plazo. 180 días mín.</div></div>
+      <div class="sc-card"><h5>Intelligent-Tiering</h5><div class="sc-avail">99.9% · sin retrieval fee</div><div class="sc-use">Patrón de acceso desconocido. Pequeño costo de monitoreo mensual.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 4. VS SERVICIOS SIMILARES ===== -->
+<div class="section">
+  <div class="section-title">VS Servicios similares</div>
+  <table class="vs-table">
+    <tr><th>Criterio</th><th>S3</th><th>EBS (gp2/gp3)</th><th>EFS</th><th>Glacier directo</th></tr>
+    <tr><td>Tipo</td><td>Objetos</td><td>Bloque (volumen)</td><td>Archivos (NFS)</td><td>Archivado frio</td></tr>
+    <tr><td>Acceso</td><td>HTTP/S API, cualquier lugar</td><td>Solo 1 EC2 (mismo AZ)</td><td>Multi-EC2, multi-AZ</td><td>API S3 (clase Glacier)</td></tr>
+    <tr><td>Escalabilidad</td><td>Ilimitada</td><td>Hasta 16 TB</td><td>Automática</td><td>Ilimitada</td></tr>
+    <tr><td>Costo relativo</td><td>Bajo</td><td>Medio</td><td>Alto</td><td>Muy bajo</td></tr>
+    <tr><td>Latencia</td><td>ms-s (HTTP)</td><td>Sub-ms (bloque)</td><td>ms (NFS)</td><td>Minutos–horas</td></tr>
+    <tr><td>Caso examen</td><td>Web, big data, backup</td><td>OS, DB de una instancia</td><td>Compartir entre muchas EC2</td><td>Archivado 7+ años</td></tr>
+    <tr class="golden-rule"><td>Regla de oro</td><td colspan="4">Si necesitas <strong>acceder desde código/web/lambda sin un servidor adjunto</strong> → S3. Si necesitas sistema de archivos compartido entre múltiples EC2 → EFS. Si es el disco de tu EC2 → EBS.</td></tr>
+  </table>
+
+  <table style="margin-top:20px;" class="vs-table">
+    <tr><th>Criterio</th><th>S3 Event Notifications (directo)</th><th>S3 → EventBridge</th></tr>
+    <tr><td>Destinos</td><td>Lambda, SQS, SNS únicamente</td><td>+18 servicios AWS (Step Functions, Kinesis…)</td></tr>
+    <tr><td>Filtrado</td><td>Solo por nombre de objeto (*.jpg)</td><td>JSON avanzado (metadata, tamaño, nombre…)</td></tr>
+    <tr><td>Replay/Archive</td><td>No</td><td>Sí</td></tr>
+    <tr class="golden-rule"><td>Regla de oro</td><td colspan="2">Si el destino no es Lambda/SQS/SNS o necesitas filtros avanzados → usa EventBridge.</td></tr>
+  </table>
+</div>
+
+<!-- ===== 5. ARQUITECTURA TÍPICA ===== -->
+<div class="section">
+  <div class="section-title">Arquitectura típica</div>
+
+  <div class="arch-section">
+    <h4>Flujo 1: Upload seguro + trigger Lambda</h4>
+    <div class="arch-diagram">
+      <div class="arch-row">
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div class="arch-box user">Usuario / App</div>
+          <div class="arch-label">SDK / HTTPS</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div class="arch-box kms">AWS KMS</div>
+          <div class="arch-label">SSE-KMS / GenerateDataKey</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div class="arch-box s3">S3 Bucket</div>
+          <div class="arch-label">Objeto cifrado almacenado</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div class="arch-box lambda">Lambda</div>
+          <div class="arch-label">Event Notification (S3:ObjectCreated)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arch-section">
+    <h4>Flujo 2: Sitio estático + CloudFront + CRR</h4>
+    <div class="arch-diagram">
+      <div class="arch-row">
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div class="arch-box user">Browser</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div class="arch-box cf">CloudFront</div>
+          <div class="arch-label">CDN / Cache</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div class="arch-box s3">S3 (us-east-1)<br>Static Website</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div class="arch-box s3" style="background:#cc7a00;">S3 (eu-west-1)<br>CRR Replica</div>
+          <div class="arch-label">Async / Versioning requerido</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arch-section">
+    <h4>Flujo 3: Pre-Signed URL para descarga privada</h4>
+    <div class="arch-diagram">
+      <div class="arch-row">
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div class="arch-box user">Usuario autenticado</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div class="arch-box lambda">App / Lambda</div>
+          <div class="arch-label">Genera pre-signed URL (AWS SDK)</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div class="arch-box user">URL temporal</div>
+          <div class="arch-label">max 168h (CLI)</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div class="arch-box s3">S3 Bucket (privado)</div>
+          <div class="arch-label">GET directo con URL</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arch-section">
+    <h4>Flujo 4: S3 Object Lambda (transformación on-the-fly)</h4>
+    <div class="arch-diagram">
+      <div class="arch-row">
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div class="arch-box user">App Analytics</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div class="arch-box eb" style="background:#3a3;">S3 Object Lambda<br>Access Point</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div class="arch-box lambda">Lambda (redact PII)</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div class="arch-box s3">S3 Bucket</div>
+          <div class="arch-label">Objeto original sin modificar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 6. TRAMPAS FRECUENTES ===== -->
+<div class="section">
+  <div class="section-title">Trampas frecuentes</div>
+
+  <div class="trap">
+    <div class="trap-error">ERROR: "S3 es un servicio global, el bucket existe en todas las regiones"</div>
+    <div class="trap-fix">CORRECCIÓN: S3 tiene una consola global, pero los buckets son regionales. El nombre es globalmente único pero el bucket vive en una región específica.</div>
+  </div>
+
+  <div class="trap">
+    <div class="trap-error">ERROR: "Puedo subir un archivo de 10 GB con una sola petición PUT"</div>
+    <div class="trap-fix">CORRECCIÓN: El límite de una sola operación PUT es 5 GB. Para &gt;5 GB es OBLIGATORIO Multi-Part Upload. Para &gt;100 MB es recomendado.</div>
+  </div>
+
+  <div class="trap">
+    <div class="trap-error">ERROR: "Si habilito Versioning en mi bucket, las versiones antiguas se borran al suspenderlo"</div>
+    <div class="trap-fix">CORRECCIÓN: Suspender versioning NO borra versiones anteriores. Solo los nuevos objetos tendrán versión "null". Las versiones previas persisten.</div>
+  </div>
+
+  <div class="trap">
+    <div class="trap-error">ERROR: "Con CRR, los objetos existentes se replican automáticamente al activarlo"</div>
+    <div class="trap-fix">CORRECCIÓN: Solo se replican objetos NUEVOS tras activar replication. Para objetos existentes → usar S3 Batch Replication.</div>
+  </div>
+
+  <div class="trap">
+    <div class="trap-error">ERROR: "Con SSE-C puedo usar HTTP para subir objetos"</div>
+    <div class="trap-fix">CORRECCIÓN: SSE-C requiere HTTPS obligatoriamente. La clave del cliente va en el header HTTP, AWS no la almacena.</div>
+  </div>
+
+  <div class="trap">
+    <div class="trap-error">ERROR: "Uso el mismo bucket como bucket de logs y bucket monitoreado"</div>
+    <div class="trap-fix">CORRECCIÓN: Esto crea un loop infinito de logs → el bucket crece exponencialmente. El logging bucket debe ser DIFERENTE al monitoreado.</div>
+  </div>
+
+  <div class="trap">
+    <div class="trap-error">ERROR: "SSE-S3 y SSE-KMS tienen el mismo impacto en rendimiento"</div>
+    <div class="trap-fix">CORRECCIÓN: SSE-KMS llama a la API de KMS en cada subida (GenerateDataKey) y descarga (Decrypt) → puede alcanzar el quota de KMS y causar throttling.</div>
+  </div>
+
+  <div class="trap">
+    <div class="trap-error">ERROR: "Puedo buscar objetos por sus metadata o tags directamente en S3"</div>
+    <div class="trap-fix">CORRECCIÓN: S3 NO permite búsqueda por metadata ni tags. Necesitas un índice externo (ej. DynamoDB) que mapee metadatos a keys de S3.</div>
+  </div>
+
+  <div class="trap">
+    <div class="trap-error">ERROR: "Con replicación encadenada (bucket1→bucket2→bucket3) los objetos de bucket1 llegan a bucket3"</div>
+    <div class="trap-fix">CORRECCIÓN: No hay replicación encadenada. Objetos creados en bucket1 se replican a bucket2 pero NO a bucket3. Cada replicación es independiente.</div>
+  </div>
+</div>
+
+<!-- ===== 7. MINI-TEST ===== -->
+<div class="section">
+  <div class="section-title">Mini-Test (5 questions)</div>
+  <div id="quiz-container"></div>
+  <div class="quiz-footer" style="margin-top:20px;">
+    <div>
+      <div class="quiz-score">Score: <span id="score-display">–</span> / 5</div>
+      <div class="score-msg" id="score-msg"></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="submitQuiz()" id="btn-submit">Check Answers</button>
+      <button class="btn btn-secondary" onclick="resetQuiz()">Reset</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== PROGRESS =====
+const SVC = 's3';
+function loadProgress() {
+  const v = parseInt(localStorage.getItem(SVC + '_progress_v1') || '0');
+  setProgressUI(v);
+}
+function setProgressUI(pct) {
+  pct = Math.min(100, Math.max(0, pct));
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+  localStorage.setItem(SVC + '_progress_v1', pct);
+}
+function addProgress(n) {
+  const cur = parseInt(localStorage.getItem(SVC + '_progress_v1') || '0');
+  const next = cur + n >= 100 ? 0 : cur + n;
+  setProgressUI(next === 0 && cur + n >= 100 ? 0 : cur + n);
+  if (cur + n >= 100) setProgressUI(0);
+  else setProgressUI(cur + n);
+}
+function resetProgress() { setProgressUI(0); }
+document.getElementById('progress-bar').addEventListener('click', function(e) {
+  const rect = this.getBoundingClientRect();
+  const pct = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+  setProgressUI(pct);
+});
+loadProgress();
+
+// ===== QUIZ =====
+const questions = [
+  {
+    q: "A developer needs to upload a 6 GB video file to Amazon S3. Which upload method is required?",
+    opts: [
+      "Single PUT request — S3 supports objects up to 10 GB in a single request",
+      "Multi-Part Upload — required for objects larger than 5 GB",
+      "S3 Transfer Acceleration — automatically handles large files",
+      "Pre-Signed URL — allows uploading files of any size"
+    ],
+    correct: 1,
+    exp: "Multi-Part Upload is REQUIRED for files > 5 GB. It is also recommended for files > 100 MB. A single PUT request supports a maximum of 5 GB."
+  },
+  {
+    q: "A company stores sensitive documents in S3 with SSE-KMS encryption. They notice API throttling errors during peak upload hours. What is the most likely cause?",
+    opts: [
+      "The S3 bucket has reached its maximum object limit",
+      "S3 Transfer Acceleration is not enabled for the bucket",
+      "KMS API quota is being exceeded (GenerateDataKey calls per second)",
+      "The IAM role does not have sufficient permissions for bulk uploads"
+    ],
+    correct: 2,
+    exp: "SSE-KMS calls the KMS API on every upload (GenerateDataKey) and download (Decrypt). KMS has a quota of 5,500 / 10,000 / 30,000 req/s depending on region. You can request a quota increase via Service Quotas Console."
+  },
+  {
+    q: "A developer enables S3 Cross-Region Replication (CRR) on a bucket that already contains 10,000 objects. After enabling CRR, they notice the existing objects are NOT replicated to the destination bucket. What is the correct action?",
+    opts: [
+      "Disable and re-enable CRR — this triggers replication for existing objects",
+      "Use S3 Batch Replication to replicate existing objects",
+      "Existing objects are replicated automatically within 24-48 hours",
+      "Enable versioning on the destination bucket to trigger replication"
+    ],
+    correct: 1,
+    exp: "CRR only replicates NEW objects created after enabling replication. To replicate existing objects (or objects that failed replication), you must use S3 Batch Replication."
+  },
+  {
+    q: "An application hosted in a web browser needs to load images from a different S3 bucket (different domain). The images are not loading and the browser console shows CORS errors. What should be configured?",
+    opts: [
+      "Enable Transfer Acceleration on the S3 bucket hosting the images",
+      "Add a bucket policy on the HTML bucket to allow cross-origin GET",
+      "Configure CORS headers on the S3 bucket that contains the images (assets bucket)",
+      "Generate pre-signed URLs for each image to bypass CORS restrictions"
+    ],
+    correct: 2,
+    exp: "CORS must be configured on the bucket being requested (the assets/images bucket), NOT on the origin bucket. The assets bucket needs to allow the origin of the HTML bucket via Access-Control-Allow-Origin headers."
+  },
+  {
+    q: "A startup stores user-uploaded files in S3. After 30 days, files are rarely accessed. After 365 days, files must be kept for compliance but can tolerate 12-hour retrieval. What is the most cost-effective lifecycle configuration?",
+    opts: [
+      "Move to Glacier Flexible Retrieval after 30 days, then Glacier Deep Archive after 365 days",
+      "Move to Standard-IA after 30 days, then Glacier Deep Archive after 365 days",
+      "Move to One Zone-IA after 30 days, then Glacier Instant Retrieval after 365 days",
+      "Use Intelligent-Tiering for all objects — it handles transitions automatically"
+    ],
+    correct: 1,
+    exp: "Standard-IA is cost-effective for infrequent access with rapid retrieval. After 365 days, Glacier Deep Archive is the cheapest option ($0.00099/GB) and supports 12-hour retrieval (Standard tier), meeting the compliance requirement."
+  }
+];
+
+const KEY = SVC + '_test_v1';
+
+function buildQuiz() {
+  const container = document.getElementById('quiz-container');
+  const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+  container.innerHTML = '';
+  questions.forEach((q, qi) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-question' + (saved && saved[qi] !== undefined ? (saved[qi] === q.correct ? ' answered-correct' : ' answered-wrong') : '');
+    div.id = 'q' + qi;
+
+    let optsHTML = q.opts.map((opt, oi) => {
+      let cls = 'quiz-option';
+      let checked = '';
+      if (saved && saved[qi] !== undefined) {
+        cls += ' disabled';
+        if (oi === q.correct) cls += ' correct';
+        else if (oi === saved[qi]) cls += ' wrong';
+        if (oi === saved[qi]) checked = 'checked';
+      }
+      return `<label class="${cls}"><input type="radio" name="q${qi}" value="${oi}" ${checked} ${saved ? 'disabled' : ''}> ${opt}</label>`;
+    }).join('');
+
+    let expCls = 'quiz-explanation' + (saved && saved[qi] !== undefined ? ' show ' + (saved[qi] === q.correct ? 'correct-exp' : 'wrong-exp') : '');
+    let expPrefix = saved && saved[qi] !== undefined ? (saved[qi] === q.correct ? '✅ Correct! ' : '❌ Wrong. ') : '';
+
+    div.innerHTML = `<div class="quiz-q-text">Q${qi+1}. ${q.q}</div><div class="quiz-options">${optsHTML}</div><div class="${expCls}" id="exp${qi}">${expPrefix}${q.exp}</div>`;
+    container.appendChild(div);
+  });
+
+  if (saved) {
+    const score = questions.filter((q, i) => saved[i] === q.correct).length;
+    showScore(score);
+    document.getElementById('btn-submit').disabled = true;
+    document.getElementById('btn-submit').style.opacity = '0.5';
+  }
+}
+
+function submitQuiz() {
+  const answers = {};
+  let allAnswered = true;
+  questions.forEach((q, qi) => {
+    const sel = document.querySelector(`input[name="q${qi}"]:checked`);
+    if (!sel) { allAnswered = false; return; }
+    answers[qi] = parseInt(sel.value);
+  });
+  if (!allAnswered) { alert('Please answer all questions before checking.'); return; }
+
+  localStorage.setItem(KEY, JSON.stringify(answers));
+  buildQuiz();
+}
+
+function resetQuiz() {
+  localStorage.removeItem(KEY);
+  document.getElementById('score-display').textContent = '–';
+  document.getElementById('score-msg').textContent = '';
+  document.getElementById('btn-submit').disabled = false;
+  document.getElementById('btn-submit').style.opacity = '1';
+  buildQuiz();
+}
+
+function showScore(score) {
+  document.getElementById('score-display').textContent = score;
+  const msgs = ['Keep studying! Review the concepts above.', 'Getting there! Review the tricky ones.', 'Good effort! Review the wrong ones.', 'Great job! Almost perfect.', '🎉 Perfect score! Ready for the exam.'];
+  document.getElementById('score-msg').textContent = msgs[score] || '';
+}
+
+buildQuiz();
+</script>
+
+</body>
+</html>

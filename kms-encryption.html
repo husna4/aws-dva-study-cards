@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS KMS &amp; Encryption — Ficha DVA-C02</title>
+<style>
+  :root{
+    --orange:#FF9900;
+    --dark:#232F3E;
+    --gray:#f4f4f4;
+    --border:#d5d9d9;
+    --green:#1a7f37;
+    --red:#c0392b;
+  }
+  *{box-sizing:border-box}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    margin:0;background:#fff;color:var(--dark);line-height:1.55;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:24px 18px 80px}
+  /* HEADER */
+  header{border-bottom:4px solid var(--orange);padding-bottom:18px;margin-bottom:8px}
+  h1{margin:0;font-size:2rem}
+  h1 .svc{color:var(--orange)}
+  .badge{
+    display:inline-block;background:var(--dark);color:#fff;font-size:.72rem;
+    font-weight:700;letter-spacing:.5px;padding:5px 11px;border-radius:14px;margin-top:8px;
+  }
+  .badge.alt{background:var(--orange);color:var(--dark)}
+  /* progress */
+  .progress-box{margin-top:16px}
+  .progress-label{font-size:.8rem;font-weight:600;margin-bottom:5px;display:flex;justify-content:space-between}
+  .bar{
+    background:var(--gray);border:1px solid var(--border);border-radius:20px;height:24px;
+    overflow:hidden;cursor:pointer;position:relative;
+  }
+  .bar-fill{
+    background:linear-gradient(90deg,var(--orange),#ffb84d);height:100%;width:0;
+    transition:width .25s;border-radius:20px 0 0 20px;
+  }
+  .bar-actions{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+  button{
+    font-family:inherit;cursor:pointer;border:none;border-radius:6px;font-weight:600;
+  }
+  .btn-prog{background:var(--dark);color:#fff;padding:7px 13px;font-size:.8rem}
+  .btn-prog:hover{background:#33485e}
+  /* sections */
+  section{margin-top:34px}
+  h2{
+    font-size:1.25rem;border-left:5px solid var(--orange);padding-left:11px;margin-bottom:14px;
+  }
+  .card{background:var(--gray);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+  .analogy{
+    background:#fff7e6;border-left:4px solid var(--orange);padding:11px 14px;border-radius:6px;margin-top:12px;
+  }
+  /* use cases */
+  ul.cases{list-style:none;padding:0;margin:0}
+  ul.cases li{
+    background:#fff;border:1px solid var(--border);border-radius:8px;padding:11px 14px;margin-bottom:9px;
+    position:relative;padding-left:40px;
+  }
+  ul.cases li::before{
+    content:"🎯";position:absolute;left:13px;top:11px;
+  }
+  ul.cases b{color:var(--orange)}
+  /* tables */
+  table{width:100%;border-collapse:collapse;font-size:.9rem;background:#fff;
+    border:1px solid var(--border);border-radius:8px;overflow:hidden}
+  th{background:var(--dark);color:#fff;text-align:left;padding:9px 11px;font-size:.82rem}
+  td{padding:9px 11px;border-top:1px solid var(--border);vertical-align:top}
+  tr:nth-child(even) td{background:#fafafa}
+  td code,p code{background:#eef0f1;padding:1px 5px;border-radius:4px;font-size:.85em}
+  .golden td{background:var(--orange)!important;color:var(--dark);font-weight:700}
+  /* arch diagram */
+  .diagram{background:#fff;border:1px solid var(--border);border-radius:10px;padding:20px}
+  .flow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+  .node{
+    background:var(--dark);color:#fff;border-radius:8px;padding:10px 12px;font-size:.8rem;
+    font-weight:600;text-align:center;min-width:92px;
+  }
+  .node.kms{background:var(--orange);color:var(--dark)}
+  .node.svc{background:#37475a}
+  .arrow{color:var(--orange);font-size:1.5rem;font-weight:700}
+  .flow-label{text-align:center;font-size:.78rem;color:#555;margin:14px 0 4px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+  .vsep{height:14px}
+  /* traps */
+  .trap{background:#fff;border:1px solid var(--border);border-left:5px solid var(--red);
+    border-radius:8px;padding:12px 14px;margin-bottom:11px}
+  .trap .err{color:var(--red);font-weight:700}
+  .trap .fix{color:var(--green);font-weight:700}
+  .trap .arr{color:var(--orange);font-weight:700;margin:0 4px}
+  /* test */
+  .q{background:var(--gray);border:1px solid var(--border);border-radius:10px;padding:15px 17px;margin-bottom:15px}
+  .q .qtext{font-weight:700;margin-bottom:11px}
+  .q .qnum{color:var(--orange)}
+  .opt{
+    display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--border);
+    border-radius:7px;padding:10px 13px;margin-bottom:7px;font-size:.9rem;transition:.15s;
+  }
+  .opt:hover{border-color:var(--orange)}
+  .opt.correct{background:#e6f4ea;border-color:var(--green);font-weight:600}
+  .opt.wrong{background:#fdecea;border-color:var(--red)}
+  .opt.disabled{cursor:default;opacity:.85}
+  .explain{margin-top:9px;font-size:.86rem;padding:10px 12px;border-radius:7px;display:none}
+  .explain.show{display:block}
+  .explain.ok{background:#e6f4ea;border-left:4px solid var(--green)}
+  .explain.no{background:#fdecea;border-left:4px solid var(--red)}
+  #score{
+    background:var(--dark);color:#fff;border-radius:10px;padding:18px;text-align:center;
+    font-size:1.05rem;font-weight:700;display:none;
+  }
+  #score.show{display:block}
+  #score .big{color:var(--orange);font-size:1.8rem}
+  .btn-reset{background:var(--orange);color:var(--dark);padding:9px 16px;font-size:.85rem;margin-top:12px}
+  footer{margin-top:40px;text-align:center;font-size:.78rem;color:#999}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- 1. HEADER -->
+<header>
+  <h1><span class="svc">AWS KMS</span> &amp; Encryption</h1>
+  <span class="badge">Dominio 2: Seguridad</span>
+  <span class="badge alt">DVA-C02</span>
+  <div class="progress-box">
+    <div class="progress-label"><span>Progreso de estudio</span><span id="progPct">0%</span></div>
+    <div class="bar" id="bar" title="Click para fijar el % manualmente">
+      <div class="bar-fill" id="barFill"></div>
+    </div>
+    <div class="bar-actions">
+      <button class="btn-prog" id="btnPlus">+25%</button>
+      <button class="btn-prog" id="btnReset">Reset</button>
+    </div>
+  </div>
+</header>
+
+<!-- 2. QUE ES -->
+<section>
+  <h2>¿Qué es? (30 s)</h2>
+  <div class="card">
+    <p><b>AWS KMS (Key Management Service)</b> gestiona las claves de cifrado por ti. Cuando oyes
+    "encryption" en un servicio AWS, casi siempre es KMS. Está integrado con IAM (autorización),
+    auditable con CloudTrail, e incrustado en EBS, S3, RDS, SSM y casi todos los servicios.</p>
+    <div class="analogy">
+      🔐 <b>Analogía:</b> KMS es la <b>caja fuerte del banco</b>. Tú nunca te llevas la llave maestra a casa
+      (nunca obtienes la KMS Key sin cifrar): metes tu cosa por la ventanilla (llamada a la API) y el banco
+      la guarda o la saca cifrada/descifrada por ti. <b>CloudHSM</b> sería tener tu <i>propia</i> caja fuerte
+      física que solo tú manejas.
+    </div>
+  </div>
+</section>
+
+<!-- 3. CASOS DE USO -->
+<section>
+  <h2>Casos de uso clave (para el examen)</h2>
+  <ul class="cases">
+    <li><b>Cifrar &lt; 4 KB</b> directamente → usa la API <code>Encrypt</code> / <code>Decrypt</code> de KMS.</li>
+    <li><b>Cifrar &gt; 4 KB</b> (ej: archivo de 10 MB) → <b>Envelope Encryption</b> con <code>GenerateDataKey</code>.</li>
+    <li><b>Copiar snapshot EBS cifrado entre cuentas/regiones</b> → KMS Key Policy + <code>ReEncrypt</code> con CMK destino.</li>
+    <li><b>Secretos con rotación automática + integración RDS</b> → AWS Secrets Manager (KMS por debajo).</li>
+    <li><b>Config/secretos baratos, jerárquicos, con versionado</b> → SSM Parameter Store (KMS opcional).</li>
+    <li><b>Gestionar tú mismo las claves en hardware dedicado (FIPS 140-2 Level 3)</b> → CloudHSM.</li>
+  </ul>
+</section>
+
+<!-- 4. CONCEPTOS Y LIMITES -->
+<section>
+  <h2>Conceptos clave &amp; límites</h2>
+  <table>
+    <tr><th>Parámetro</th><th>Valor</th><th>Por qué importa en el examen</th></tr>
+    <tr><td>Límite API <code>Encrypt</code>/<code>Decrypt</code></td><td><b>4 KB</b></td><td>Si la pregunta dice "&gt;4 KB" → respuesta = Envelope Encryption / <code>GenerateDataKey</code>.</td></tr>
+    <tr><td>Tipos de KMS Key</td><td>Simétrica (AES-256) y Asimétrica (RSA/ECC)</td><td>Servicios AWS integrados usan <b>simétricas</b>. Asimétrica = cifrar fuera de AWS sin llamar a la API.</td></tr>
+    <tr><td>Coste Customer-managed key</td><td><b>$1 / mes</b> + $0.03 / 10.000 llamadas</td><td>AWS Owned y AWS Managed keys son <b>gratis</b>; las creadas/importadas por ti cuestan.</td></tr>
+    <tr><td>Rotación de claves</td><td>AWS-managed: <b>auto cada 1 año</b></td><td>Customer-managed: rotación auto+on-demand (hay que <b>habilitarla</b>). Importada: solo <b>manual</b>.</td></tr>
+    <tr><td>Cuota de requests (simétrica)</td><td>5.500 / 10.000 / 30.000 por seg (según región)</td><td>Al superarla → <code>ThrottlingException</code>. Responde con <b>exponential backoff</b>.</td></tr>
+    <tr><td>S3 Bucket Key (SSE-KMS)</td><td>↓ llamadas y coste KMS <b>~99%</b></td><td>Verás <b>menos eventos KMS en CloudTrail</b>; genera una bucket key que crea data keys.</td></tr>
+    <tr><td>Parameter Store: Standard vs Advanced</td><td>4 KB / 10.000 vs 8 KB / 100.000</td><td>Advanced permite <b>policies (TTL/expiración)</b> y tiene coste; Standard es gratis.</td></tr>
+    <tr><td>Accesibilidad de claves KMS</td><td>No salen de su región</td><td>No puedes acceder a la key fuera de la región donde se creó (multi-region requiere replica).</td></tr>
+  </table>
+</section>
+
+<!-- 5. VS SERVICIOS -->
+<section>
+  <h2>VS Servicios similares</h2>
+  <table>
+    <tr><th>Criterio</th><th>KMS</th><th>CloudHSM</th><th>Secrets Manager</th><th>SSM Parameter Store</th></tr>
+    <tr><td>Qué gestiona AWS</td><td>El <b>software</b> de cifrado</td><td>Solo el <b>hardware</b> (tú las keys)</td><td>Secretos + rotación</td><td>Config + secretos</td></tr>
+    <tr><td>Tenancy</td><td>Multi-tenant</td><td>Single-tenant (dedicado)</td><td>—</td><td>—</td></tr>
+    <tr><td>Rotación automática</td><td>Sí (keys)</td><td>Manual</td><td><b>Sí, con Lambda</b></td><td>No nativa (Lambda+EventBridge)</td></tr>
+    <tr><td>Cifrado KMS</td><td>Es KMS</td><td>FIPS 140-2 L3 propio</td><td><b>Obligatorio</b></td><td><b>Opcional</b></td></tr>
+    <tr><td>Coste</td><td>$ (free tier sí)</td><td>$$$ (sin free tier)</td><td>$$$</td><td>$ (Standard gratis)</td></tr>
+    <tr class="golden"><td>Regla de oro</td><td colspan="4">"Encryption" en AWS = <b>KMS</b>. Necesito controlar yo las keys en hardware FIPS L3 = <b>CloudHSM</b>. Secreto de BD con rotación auto = <b>Secrets Manager</b>. Config barata/versionada = <b>Parameter Store</b>. &gt;4 KB = <b>GenerateDataKey</b>.</td></tr>
+  </table>
+</section>
+
+<!-- 6. ARQUITECTURA -->
+<section>
+  <h2>Arquitectura típica — Envelope Encryption (&gt;4 KB)</h2>
+  <div class="diagram">
+    <div class="flow-label">Cifrado (cliente quiere cifrar archivo de 10 MB)</div>
+    <div class="flow">
+      <div class="node">Cliente<br>Big File 10MB</div>
+      <span class="arrow">→</span>
+      <div class="node kms">KMS<br>GenerateDataKey</div>
+      <span class="arrow">→</span>
+      <div class="node">Devuelve DEK<br>plaintext + cifrada</div>
+    </div>
+    <div class="vsep"></div>
+    <div class="flow">
+      <div class="node">Cifra archivo<br>con DEK plaintext<br>(client-side)</div>
+      <span class="arrow">→</span>
+      <div class="node svc">Archivo final =<br>Encrypted File<br>+ Encrypted DEK</div>
+    </div>
+    <div class="flow-label">IAM verifica permisos antes de cada llamada KMS</div>
+    <div class="vsep"></div>
+    <div class="flow-label">Descifrado</div>
+    <div class="flow">
+      <div class="node">Encrypted DEK</div>
+      <span class="arrow">→</span>
+      <div class="node kms">KMS Decrypt<br>(usa la CMK)</div>
+      <span class="arrow">→</span>
+      <div class="node">DEK plaintext</div>
+      <span class="arrow">→</span>
+      <div class="node">Descifra<br>archivo<br>(client-side)</div>
+    </div>
+  </div>
+  <p style="font-size:.85rem;color:#555;margin-top:10px">El <b>AWS Encryption SDK</b> implementa esto por ti (Java/Python/C/JS + CLI).
+  Su <b>Data Key Caching</b> (<code>LocalCryptoMaterialsCache</code>) reutiliza data keys para reducir llamadas a KMS (trade-off de seguridad).</p>
+</section>
+
+<!-- 7. TRAMPAS -->
+<section>
+  <h2>Trampas frecuentes</h2>
+  <div class="trap"><span class="err">ERROR:</span> "Uso <code>Encrypt</code> para cifrar mi archivo de 10 MB."
+    <span class="arr">→</span><span class="fix">CORRECCIÓN:</span> <code>Encrypt</code> tiene límite de <b>4 KB</b>. Para &gt;4 KB usa <b>Envelope Encryption</b> con <code>GenerateDataKey</code>.</div>
+  <div class="trap"><span class="err">ERROR:</span> "Los servicios AWS usan KMS keys asimétricas."
+    <span class="arr">→</span><span class="fix">CORRECCIÓN:</span> Los servicios integrados usan claves <b>simétricas</b>. Las asimétricas son para cifrar fuera de AWS por quien no puede llamar a la API.</div>
+  <div class="trap"><span class="err">ERROR:</span> "Recibo <code>ThrottlingException</code>, mejor reintento inmediato en bucle."
+    <span class="arr">→</span><span class="fix">CORRECCIÓN:</span> Usa <b>exponential backoff</b>. Para <code>GenerateDataKey</code> usa <b>DEK caching</b> del Encryption SDK.</div>
+  <div class="trap"><span class="err">ERROR:</span> "Necesito rotación automática de la contraseña de RDS → Parameter Store."
+    <span class="arr">→</span><span class="fix">CORRECCIÓN:</span> Rotación automática nativa = <b>Secrets Manager</b> (provee Lambda para RDS/Redshift/DocumentDB).</div>
+  <div class="trap"><span class="err">ERROR:</span> "Asocio una CMK al log group de CloudWatch desde la consola."
+    <span class="arr">→</span><span class="fix">CORRECCIÓN:</span> <b>No se puede por consola</b>. Hay que usar la CloudWatch Logs API: <code>associate-kms-key</code> (existe) o <code>create-log-group</code> (nuevo).</div>
+  <div class="trap"><span class="err">ERROR:</span> "KMS y CloudHSM son lo mismo."
+    <span class="arr">→</span><span class="fix">CORRECCIÓN:</span> KMS = AWS gestiona el software (multi-tenant). CloudHSM = hardware dedicado (single-tenant), <b>tú</b> gestionas las keys; buena opción con <b>SSE-C</b>.</div>
+</section>
+
+<!-- 8. MINI TEST -->
+<section>
+  <h2>Mini-Test (5 questions)</h2>
+  <div id="quiz"></div>
+  <div id="score"></div>
+  <button class="btn-reset" id="btnTestReset">Reset Test</button>
+</section>
+
+<footer>Ficha generada desde las slides DVA-C02 de Stephane Maarek · Solo estudio personal.</footer>
+</div>
+
+<script>
+/* ---------- PROGRESS BAR ---------- */
+var PKEY="kms-encryption_progress_v1";
+var bar=document.getElementById("bar"),
+    fill=document.getElementById("barFill"),
+    pct=document.getElementById("progPct");
+function setProg(p){
+  p=Math.max(0,Math.min(100,Math.round(p)));
+  fill.style.width=p+"%";
+  pct.textContent=p+"%";
+  localStorage.setItem(PKEY,p);
+}
+setProg(parseInt(localStorage.getItem(PKEY)||"0",10));
+bar.addEventListener("click",function(e){
+  var r=bar.getBoundingClientRect();
+  setProg(((e.clientX-r.left)/r.width)*100);
+});
+document.getElementById("btnPlus").addEventListener("click",function(){
+  var cur=parseInt(localStorage.getItem(PKEY)||"0",10);
+  setProg(cur>=100?0:cur+25);
+});
+document.getElementById("btnReset").addEventListener("click",function(){setProg(0)});
+
+/* ---------- MINI TEST ---------- */
+var TKEY="kms-encryption_test_v1";
+var questions=[
+  {
+    q:"You need to encrypt a 10 MB file using AWS KMS. Which approach should you use?",
+    opts:[
+      "Call the KMS Encrypt API directly on the whole file",
+      "Use Envelope Encryption via the GenerateDataKey API",
+      "Split the file into 4 KB chunks and call Encrypt on each",
+      "Store the file in S3 and let SSE-S3 handle it with the KMS Encrypt API"
+    ],
+    a:1,
+    e:"KMS Encrypt is limited to 4 KB. For anything over 4 KB you must use Envelope Encryption, whose main call is GenerateDataKey."
+  },
+  {
+    q:"Which KMS key type do AWS services integrated with KMS (EBS, S3, RDS) use?",
+    opts:[
+      "Asymmetric RSA key pairs",
+      "Asymmetric ECC key pairs",
+      "Symmetric (AES-256) keys",
+      "Imported keys with manual rotation only"
+    ],
+    a:2,
+    e:"Integrated AWS services use Symmetric (AES-256) CMKs. You never get the key unencrypted — you must call the KMS API."
+  },
+  {
+    q:"Your application calls GenerateDataKey heavily and starts getting ThrottlingException errors. What are the recommended responses? (best answer)",
+    opts:[
+      "Switch all keys to asymmetric to raise the quota",
+      "Use exponential backoff and enable Data Key Caching in the Encryption SDK",
+      "Move the keys to CloudHSM to remove all quotas",
+      "Disable CloudTrail logging to reduce API pressure"
+    ],
+    a:1,
+    e:"Exceeding the request quota returns ThrottlingException — respond with exponential backoff. For GenerateDataKey, consider DEK caching from the Encryption SDK to cut KMS calls."
+  },
+  {
+    q:"You must store an RDS database password and rotate it automatically every 30 days. Which service fits best?",
+    opts:[
+      "SSM Parameter Store Standard tier",
+      "AWS Secrets Manager",
+      "CloudHSM",
+      "Plaintext environment variable encrypted with KMS"
+    ],
+    a:1,
+    e:"Secrets Manager forces rotation every X days and provides a Lambda for RDS/Redshift/DocumentDB. KMS encryption is mandatory and it's mainly meant for RDS integration."
+  },
+  {
+    q:"What is the main benefit of enabling an S3 Bucket Key for SSE-KMS encryption?",
+    opts:[
+      "It removes the need for any KMS key at all",
+      "It reduces the number of KMS API calls (and cost) from S3 by ~99%",
+      "It makes objects readable without decryption",
+      "It enables asymmetric encryption for S3 objects"
+    ],
+    a:1,
+    e:"The S3 Bucket Key reduces KMS API calls and overall KMS cost by ~99% and produces fewer KMS CloudTrail events, because it generates data keys from a bucket-level key."
+  }
+];
+
+var quizEl=document.getElementById("quiz"),
+    scoreEl=document.getElementById("score");
+var state=JSON.parse(localStorage.getItem(TKEY)||"{}"); // {qIndex:selectedOpt}
+
+function render(){
+  quizEl.innerHTML="";
+  questions.forEach(function(item,qi){
+    var answered=state[qi]!==undefined;
+    var div=document.createElement("div");
+    div.className="q";
+    var h='<div class="qtext"><span class="qnum">Q'+(qi+1)+'.</span> '+item.q+'</div>';
+    div.innerHTML=h;
+    item.opts.forEach(function(opt,oi){
+      var b=document.createElement("button");
+      b.className="opt";
+      b.textContent=String.fromCharCode(65+oi)+". "+opt;
+      if(answered){
+        b.classList.add("disabled");
+        if(oi===item.a)b.classList.add("correct");
+        if(oi===state[qi]&&state[qi]!==item.a)b.classList.add("wrong");
+      }else{
+        b.addEventListener("click",function(){
+          state[qi]=oi;
+          localStorage.setItem(TKEY,JSON.stringify(state));
+          render();
+        });
+      }
+      div.appendChild(b);
+    });
+    var ex=document.createElement("div");
+    var ok=state[qi]===item.a;
+    ex.className="explain "+(answered?"show "+(ok?"ok":"no"):"");
+    ex.innerHTML=(answered?(ok?"✅ Correct. ":"❌ Incorrect. "):"")+item.e;
+    div.appendChild(ex);
+    quizEl.appendChild(div);
+  });
+  updateScore();
+}
+function updateScore(){
+  var ansCount=Object.keys(state).length;
+  if(ansCount<questions.length){scoreEl.classList.remove("show");return;}
+  var correct=0;
+  questions.forEach(function(it,i){if(state[i]===it.a)correct++;});
+  var msg;
+  if(correct===5)msg="🏆 Perfect! KMS mastered.";
+  else if(correct>=4)msg="🔥 Great — almost there.";
+  else if(correct>=3)msg="👍 Decent, review the traps.";
+  else msg="📚 Re-read the section and retry.";
+  scoreEl.innerHTML='<div class="big">'+correct+' / 5</div>'+msg;
+  scoreEl.classList.add("show");
+}
+document.getElementById("btnTestReset").addEventListener("click",function(){
+  state={};
+  localStorage.removeItem(TKEY);
+  render();
+});
+render();
+</script>
+</body>
+</html>

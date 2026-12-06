@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS CloudFormation — Ficha de Estudio DVA-C02</title>
+<style>
+  :root{
+    --orange:#FF9900;
+    --dark:#232F3E;
+    --gray:#f4f4f4;
+    --border:#ddd;
+    --green:#1a9d4f;
+    --red:#d13212;
+  }
+  *{box-sizing:border-box;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    margin:0;background:#fff;color:var(--dark);line-height:1.55;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:24px 18px 80px;}
+  header.card{
+    background:var(--dark);color:#fff;border-radius:12px;padding:26px 28px;margin-bottom:26px;
+  }
+  header.card h1{margin:0;font-size:2rem;}
+  header.card h1 .svc{color:var(--orange);}
+  .badge{
+    display:inline-block;background:var(--orange);color:var(--dark);
+    font-weight:700;font-size:.78rem;padding:5px 12px;border-radius:20px;margin-top:10px;
+    letter-spacing:.3px;
+  }
+  .progress-box{margin-top:18px;}
+  .progress-label{font-size:.8rem;opacity:.85;margin-bottom:6px;display:flex;justify-content:space-between;}
+  .bar{background:#3a4a5e;border-radius:20px;height:22px;overflow:hidden;cursor:pointer;position:relative;}
+  .bar-fill{background:linear-gradient(90deg,var(--orange),#ffb84d);height:100%;width:0;transition:width .3s;border-radius:20px;}
+  .prog-btns{margin-top:10px;}
+  .prog-btns button{background:var(--orange);color:var(--dark);border:none;font-weight:700;padding:7px 14px;border-radius:6px;cursor:pointer;font-size:.8rem;margin-right:8px;}
+  .prog-btns button.ghost{background:transparent;color:#fff;border:1px solid #5a6a7e;}
+
+  section{margin-bottom:34px;}
+  h2{font-size:1.3rem;border-left:5px solid var(--orange);padding-left:12px;margin-bottom:14px;color:var(--dark);}
+  .num{color:var(--orange);font-weight:800;margin-right:6px;}
+  .que{background:var(--gray);border-radius:10px;padding:18px 20px;}
+  .analogy{background:#fff7e6;border-left:4px solid var(--orange);padding:12px 16px;border-radius:6px;margin-top:12px;font-style:italic;}
+  ul.cases{list-style:none;padding:0;margin:0;}
+  ul.cases li{background:var(--gray);border-radius:8px;padding:12px 16px;margin-bottom:10px;border-left:4px solid var(--dark);}
+  ul.cases li b{color:var(--orange);}
+
+  table{width:100%;border-collapse:collapse;font-size:.9rem;}
+  th,td{border:1px solid var(--border);padding:10px 12px;text-align:left;vertical-align:top;}
+  th{background:var(--dark);color:#fff;}
+  tr:nth-child(even) td{background:#fafafa;}
+  code{background:#eef;padding:2px 6px;border-radius:4px;font-size:.85em;font-family:"SF Mono",Consolas,monospace;}
+  .golden td{background:#fff7e6 !important;font-weight:700;border-top:3px solid var(--orange);}
+
+  .diagram{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;background:var(--gray);padding:24px 16px;border-radius:12px;}
+  .node{background:#fff;border:2px solid var(--dark);border-radius:8px;padding:12px 14px;text-align:center;min-width:120px;font-size:.82rem;font-weight:600;}
+  .node small{display:block;font-weight:400;color:#666;font-size:.72rem;margin-top:3px;}
+  .node.orange{border-color:var(--orange);background:#fff7e6;}
+  .node.dark{background:var(--dark);color:#fff;}
+  .arrow{font-size:1.5rem;color:var(--orange);font-weight:800;}
+  .arrow small{display:block;font-size:.6rem;color:#666;font-weight:600;}
+  .flow-note{text-align:center;font-size:.8rem;color:#666;margin-top:12px;}
+
+  .trap{border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:12px;}
+  .trap .err{color:var(--red);font-weight:700;}
+  .trap .fix{color:var(--green);font-weight:700;margin-top:6px;}
+  .trap .arrow-i{color:var(--orange);font-weight:800;}
+
+  .q{border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:16px;}
+  .q .qtext{font-weight:700;margin-bottom:12px;}
+  .q .opt{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--border);border-radius:6px;padding:10px 14px;margin-bottom:8px;cursor:pointer;font-size:.9rem;transition:background .15s;}
+  .q .opt:hover{background:var(--gray);}
+  .q .opt.correct{background:#e3f7ea;border-color:var(--green);}
+  .q .opt.wrong{background:#fde6e1;border-color:var(--red);}
+  .q .opt:disabled{cursor:default;}
+  .explain{margin-top:8px;font-size:.85rem;background:var(--gray);border-radius:6px;padding:10px 12px;display:none;}
+  .explain.show{display:block;}
+  .explain b{color:var(--orange);}
+  #score{background:var(--dark);color:#fff;border-radius:10px;padding:18px;text-align:center;font-size:1.1rem;font-weight:700;display:none;}
+  #score.show{display:block;}
+  #resetTest{background:var(--orange);color:var(--dark);border:none;font-weight:700;padding:9px 18px;border-radius:6px;cursor:pointer;margin-top:12px;}
+  footer{text-align:center;font-size:.75rem;color:#999;margin-top:40px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 1. HEADER -->
+  <header class="card">
+    <h1><span class="svc">AWS CloudFormation</span> — Infrastructure as Code</h1>
+    <span class="badge">Dominio 4: Deployment with AWS Services (IaC)</span>
+    <div class="progress-box">
+      <div class="progress-label"><span>Progreso de estudio</span><span id="progPct">0%</span></div>
+      <div class="bar" id="bar"><div class="bar-fill" id="barFill"></div></div>
+      <div class="prog-btns">
+        <button id="addProg">+25%</button>
+        <button class="ghost" id="resetProg">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. QUE ES -->
+  <section>
+    <h2><span class="num">2</span>¿Qué es? (30s)</h2>
+    <div class="que">
+      <p><b>CloudFormation</b> es una forma <b>declarativa</b> de describir tu infraestructura AWS como código (YAML/JSON). Tú declaras los recursos que quieres y CloudFormation los <b>crea en el orden correcto</b> con la configuración exacta.</p>
+      <p>Nada se crea a mano → todo versionable en Git. Más de 700 tipos de recursos soportados.</p>
+      <div class="analogy">
+        🏗️ <b>Analogía:</b> Son los <i>planos del arquitecto</i>. Tú no colocas ladrillo a ladrillo; entregas el plano (template) y la cuadrilla (CloudFormation) levanta el edificio entero en el orden correcto. Rompes el plano → se demuele todo (delete stack).
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. CASOS DE USO -->
+  <section>
+    <h2><span class="num">3</span>Casos de uso clave</h2>
+    <ul class="cases">
+      <li><b>Infra reproducible:</b> destruir y recrear la misma infraestructura en cualquier región/cuenta sin clics manuales.</li>
+      <li><b>Separación de capas (stacks):</b> stack de VPC, stack de red, stack de app — cada equipo gestiona el suyo y comparten outputs.</li>
+      <li><b>Ahorro en Dev:</b> borrar el stack a las 5 PM y recrearlo a las 8 AM automáticamente.</li>
+      <li><b>Deploy multi-cuenta/multi-región:</b> un solo template para muchas cuentas con <b>StackSets</b> (AWS Organizations).</li>
+      <li><b>Recursos no soportados / lógica custom:</b> usar <b>Custom Resources</b> (Lambda/SNS) — ej. vaciar un bucket S3 antes de borrarlo.</li>
+    </ul>
+  </section>
+
+  <!-- 4. CONCEPTOS CLAVE -->
+  <section>
+    <h2><span class="num">4</span>Conceptos clave &amp; límites</h2>
+    <table>
+      <tr><th>Parámetro / Concepto</th><th>Valor</th><th>Por qué importa en el examen</th></tr>
+      <tr><td>Sección obligatoria</td><td><code>Resources</code></td><td>Única sección MANDATORY. Sin ella el template no es válido.</td></tr>
+      <tr><td>Componentes template</td><td>AWSTemplateFormatVersion, Description, Resources, Parameters, Mappings, Outputs, Conditions</td><td>Saber cuál es cuál. Resources = obligatorio; resto opcional.</td></tr>
+      <tr><td>Parameters</td><td>Inputs dinámicos (String, Number, List, SSM, AWS-Specific)</td><td>Valores que el usuario provee. <code>NoEcho</code> oculta secretos.</td></tr>
+      <tr><td>Mappings</td><td>Variables fijas hardcoded</td><td>Valores conocidos de antemano (región/AMI/env). Acceso con <code>Fn::FindInMap</code>.</td></tr>
+      <tr><td>Outputs</td><td>Exportar valores entre stacks</td><td>Cross-stack con <code>Export</code> + <code>Fn::ImportValue</code>. No puedes borrar stack si hay referencias.</td></tr>
+      <tr><td>Pseudo Parameters</td><td>AWS::AccountId, AWS::Region, AWS::StackName, AWS::NoValue</td><td>Disponibles por defecto, sin declararlos.</td></tr>
+      <tr><td>Funciones must-know</td><td>!Ref, Fn::GetAtt, Fn::FindInMap, Fn::ImportValue, Fn::Join, Fn::Sub, Fn::Base64</td><td>!Ref param→valor / recurso→physical ID. GetAtt→atributo. Base64→UserData EC2.</td></tr>
+      <tr><td>Capabilities</td><td>CAPABILITY_IAM, CAPABILITY_NAMED_IAM, CAPABILITY_AUTO_EXPAND</td><td>IAM = crea recursos IAM; NAMED_IAM = recursos IAM con nombre; AUTO_EXPAND = Macros/Nested Stacks. Faltar → <code>InsufficientCapabilitiesException</code>.</td></tr>
+      <tr><td>DeletionPolicy</td><td>Delete (default) / Retain / Snapshot</td><td>Retain preserva; Snapshot hace snapshot final (RDS, EBS, ElastiCache…). Delete falla en bucket S3 no vacío.</td></tr>
+      <tr><td>Service Role</td><td>IAM role + <code>iam:PassRole</code></td><td>CloudFormation actúa por ti; usuario sin permisos sobre recursos pero sí crea stack (least privilege).</td></tr>
+      <tr><td>StackSets</td><td>Multi-cuenta + multi-región</td><td>Solo Administrator (o Delegated) account los crea. Update → todas las instancias.</td></tr>
+    </table>
+  </section>
+
+  <!-- 5. VS -->
+  <section>
+    <h2><span class="num">5</span>VS Servicios similares</h2>
+    <table>
+      <tr><th>Criterio</th><th>CloudFormation</th><th>SAM</th><th>CDK</th><th>Elastic Beanstalk</th></tr>
+      <tr><td>Qué es</td><td>IaC base, cualquier recurso AWS</td><td>Capa serverless sobre CFN</td><td>Infra en lenguaje de programación</td><td>PaaS, despliega apps</td></tr>
+      <tr><td>Lenguaje</td><td>YAML / JSON declarativo</td><td>YAML serverless abreviado</td><td>TypeScript/Python/Java/.NET</td><td>Sin código de infra (UI/CLI)</td></tr>
+      <tr><td>Relación</td><td>Es el motor base</td><td>Se transforma EN CFN</td><td>Se compila (synth) A CFN</td><td>Usa CFN por debajo</td></tr>
+      <tr><td>Mejor para</td><td>Control total de infra</td><td>Apps serverless + test local</td><td>Infra + runtime juntos</td><td>Desplegar app sin pensar en infra</td></tr>
+      <tr class="golden"><td>Regla de oro</td><td colspan="4">Cualquier recurso, control total, declarativo → <b>CloudFormation</b>. Serverless con menos YAML → <b>SAM</b>. Infra en mi lenguaje → <b>CDK</b>. Solo subir mi app → <b>Beanstalk</b>. Todos terminan en CloudFormation.</td></tr>
+    </table>
+  </section>
+
+  <!-- 6. ARQUITECTURA -->
+  <section>
+    <h2><span class="num">6</span>Arquitectura típica</h2>
+    <div class="diagram">
+      <div class="node orange">Template<small>YAML/JSON</small></div>
+      <div class="arrow">→<small>upload</small></div>
+      <div class="node dark">S3 Bucket<small>almacena template</small></div>
+      <div class="arrow">→<small>reference</small></div>
+      <div class="node">CloudFormation<small>crea Stack</small></div>
+      <div class="arrow">→<small>create</small></div>
+      <div class="node orange">AWS Resources<small>EC2 · SG · ELB · S3</small></div>
+    </div>
+    <div class="diagram" style="margin-top:12px;">
+      <div class="node">Network Stack<small>Output: VPC ID (Export)</small></div>
+      <div class="arrow">→<small>Fn::ImportValue</small></div>
+      <div class="node orange">App Stack<small>usa la VPC ID</small></div>
+    </div>
+    <p class="flow-note">Flujo: subes el <b>template</b> a <b>S3</b> → CloudFormation lo referencia → crea el <b>Stack</b> con todos los recursos en orden. Para colaborar: un stack exporta <b>Outputs</b> (VPC ID) y otro los importa con <code>Fn::ImportValue</code>. Borrar el stack borra TODOS los artefactos creados.</p>
+  </section>
+
+  <!-- 7. TRAMPAS -->
+  <section>
+    <h2><span class="num">7</span>Trampas frecuentes</h2>
+
+    <div class="trap">
+      <div class="err">ERROR: "Puedo editar el template anterior para actualizar el stack."</div>
+      <div><span class="arrow-i">→</span> <span class="fix">CORRECCIÓN:</span> No se edita el anterior. Hay que <b>re-subir una nueva versión</b> del template. Por eso lo que cambia debe ser un <b>Parameter</b> (evita re-subir).</div>
+    </div>
+
+    <div class="trap">
+      <div class="err">ERROR: "Mappings y Parameters son lo mismo."</div>
+      <div><span class="arrow-i">→</span> <span class="fix">CORRECCIÓN:</span> <b>Mappings</b> = valores fijos hardcoded conocidos de antemano (región, AMI, env). <b>Parameters</b> = inputs del usuario en tiempo de deploy.</div>
+    </div>
+
+    <div class="trap">
+      <div class="err">ERROR: "El template crea recursos IAM y despliega sin más."</div>
+      <div><span class="arrow-i">→</span> <span class="fix">CORRECCIÓN:</span> Hay que reconocer <b>CAPABILITY_IAM</b> / <b>CAPABILITY_NAMED_IAM</b> (o AUTO_EXPAND para Macros/Nested). Si no → <code>InsufficientCapabilitiesException</code>.</div>
+    </div>
+
+    <div class="trap">
+      <div class="err">ERROR: "Borrar el stack borra hasta la base de datos de prod sí o sí."</div>
+      <div><span class="arrow-i">→</span> <span class="fix">CORRECCIÓN:</span> Usa <code>DeletionPolicy: Retain</code> (conservar) o <code>Snapshot</code> (snapshot final en RDS/EBS/ElastiCache). Y <b>TerminationProtection</b> evita borrar el stack por accidente.</div>
+    </div>
+
+    <div class="trap">
+      <div class="err">ERROR: "CloudFormation no puede vaciar un bucket S3 antes de borrarlo."</div>
+      <div><span class="arrow-i">→</span> <span class="fix">CORRECCIÓN:</span> Usa un <b>Custom Resource</b> respaldado por <b>Lambda</b> que vacía el bucket antes del delete (no puedes borrar un bucket no vacío).</div>
+    </div>
+  </section>
+
+  <!-- 8. MINI-TEST -->
+  <section>
+    <h2><span class="num">8</span>Mini-Test (English)</h2>
+    <div id="quiz"></div>
+    <div id="score"></div>
+    <button id="resetTest">Reset Test</button>
+  </section>
+
+  <footer>Ficha basada en slides DVA-C02 de Stephane Maarek · CloudFormation</footer>
+</div>
+
+<script>
+/* ---------- PROGRESS BAR ---------- */
+const PKEY = 'cloudformation_progress_v1';
+const barFill = document.getElementById('barFill');
+const progPct = document.getElementById('progPct');
+function setProg(p){
+  p = Math.max(0, Math.min(100, p));
+  barFill.style.width = p + '%';
+  progPct.textContent = Math.round(p) + '%';
+  localStorage.setItem(PKEY, p);
+}
+setProg(parseFloat(localStorage.getItem(PKEY)) || 0);
+document.getElementById('bar').addEventListener('click', e=>{
+  const r = e.currentTarget.getBoundingClientRect();
+  setProg(((e.clientX - r.left) / r.width) * 100);
+});
+document.getElementById('addProg').addEventListener('click', ()=>{
+  let p = parseFloat(localStorage.getItem(PKEY)) || 0;
+  setProg(p >= 100 ? 0 : p + 25);
+});
+document.getElementById('resetProg').addEventListener('click', ()=> setProg(0));
+
+/* ---------- QUIZ ---------- */
+const TKEY = 'cloudformation_test_v1';
+const questions = [
+  {
+    q: "1. Which section is the ONLY mandatory part of a CloudFormation template?",
+    opts: [
+      "Parameters",
+      "Outputs",
+      "Resources",
+      "Mappings"
+    ],
+    correct: 2,
+    exp: "Resources is the only MANDATORY section — it declares the AWS components to create. Parameters, Mappings, Outputs, Conditions are all optional."
+  },
+  {
+    q: "2. You want to pass a value (like a VPC ID) created in one stack to another stack. Which function imports it?",
+    opts: [
+      "Fn::GetAtt",
+      "Fn::ImportValue",
+      "Fn::FindInMap",
+      "Fn::Base64"
+    ],
+    correct: 1,
+    exp: "Export the value in Outputs, then reference it from another stack with Fn::ImportValue. You can't delete the exporting stack while references exist."
+  },
+  {
+    q: "3. Your template creates an IAM role. The deploy fails with InsufficientCapabilitiesException. What is missing?",
+    opts: [
+      "A Service Role with iam:PassRole",
+      "Acknowledging CAPABILITY_IAM / CAPABILITY_NAMED_IAM",
+      "A DeletionPolicy on the role",
+      "Termination Protection enabled"
+    ],
+    correct: 1,
+    exp: "Creating/updating IAM resources requires acknowledging CAPABILITY_IAM (or CAPABILITY_NAMED_IAM if named). AUTO_EXPAND is for Macros/Nested Stacks."
+  },
+  {
+    q: "4. You must keep an RDS database when its CloudFormation stack is deleted, but take a final backup. Which DeletionPolicy?",
+    opts: [
+      "Delete",
+      "Retain",
+      "Snapshot",
+      "Preserve"
+    ],
+    correct: 2,
+    exp: "DeletionPolicy: Snapshot takes one final snapshot before deletion (supported on RDS, EBS, ElastiCache, Redshift, etc.). Retain keeps the resource with no snapshot."
+  },
+  {
+    q: "5. You need to deploy the same stack across multiple AWS accounts and regions in one operation. What do you use?",
+    opts: [
+      "Nested Stacks",
+      "Cross-stack references",
+      "StackSets",
+      "Custom Resources"
+    ],
+    correct: 2,
+    exp: "StackSets create/update/delete stacks across multiple accounts and regions with a single template. Only the Administrator (or Delegated Admin) account can create them."
+  }
+];
+
+const quizEl = document.getElementById('quiz');
+const scoreEl = document.getElementById('score');
+let state = JSON.parse(localStorage.getItem(TKEY) || '{}');
+
+function render(){
+  quizEl.innerHTML = '';
+  questions.forEach((item, qi)=>{
+    const div = document.createElement('div');
+    div.className = 'q';
+    const answered = state[qi] !== undefined;
+    let html = `<div class="qtext">${item.q}</div>`;
+    item.opts.forEach((opt, oi)=>{
+      let cls = 'opt';
+      if(answered){
+        if(oi === item.correct) cls += ' correct';
+        else if(oi === state[qi]) cls += ' wrong';
+      }
+      html += `<button class="${cls}" data-q="${qi}" data-o="${oi}" ${answered?'disabled':''}>${opt}</button>`;
+    });
+    html += `<div class="explain ${answered?'show':''}"><b>Explanation:</b> ${item.exp}</div>`;
+    div.innerHTML = html;
+    quizEl.appendChild(div);
+  });
+  quizEl.querySelectorAll('.opt').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const qi = +b.dataset.q, oi = +b.dataset.o;
+      if(state[qi] !== undefined) return;
+      state[qi] = oi;
+      localStorage.setItem(TKEY, JSON.stringify(state));
+      render();
+    });
+  });
+  updateScore();
+}
+
+function updateScore(){
+  const done = Object.keys(state).length;
+  if(done < questions.length){ scoreEl.classList.remove('show'); return; }
+  let correct = 0;
+  questions.forEach((item, qi)=>{ if(state[qi] === item.correct) correct++; });
+  let msg = correct === 5 ? "🏆 Perfect! IaC master." :
+            correct >= 3 ? "👍 Good — review the misses." :
+                           "📚 Keep studying CloudFormation.";
+  scoreEl.textContent = `Score: ${correct} / ${questions.length} — ${msg}`;
+  scoreEl.classList.add('show');
+}
+
+document.getElementById('resetTest').addEventListener('click', ()=>{
+  state = {};
+  localStorage.removeItem(TKEY);
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

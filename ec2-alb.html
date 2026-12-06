@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EC2 + ALB – DVA-C02 Study Card</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f5f5;color:#232F3E;font-size:15px;line-height:1.6}
+  .card{max-width:960px;margin:24px auto;background:#fff;border-radius:10px;box-shadow:0 2px 16px rgba(0,0,0,.1);overflow:hidden}
+
+  /* HEADER */
+  .header{background:#232F3E;padding:28px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+  .header-left h1{color:#FF9900;font-size:2rem;font-weight:800;letter-spacing:-.5px}
+  .header-left p{color:#aab7c4;font-size:.9rem;margin-top:2px}
+  .badge{background:#FF9900;color:#232F3E;font-weight:700;font-size:.78rem;padding:6px 14px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+
+  /* PROGRESS */
+  .progress-wrap{padding:16px 32px;background:#f9f9f9;border-bottom:1px solid #eee;display:flex;align-items:center;gap:16px}
+  .progress-label{font-size:.82rem;color:#555;white-space:nowrap;min-width:120px}
+  .progress-bar-outer{flex:1;height:18px;background:#e0e0e0;border-radius:9px;cursor:pointer;position:relative;overflow:hidden}
+  .progress-bar-inner{height:100%;background:linear-gradient(90deg,#FF9900,#ffb84d);border-radius:9px;transition:width .3s}
+  .progress-pct{font-size:.82rem;font-weight:700;color:#FF9900;min-width:38px;text-align:right}
+  .btn-prog{background:#232F3E;color:#FF9900;border:none;border-radius:6px;padding:6px 14px;font-size:.8rem;font-weight:700;cursor:pointer;white-space:nowrap}
+  .btn-prog:hover{background:#FF9900;color:#232F3E}
+
+  /* SECTIONS */
+  .section{padding:28px 32px;border-bottom:1px solid #f0f0f0}
+  .section:last-child{border-bottom:none}
+  .section-title{font-size:1.1rem;font-weight:800;color:#FF9900;text-transform:uppercase;letter-spacing:.5px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+  .section-title::before{content:'';display:inline-block;width:4px;height:20px;background:#FF9900;border-radius:2px}
+
+  /* QUE ES */
+  .def-box{background:#fff8ee;border-left:4px solid #FF9900;padding:16px 20px;border-radius:0 8px 8px 0;margin-bottom:12px}
+  .def-box p{font-size:1rem;color:#333}
+  .analogy{background:#f0f7ff;border-left:4px solid #4a90d9;padding:12px 18px;border-radius:0 8px 8px 0;font-size:.93rem;color:#2c5282}
+  .analogy strong{color:#1a365d}
+
+  /* CASOS */
+  .use-cases{list-style:none}
+  .use-cases li{padding:10px 16px;margin-bottom:8px;background:#f9f9f9;border-radius:6px;border-left:3px solid #FF9900;font-size:.93rem}
+  .use-cases li::before{content:'▶ ';color:#FF9900;font-size:.75rem}
+
+  /* TABLA */
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th{background:#232F3E;color:#FF9900;padding:10px 14px;text-align:left;font-weight:700}
+  td{padding:9px 14px;border-bottom:1px solid #f0f0f0;vertical-align:top}
+  tr:hover td{background:#fff8ee}
+  .tag{display:inline-block;background:#FF9900;color:#232F3E;font-size:.7rem;font-weight:700;padding:1px 7px;border-radius:10px;margin-left:4px;vertical-align:middle}
+  .tag-blue{background:#4a90d9;color:#fff}
+
+  /* VS */
+  .golden{background:#232F3E;color:#FF9900;font-weight:700}
+  .golden td{color:#FF9900 !important;border-bottom:none}
+
+  /* ARQUITECTURA */
+  .arch{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0;padding:8px 0;overflow-x:auto}
+  .arch-box{background:#232F3E;color:#FF9900;padding:10px 16px;border-radius:8px;text-align:center;font-size:.82rem;font-weight:700;min-width:90px;position:relative;white-space:nowrap}
+  .arch-box small{display:block;color:#aab7c4;font-size:.7rem;font-weight:400;margin-top:2px}
+  .arch-arrow{color:#FF9900;font-size:1.4rem;padding:0 6px;flex-shrink:0}
+  .arch-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0;width:100%;margin-bottom:12px}
+  .arch-note{font-size:.78rem;color:#888;text-align:center;margin-top:8px;font-style:italic}
+  .arch-group{background:#f9f9f9;border:2px dashed #ddd;border-radius:10px;padding:12px 16px;text-align:center;margin:0 4px}
+  .arch-group-label{font-size:.72rem;color:#888;margin-bottom:6px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+  .arch-instances{display:flex;gap:6px;justify-content:center}
+  .arch-inst{background:#232F3E;color:#FF9900;padding:6px 10px;border-radius:6px;font-size:.75rem;font-weight:700}
+
+  /* TRAMPAS */
+  .trap{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}
+  .trap-error{background:#fff0f0;border:1px solid #ffcccc;border-radius:8px;padding:12px 16px}
+  .trap-fix{background:#f0fff4;border:1px solid #b2f0c5;border-radius:8px;padding:12px 16px}
+  .trap-label{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+  .trap-label.error-label{color:#c0392b}
+  .trap-label.fix-label{color:#27ae60}
+  .trap p{font-size:.88rem;color:#333}
+  @media(max-width:640px){.trap{grid-template-columns:1fr}}
+
+  /* MINI TEST */
+  .test-intro{font-size:.88rem;color:#666;margin-bottom:20px}
+  .question{background:#f9f9f9;border-radius:8px;padding:16px 20px;margin-bottom:16px;border:1px solid #eee}
+  .question h4{font-size:.95rem;font-weight:700;color:#232F3E;margin-bottom:12px;line-height:1.5}
+  .options{list-style:none}
+  .options li{margin-bottom:8px}
+  .options li label{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:.88rem;padding:8px 12px;border-radius:6px;border:1.5px solid #e0e0e0;transition:all .2s;background:#fff}
+  .options li label:hover{border-color:#FF9900;background:#fff8ee}
+  .options li input[type=radio]{margin-top:3px;accent-color:#FF9900;flex-shrink:0}
+  .feedback{margin-top:10px;padding:10px 14px;border-radius:6px;font-size:.85rem;display:none}
+  .feedback.correct{background:#d4edda;border:1px solid #c3e6cb;color:#155724}
+  .feedback.incorrect{background:#f8d7da;border:1px solid #f5c6cb;color:#721c24}
+  .test-controls{display:flex;align-items:center;gap:12px;margin-top:20px;flex-wrap:wrap}
+  .btn{background:#FF9900;color:#232F3E;border:none;border-radius:6px;padding:10px 22px;font-size:.9rem;font-weight:700;cursor:pointer}
+  .btn:hover{background:#e68a00}
+  .btn-reset{background:#232F3E;color:#FF9900}
+  .btn-reset:hover{background:#3a4f61}
+  .score-box{font-size:1rem;font-weight:700;color:#232F3E;display:none}
+  .score-box span{color:#FF9900}
+  .option-correct{border-color:#27ae60 !important;background:#f0fff4 !important}
+  .option-wrong{border-color:#c0392b !important;background:#fff0f0 !important}
+
+  /* SUBSECTION HEADER */
+  .sub-h{font-size:.82rem;font-weight:800;color:#232F3E;text-transform:uppercase;letter-spacing:.5px;margin:20px 0 10px;padding-bottom:4px;border-bottom:2px solid #FF9900;display:inline-block}
+</style>
+</head>
+<body>
+
+<div class="card">
+
+  <!-- ========== HEADER ========== -->
+  <div class="header">
+    <div class="header-left">
+      <h1>Amazon EC2 + ALB</h1>
+      <p>Elastic Compute Cloud &amp; Application Load Balancer</p>
+    </div>
+    <div class="badge">Compute, ELB &amp; Auto Scaling</div>
+  </div>
+
+  <!-- ========== PROGRESS BAR ========== -->
+  <div class="progress-wrap">
+    <span class="progress-label">Progreso de estudio:</span>
+    <div class="progress-bar-outer" id="progBar" title="Click para ajustar progreso">
+      <div class="progress-bar-inner" id="progInner" style="width:0%"></div>
+    </div>
+    <span class="progress-pct" id="progPct">0%</span>
+    <button class="btn-prog" id="progBtn">+25%</button>
+  </div>
+
+  <!-- ========== 1. QUÉ ES ========== -->
+  <div class="section">
+    <div class="section-title">¿Qué es? (30s)</div>
+
+    <div class="sub-h">Amazon EC2</div>
+    <div class="def-box">
+      <p><strong>EC2 (Elastic Compute Cloud)</strong> proporciona servidores virtuales (instancias) en la nube de AWS. Puedes elegir CPU, RAM, almacenamiento y red. Se paga por segundo (Linux/Windows) o por hora.</p>
+    </div>
+    <div class="analogy" style="margin-bottom:20px">
+      <strong>Analogía:</strong> EC2 es como alquilar una computadora en un datacenter de AWS. Pagas solo mientras la usas, la devuelves cuando ya no la necesitas, y puedes pedir una más grande en segundos.
+    </div>
+
+    <div class="sub-h">Application Load Balancer (ALB)</div>
+    <div class="def-box">
+      <p><strong>ALB</strong> es un balanceador de carga de <em>Capa 7 (HTTP/HTTPS)</em> administrado por AWS. Distribuye el tráfico entre múltiples instancias EC2 basándose en rutas, hostnames, query strings o headers.</p>
+    </div>
+    <div class="analogy">
+      <strong>Analogía:</strong> ALB es como el recepcionista de un hospital: lee lo que pides (URL, headers) y te dirige al departamento correcto (target group), sin que los médicos (EC2) vean quién llegó en taxi.
+    </div>
+  </div>
+
+  <!-- ========== 2. CASOS DE USO ========== -->
+  <div class="section">
+    <div class="section-title">Casos de uso clave (examen)</div>
+
+    <div class="sub-h">EC2</div>
+    <ul class="use-cases">
+      <li>Necesitas control total del OS y ejecutar tu propia aplicación (web server, batch jobs, ML)</li>
+      <li>Workloads predecibles a largo plazo → Reserved Instances (hasta 72% ahorro)</li>
+      <li>Workloads tolerantes a interrupciones, muy baratas → Spot Instances (hasta 90% ahorro)</li>
+      <li>Licencias de software que dependen del servidor físico (BYOL) → Dedicated Hosts</li>
+      <li>Script de inicialización necesario al primer arranque → EC2 User Data (solo se ejecuta 1 vez, como root)</li>
+    </ul>
+
+    <div class="sub-h">ALB</div>
+    <ul class="use-cases">
+      <li>Microservicios o contenedores Docker/ECS: necesitas routing por path (/users, /orders)</li>
+      <li>Multi-tenant SaaS: routing por hostname (tenant1.app.com, tenant2.app.com)</li>
+      <li>Necesitas redirigir HTTP → HTTPS automáticamente</li>
+      <li>Target puede ser EC2, ECS task, Lambda o IP privada en la misma VPC</li>
+      <li>Múltiples certificados SSL en un solo balanceador → ALB soporta SNI</li>
+    </ul>
+  </div>
+
+  <!-- ========== 3. CONCEPTOS CLAVE ========== -->
+  <div class="section">
+    <div class="section-title">Conceptos clave &amp; límites</div>
+
+    <div class="sub-h">EC2 – Purchasing Options</div>
+    <table style="margin-bottom:20px">
+      <tr><th>Parámetro</th><th>Valor</th><th>Por qué importa en el examen</th></tr>
+      <tr><td>On-Demand billing Linux/Windows</td><td>Por segundo (mín. 1 min)</td><td>Precio más alto, sin compromiso</td></tr>
+      <tr><td>Reserved descuento máx.</td><td>72% vs On-Demand</td><td>Compromiso 1 o 3 años; Convertible = 66%</td></tr>
+      <tr><td>Spot descuento máx.</td><td>90% vs On-Demand</td><td>Instancias se pierden si superas el precio spot</td></tr>
+      <tr><td>Dedicated Host</td><td>Servidor físico completo</td><td>Único que soporta licencias BYOL (por-socket/core)</td></tr>
+      <tr><td>Capacity Reservation</td><td>Sin descuento, sin tiempo mín.</td><td>Garantiza capacidad en AZ; paga aunque no uses</td></tr>
+      <tr><td>Savings Plans</td><td>Hasta 72% por compromiso $/hora</td><td>Flexible en size/OS/Tenancy dentro de la familia</td></tr>
+    </table>
+
+    <div class="sub-h">EC2 – Almacenamiento</div>
+    <table style="margin-bottom:20px">
+      <tr><th>Parámetro</th><th>Valor</th><th>Por qué importa en el examen</th></tr>
+      <tr><td>EBS – ligado a</td><td>Availability Zone (AZ)</td><td>No puede moverse entre AZs directamente; usa snapshot</td></tr>
+      <tr><td>EBS Delete on Termination</td><td>Root: ON por defecto; otros: OFF</td><td>Preservar root volume: deshabilitar este atributo</td></tr>
+      <tr><td>EBS Multi-Attach</td><td>io1/io2 únicamente, hasta 16 instancias, misma AZ</td><td>Requiere filesystem cluster-aware (no XFS/EXT4)</td></tr>
+      <tr><td>gp3 IOPS base</td><td>3,000 IOPS / 125 MiB/s</td><td>IOPS y throughput independientes del tamaño</td></tr>
+      <tr><td>io2 Block Express máx. IOPS</td><td>256,000 IOPS</td><td>Ratio máx. 1,000:1 IOPS:GiB</td></tr>
+      <tr><td>EC2 Instance Store</td><td>Efímero – se pierde al detener</td><td>Alta performance I/O; NO para datos persistentes</td></tr>
+      <tr><td>EFS</td><td>NFS multi-AZ, solo Linux</td><td>~3× más caro que gp2; pago por uso, sin planificación</td></tr>
+    </table>
+
+    <div class="sub-h">ALB – Datos clave</div>
+    <table>
+      <tr><th>Parámetro</th><th>Valor</th><th>Por qué importa en el examen</th></tr>
+      <tr><td>Capa OSI</td><td>Layer 7 (HTTP/HTTPS/WebSocket)</td><td>Routing basado en contenido; NO es Layer 4 (eso es NLB)</td></tr>
+      <tr><td>Hostname ALB</td><td>XXX.region.elb.amazonaws.com (fijo)</td><td>No tiene IP fija; usar DNS siempre</td></tr>
+      <tr><td>IP real del cliente</td><td>Header X-Forwarded-For</td><td>EC2 ve la IP privada del ALB, NO la del cliente</td></tr>
+      <tr><td>Target groups soportados</td><td>EC2, ECS tasks, Lambda, IP privada</td><td>Lambda = HTTP request → JSON event (ALB convierte)</td></tr>
+      <tr><td>Cross-Zone LB (ALB)</td><td>Habilitado por defecto, gratis</td><td>NLB/GWLB: deshabilitado + costo inter-AZ si activas</td></tr>
+      <tr><td>Deregistration Delay</td><td>1–3600 s (default 300 s)</td><td>CLB lo llama "Connection Draining"</td></tr>
+      <tr><td>Sticky session cookie ALB</td><td>AWSALB (duration-based) / AWSALBAPP (app-based)</td><td>No uses AWSALB, AWSALBAPP, AWSALBTG en cookies propias</td></tr>
+      <tr><td>SNI (múltiples certs SSL)</td><td>ALB y NLB sí; CLB NO</td><td>CLB solo soporta 1 certificado SSL</td></tr>
+
+    </table>
+  </div>
+
+  <!-- ========== 4. VS SIMILARES ========== -->
+  <div class="section">
+    <div class="section-title">VS Servicios similares</div>
+
+    <div class="sub-h">Tipos de Load Balancer</div>
+    <table style="margin-bottom:20px">
+      <tr><th>Característica</th><th>CLB (v1)</th><th>ALB (v2)</th><th>NLB (v2)</th><th>GWLB</th></tr>
+      <tr><td>Capa OSI</td><td>4 y 7</td><td><strong>7 (HTTP)</strong></td><td><strong>4 (TCP/UDP)</strong></td><td><strong>3 (IP)</strong></td></tr>
+      <tr><td>Protocolos</td><td>HTTP, HTTPS, TCP</td><td>HTTP, HTTPS, WebSocket</td><td>TCP, TLS, UDP</td><td>IP (GENEVE port 6081)</td></tr>
+      <tr><td>Routing inteligente</td><td>No</td><td>Path, host, query, header</td><td>No</td><td>No</td></tr>
+      <tr><td>IP estática / Elastic IP</td><td>No</td><td>No</td><td>Sí (1 por AZ)</td><td>No</td></tr>
+      <tr><td>SSL múltiples certs (SNI)</td><td>No (1 solo)</td><td>Sí</td><td>Sí</td><td>N/A</td></tr>
+      <tr><td>Performance</td><td>Normal</td><td>Alta</td><td>Millones req/s, ultra-low latency</td><td>Alta</td></tr>
+      <tr><td>Caso de uso típico</td><td>Legacy</td><td>Microservicios, ECS, HTTPS apps</td><td>Gaming, IoT, TCP extremo</td><td>Firewalls 3rd party</td></tr>
+      <tr class="golden"><td>REGLA DE ORO</td><td colspan="4">Layer 7 + routing por contenido = ALB. Millones req/s + TCP + IP estática = NLB. Firewalls/IDS = GWLB. Legacy = CLB.</td></tr>
+    </table>
+
+    <div class="sub-h">Almacenamiento EC2</div>
+    <table>
+      <tr><th>Aspecto</th><th>EBS</th><th>Instance Store</th><th>EFS</th></tr>
+      <tr><td>Persistencia</td><td>Sí (sobrevive stop/start)</td><td>No (efímero, se borra al stop)</td><td>Sí</td></tr>
+      <tr><td>Scope</td><td>AZ-bound</td><td>Local al host físico</td><td>Multi-AZ (región)</td></tr>
+      <tr><td>Performance</td><td>Alta (gp3/io2)</td><td>Muy alta (hardware local)</td><td>Media</td></tr>
+      <tr><td>Múltiples instancias</td><td>No (salvo io1/io2 Multi-Attach)</td><td>No</td><td>Sí (cientos de instancias)</td></tr>
+      <tr><td>SO compatible</td><td>Cualquiera</td><td>Cualquiera</td><td>Solo Linux (POSIX)</td></tr>
+      <tr class="golden"><td>REGLA DE ORO</td><td colspan="3">Persistencia AZ = EBS. Máx. I/O temporal = Instance Store. Compartido multi-AZ Linux = EFS.</td></tr>
+    </table>
+  </div>
+
+  <!-- ========== 5. ARQUITECTURA ========== -->
+  <div class="section">
+    <div class="section-title">Arquitectura típica</div>
+
+    <div class="arch">
+      <div class="arch-row">
+        <div class="arch-box">Usuarios / Internet<small>Requests HTTP/HTTPS</small></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box" style="background:#FF9900;color:#232F3E">Route 53<small>DNS → ALB hostname</small></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box" style="border:2px solid #FF9900">ALB<small>Layer 7 · Cross-AZ</small></div>
+      </div>
+
+      <div class="arch-row" style="margin-top:0">
+        <div style="width:100%;text-align:center;color:#888;font-size:.78rem;margin:-4px 0 8px">ALB enruta por path/hostname a distintos Target Groups</div>
+      </div>
+
+      <div class="arch-row">
+        <div class="arch-group">
+          <div class="arch-group-label">Target Group: /api</div>
+          <div class="arch-instances">
+            <div class="arch-inst">EC2<br><small>AZ-1</small></div>
+            <div class="arch-inst">EC2<br><small>AZ-2</small></div>
+          </div>
+        </div>
+        <div class="arch-arrow" style="color:#ccc">|</div>
+        <div class="arch-group">
+          <div class="arch-group-label">Target Group: /static</div>
+          <div class="arch-instances">
+            <div class="arch-inst">EC2<br><small>AZ-1</small></div>
+            <div class="arch-inst">EC2<br><small>AZ-2</small></div>
+          </div>
+        </div>
+        <div class="arch-arrow" style="color:#ccc">|</div>
+        <div class="arch-group">
+          <div class="arch-group-label">Target Group: Lambda</div>
+          <div class="arch-instances">
+            <div class="arch-inst">λ<br><small>Fn</small></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arch-row" style="margin-top:12px">
+        <div class="arch-box">Auto Scaling Group<small>min/desired/max</small></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box">EC2 Instance<small>AMI + User Data</small></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box">EBS Volume<small>Persistencia AZ</small></div>
+        <div class="arch-arrow">+</div>
+        <div class="arch-box">CloudWatch<small>Alarms → Scaling</small></div>
+      </div>
+    </div>
+    <p class="arch-note">ALB termina SSL → EC2 recibe HTTP en red privada. X-Forwarded-For contiene IP real del cliente. Health check en /health (puerto configurable).</p>
+  </div>
+
+  <!-- ========== 6. TRAMPAS ========== -->
+  <div class="section">
+    <div class="section-title">Trampas frecuentes</div>
+
+    <div class="trap">
+      <div class="trap-error">
+        <div class="trap-label error-label">❌ ERROR común</div>
+        <p>EC2 no es accesible → "connection timed out" → ajusto el código de la app</p>
+      </div>
+      <div class="trap-fix">
+        <div class="trap-label fix-label">✅ CORRECCIÓN</div>
+        <p>Timeout = problema de Security Group (el SG bloquea antes de llegar a la app). "Connection refused" sí es error de la aplicación.</p>
+      </div>
+    </div>
+
+    <div class="trap">
+      <div class="trap-error">
+        <div class="trap-label error-label">❌ ERROR común</div>
+        <p>EC2 ve la IP del cliente en su conexión directamente cuando hay ALB</p>
+      </div>
+      <div class="trap-fix">
+        <div class="trap-label fix-label">✅ CORRECCIÓN</div>
+        <p>EC2 ve la IP privada del ALB. La IP real del cliente llega en el header <code>X-Forwarded-For</code>.</p>
+      </div>
+    </div>
+
+    <div class="trap">
+      <div class="trap-error">
+        <div class="trap-label error-label">❌ ERROR común</div>
+        <p>Para licencias BYOL elijo Dedicated Instances porque suenan igual que Dedicated Hosts</p>
+      </div>
+      <div class="trap-fix">
+        <div class="trap-label fix-label">✅ CORRECCIÓN</div>
+        <p><strong>Dedicated Host</strong> = servidor físico completo con visibilidad de sockets/cores → único que soporta BYOL. Dedicated Instance = hardware aislado pero sin control de sockets.</p>
+      </div>
+    </div>
+
+    <div class="trap">
+      <div class="trap-error">
+        <div class="trap-label error-label">❌ ERROR común</div>
+        <p>Instance Store es buen storage persistente por su alta performance</p>
+      </div>
+      <div class="trap-fix">
+        <div class="trap-label fix-label">✅ CORRECCIÓN</div>
+        <p>Instance Store es <strong>efímero</strong>: se pierde al detener la instancia. Solo para buffers, cache o datos temporales. Backups son responsabilidad del usuario.</p>
+      </div>
+    </div>
+
+    <div class="trap">
+      <div class="trap-error">
+        <div class="trap-label error-label">❌ ERROR común</div>
+        <p>ALB tiene IP fija para whitelisting en el firewall del cliente</p>
+      </div>
+      <div class="trap-fix">
+        <div class="trap-label fix-label">✅ CORRECCIÓN</div>
+        <p>ALB tiene hostname fijo pero IP <strong>cambiante</strong>. Para IP estática/Elastic IP necesitas <strong>NLB</strong> (1 IP estática por AZ).</p>
+      </div>
+    </div>
+
+    <div class="trap">
+      <div class="trap-error">
+        <div class="trap-label error-label">❌ ERROR común</div>
+        <p>User Data se ejecuta cada vez que la instancia arranca</p>
+      </div>
+      <div class="trap-fix">
+        <div class="trap-label fix-label">✅ CORRECCIÓN</div>
+        <p>User Data se ejecuta <strong>solo en el primer arranque</strong> de la instancia. Corre con privilegios de root.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 7. MINI-TEST ========== -->
+  <div class="section">
+    <div class="section-title">Mini-Test</div>
+    <p class="test-intro">5 exam-style questions. Select an answer to see the explanation. Score is saved automatically.</p>
+
+    <div id="quiz">
+
+      <!-- Q1 -->
+      <div class="question" id="q1">
+        <h4>1. A company needs to run a batch job that processes large datasets for 6 hours. The job can be interrupted and restarted. Which EC2 purchasing option minimizes cost?</h4>
+        <ul class="options">
+          <li><label><input type="radio" name="q1" value="a"> A. On-Demand Instances</label></li>
+          <li><label><input type="radio" name="q1" value="b"> B. Reserved Instances (1 year)</label></li>
+          <li><label><input type="radio" name="q1" value="c"> C. Spot Instances</label></li>
+          <li><label><input type="radio" name="q1" value="d"> D. Dedicated Hosts</label></li>
+        </ul>
+        <div class="feedback" id="f1"></div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="question" id="q2">
+        <h4>2. An application behind an ALB needs to know the original client's IP address. Where should the EC2 instance look?</h4>
+        <ul class="options">
+          <li><label><input type="radio" name="q2" value="a"> A. The source IP of the TCP connection</label></li>
+          <li><label><input type="radio" name="q2" value="b"> B. The X-Forwarded-For HTTP header</label></li>
+          <li><label><input type="radio" name="q2" value="c"> C. The X-Real-IP HTTP header</label></li>
+          <li><label><input type="radio" name="q2" value="d"> D. The ALB access log only, not available at the instance</label></li>
+        </ul>
+        <div class="feedback" id="f2"></div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="question" id="q3">
+        <h4>3. A solutions architect must configure a load balancer with a static IP address per AZ for an IoT application requiring TCP traffic at millions of requests per second. Which load balancer should be used?</h4>
+        <ul class="options">
+          <li><label><input type="radio" name="q3" value="a"> A. Application Load Balancer</label></li>
+          <li><label><input type="radio" name="q3" value="b"> B. Classic Load Balancer</label></li>
+          <li><label><input type="radio" name="q3" value="c"> C. Network Load Balancer</label></li>
+          <li><label><input type="radio" name="q3" value="d"> D. Gateway Load Balancer</label></li>
+        </ul>
+        <div class="feedback" id="f3"></div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="question" id="q4">
+        <h4>4. A company is deploying software licensed per physical CPU socket. They must ensure no other AWS customers share the underlying hardware. Which EC2 option meets this requirement?</h4>
+        <ul class="options">
+          <li><label><input type="radio" name="q4" value="a"> A. Dedicated Instances</label></li>
+          <li><label><input type="radio" name="q4" value="b"> B. Reserved Instances</label></li>
+          <li><label><input type="radio" name="q4" value="c"> C. Dedicated Hosts</label></li>
+          <li><label><input type="radio" name="q4" value="d"> D. Capacity Reservations</label></li>
+        </ul>
+        <div class="feedback" id="f4"></div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="question" id="q5">
+        <h4>5. An ALB routes requests to two target groups: /api goes to EC2 instances, /images goes to a Lambda function. The team notices that after an EC2 instance is marked unhealthy, some in-flight requests still fail. What ALB feature should be tuned to reduce these failures?</h4>
+        <ul class="options">
+          <li><label><input type="radio" name="q5" value="a"> A. Sticky Sessions</label></li>
+          <li><label><input type="radio" name="q5" value="b"> B. Cross-Zone Load Balancing</label></li>
+          <li><label><input type="radio" name="q5" value="c"> C. Deregistration Delay (Connection Draining)</label></li>
+          <li><label><input type="radio" name="q5" value="d"> D. SNI Certificate configuration</label></li>
+        </ul>
+        <div class="feedback" id="f5"></div>
+      </div>
+
+    </div>
+
+    <div class="test-controls">
+      <button class="btn" onclick="submitTest()">Check Answers</button>
+      <button class="btn btn-reset" onclick="resetTest()">Reset</button>
+      <div class="score-box" id="scoreBox">Score: <span id="scoreVal"></span> / 5</div>
+    </div>
+  </div>
+
+</div><!-- /card -->
+
+<script>
+// ======== PROGRESS ========
+const PROG_KEY = 'ec2alb_progress_v1';
+const progBar = document.getElementById('progBar');
+const progInner = document.getElementById('progInner');
+const progPct = document.getElementById('progPct');
+const progBtn = document.getElementById('progBtn');
+
+function setProgress(pct){
+  pct = Math.max(0, Math.min(100, pct));
+  progInner.style.width = pct + '%';
+  progPct.textContent = pct + '%';
+  localStorage.setItem(PROG_KEY, pct);
+}
+
+progBar.addEventListener('click', function(e){
+  const rect = progBar.getBoundingClientRect();
+  const pct = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+  setProgress(pct);
+});
+
+progBtn.addEventListener('click', function(){
+  const cur = parseInt(localStorage.getItem(PROG_KEY) || '0');
+  if(cur >= 100){ setProgress(0); }
+  else { setProgress(cur + 25); }
+});
+
+(function(){
+  const saved = parseInt(localStorage.getItem(PROG_KEY) || '0');
+  setProgress(saved);
+})();
+
+// ======== QUIZ ========
+const TEST_KEY = 'ec2alb_test_v1';
+
+const answers = {
+  q1: { correct: 'c', explanation: 'Spot Instances offer up to 90% discount vs On-Demand and are ideal for fault-tolerant, interruptible workloads like batch processing. Reserved is for long-term steady workloads; Dedicated Hosts are the most expensive option.' },
+  q2: { correct: 'b', explanation: 'ALB terminates the client connection and opens a new one to the target. The original client IP is passed in the X-Forwarded-For header. The TCP source IP the EC2 sees is the ALB\'s private IP, not the client\'s.' },
+  q3: { correct: 'c', explanation: 'Network Load Balancer (Layer 4) supports millions of requests per second, ultra-low latency, TCP/UDP traffic, and provides one static IP per AZ (also supports Elastic IP assignment). ALB is Layer 7 HTTP only.' },
+  q4: { correct: 'c', explanation: 'Dedicated Hosts give you visibility into the physical server\'s sockets, cores, and host ID — required for BYOL per-socket/per-core licenses. Dedicated Instances only guarantee no other customers share your hardware, but you have no control over placement or socket visibility.' },
+  q5: { correct: 'c', explanation: 'Deregistration Delay (called Connection Draining for CLB) lets in-flight requests complete before the instance is fully deregistered. Range is 1–3600 seconds (default 300s). Setting it appropriately prevents request failures during scale-in or unhealthy deregistrations.' }
+};
+
+function submitTest(){
+  let score = 0;
+  let attempted = 0;
+  for(const [qid, data] of Object.entries(answers)){
+    const sel = document.querySelector(`input[name="${qid}"]:checked`);
+    if(!sel) continue;
+    attempted++;
+    const fb = document.getElementById('f'+qid.slice(1));
+    const labels = document.querySelectorAll(`#${qid} .options label`);
+    labels.forEach(l => l.classList.remove('option-correct','option-wrong'));
+    // highlight correct
+    labels.forEach(l => {
+      const inp = l.querySelector('input');
+      if(inp.value === data.correct) l.classList.add('option-correct');
+    });
+    if(sel.value === data.correct){
+      score++;
+      fb.className = 'feedback correct';
+      fb.innerHTML = '✅ Correct! ' + data.explanation;
+    } else {
+      fb.className = 'feedback incorrect';
+      const corrLabel = ['A','B','C','D'][['a','b','c','d'].indexOf(data.correct)];
+      fb.innerHTML = '❌ Incorrect. Correct answer: <strong>' + corrLabel + '</strong>. ' + data.explanation;
+      // mark wrong selection
+      const wrongLabel = sel.closest('label');
+      if(wrongLabel) wrongLabel.classList.add('option-wrong');
+    }
+    fb.style.display = 'block';
+  }
+  if(attempted > 0){
+    const box = document.getElementById('scoreBox');
+    document.getElementById('scoreVal').textContent = score;
+    box.style.display = 'block';
+    saveTestState(score);
+  }
+}
+
+function saveTestState(score){
+  const state = {};
+  for(const qid of Object.keys(answers)){
+    const sel = document.querySelector(`input[name="${qid}"]:checked`);
+    if(sel) state[qid] = sel.value;
+  }
+  state._score = score;
+  localStorage.setItem(TEST_KEY, JSON.stringify(state));
+}
+
+function resetTest(){
+  for(const qid of Object.keys(answers)){
+    document.querySelectorAll(`input[name="${qid}"]`).forEach(i => i.checked = false);
+    const fb = document.getElementById('f'+qid.slice(1));
+    fb.style.display = 'none';
+    fb.className = 'feedback';
+    document.querySelectorAll(`#${qid} .options label`).forEach(l => l.classList.remove('option-correct','option-wrong'));
+  }
+  document.getElementById('scoreBox').style.display = 'none';
+  localStorage.removeItem(TEST_KEY);
+}
+
+(function loadTestState(){
+  const raw = localStorage.getItem(TEST_KEY);
+  if(!raw) return;
+  try{
+    const state = JSON.parse(raw);
+    for(const [qid, val] of Object.entries(state)){
+      if(qid === '_score') continue;
+      const inp = document.querySelector(`input[name="${qid}"][value="${val}"]`);
+      if(inp) inp.checked = true;
+    }
+    if(state._score !== undefined) submitTest();
+  } catch(e){}
+})();
+</script>
+</body>
+</html>

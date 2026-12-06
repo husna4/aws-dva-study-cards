@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amazon SQS &amp; SNS — Ficha DVA-C02</title>
+<style>
+  :root{--orange:#FF9900;--dark:#232F3E;--gray:#f4f4f4;--border:#ddd;--green:#1d8102;--red:#c0392b;}
+  *{box-sizing:border-box;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       margin:0;background:#fff;color:var(--dark);line-height:1.55;}
+  .wrap{max-width:1000px;margin:0 auto;padding:24px 18px 80px;}
+  header{border-bottom:4px solid var(--orange);padding-bottom:16px;margin-bottom:8px;}
+  h1{margin:0;font-size:2rem;}
+  h1 .svc{color:var(--orange);}
+  .badge{display:inline-block;background:var(--dark);color:#fff;font-size:.75rem;font-weight:600;
+         padding:4px 10px;border-radius:12px;margin-top:8px;letter-spacing:.3px;}
+  h2{margin-top:38px;font-size:1.35rem;border-left:5px solid var(--orange);padding-left:10px;}
+  h3{color:var(--dark);margin-bottom:4px;}
+  /* progress */
+  .progress-box{margin-top:14px;}
+  .progress-track{background:var(--gray);border:1px solid var(--border);border-radius:20px;height:26px;
+                  position:relative;cursor:pointer;overflow:hidden;}
+  .progress-fill{background:linear-gradient(90deg,var(--orange),#ffb84d);height:100%;width:0;
+                 transition:width .25s;border-radius:20px 0 0 20px;}
+  .progress-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+                  font-size:.8rem;font-weight:600;color:var(--dark);}
+  .progress-btns{margin-top:8px;}
+  button{cursor:pointer;font-family:inherit;}
+  .pbtn{background:var(--dark);color:#fff;border:none;padding:6px 12px;border-radius:6px;font-size:.8rem;margin-right:6px;}
+  .pbtn:hover{background:#3a4a5e;}
+  /* cards */
+  .card{background:var(--gray);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:12px 0;}
+  .analogy{border-left:4px solid var(--orange);background:#fff7ec;padding:10px 14px;border-radius:6px;margin-top:10px;}
+  ul{margin:6px 0;padding-left:22px;}
+  li{margin:5px 0;}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.92rem;}
+  th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top;}
+  th{background:var(--dark);color:#fff;}
+  tr:nth-child(even) td{background:#fafafa;}
+  .golden td{background:#fff7ec!important;font-weight:600;border-top:2px solid var(--orange);}
+  code{background:#eceff1;padding:1px 5px;border-radius:4px;font-size:.85em;}
+  /* diagram */
+  .diagram{background:var(--gray);border:1px solid var(--border);border-radius:10px;padding:20px;overflow-x:auto;}
+  .flow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:8px 0;}
+  .node{background:#fff;border:2px solid var(--dark);border-radius:8px;padding:10px 12px;font-size:.82rem;
+        font-weight:600;text-align:center;min-width:92px;}
+  .node.sns{border-color:var(--orange);background:#fff7ec;}
+  .node.sqs{border-color:#1d72b8;background:#eaf3fb;}
+  .node.svc{border-color:#7b1fa2;background:#f6ecfa;}
+  .arrow{font-size:1.4rem;color:var(--orange);font-weight:bold;}
+  .col{display:flex;flex-direction:column;gap:6px;}
+  .caption{text-align:center;font-size:.8rem;color:#555;margin-top:6px;}
+  /* traps */
+  .trap{border:1px solid var(--border);border-left:5px solid var(--red);border-radius:8px;padding:10px 14px;margin:10px 0;background:#fff;}
+  .trap .err{color:var(--red);font-weight:600;}
+  .trap .fix{color:var(--green);font-weight:600;}
+  /* test */
+  .q{background:var(--gray);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:14px 0;}
+  .q .opt{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--border);
+          border-radius:6px;padding:9px 12px;margin:6px 0;font-size:.92rem;transition:.15s;}
+  .q .opt:hover{border-color:var(--orange);}
+  .q .opt.correct{background:#e6f4ea;border-color:var(--green);}
+  .q .opt.wrong{background:#fdecea;border-color:var(--red);}
+  .q .opt:disabled{cursor:default;}
+  .explain{margin-top:8px;padding:9px 12px;border-radius:6px;background:#fff;border-left:4px solid var(--orange);
+           font-size:.88rem;display:none;}
+  .score{font-size:1.15rem;font-weight:700;text-align:center;padding:14px;border-radius:10px;
+         background:var(--dark);color:#fff;margin-top:16px;}
+  .reset{background:var(--orange);color:var(--dark);border:none;padding:8px 16px;border-radius:6px;
+         font-weight:700;display:block;margin:14px auto 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- 1. HEADER -->
+<header>
+  <h1><span class="svc">Amazon SQS &amp; SNS</span></h1>
+  <span class="badge">Dominio 2 — Desarrollo · Integración &amp; Mensajería (Decoupling)</span>
+  <div class="progress-box">
+    <div class="progress-track" id="ptrack" title="Haz clic para marcar % estudiado">
+      <div class="progress-fill" id="pfill"></div>
+      <div class="progress-label" id="plabel">0% estudiado</div>
+    </div>
+    <div class="progress-btns">
+      <button class="pbtn" id="pplus">+25%</button>
+      <button class="pbtn" id="preset">Reset</button>
+    </div>
+  </div>
+</header>
+
+<!-- 2. QUE ES -->
+<h2>2 · ¿Qué es? (30 segundos)</h2>
+<div class="card">
+  <p><strong>SQS (Simple Queue Service):</strong> cola de mensajes gestionada. Un <em>productor</em> envía mensajes,
+  un <em>consumidor</em> los <strong>extrae (pull)</strong> y los borra. Desacopla aplicaciones (modelo <strong>queue</strong>).</p>
+  <p><strong>SNS (Simple Notification Service):</strong> servicio <strong>pub/sub</strong>. El productor publica <strong>un</strong> mensaje
+  en un <em>topic</em> y SNS lo <strong>empuja (push)</strong> a todos los suscriptores.</p>
+  <div class="analogy">🏭 <strong>Analogía:</strong> SQS = buzón de pedidos: cada trabajador saca una carta, la procesa y la tira.
+  SNS = lista de difusión / megáfono: gritas una vez y <em>todos</em> los suscritos lo oyen a la vez.</div>
+</div>
+
+<!-- 3. CASOS DE USO -->
+<h2>3 · Casos de uso clave (para el examen)</h2>
+<div class="card">
+  <ul>
+    <li><strong>Desacoplar tiers</strong> (web front-end → SQS → procesamiento back-end). Absorbe picos de tráfico (ej: codificar 1000 vídeos).</li>
+    <li><strong>Auto Scaling por carga de cola:</strong> métrica CloudWatch <code>ApproximateNumberOfMessages</code> → alarma → escala el ASG de consumidores.</li>
+    <li><strong>Procesamiento ordenado / sin duplicados:</strong> usa <strong>SQS FIFO</strong> (Message Group ID + Deduplication ID).</li>
+    <li><strong>Un mensaje a muchos destinos (Fan-Out):</strong> SNS → varias colas SQS. Cada cola recibe copia, persistencia y reintentos.</li>
+    <li><strong>Notificaciones desde servicios AWS:</strong> CloudWatch Alarms, S3 Events, ASG, CloudFormation, RDS Events → SNS → email/SMS/Lambda.</li>
+    <li><strong>S3 event a múltiples colas:</strong> sólo 1 regla S3 por tipo+prefijo → usa fan-out SNS para multiplicar.</li>
+  </ul>
+</div>
+
+<!-- 4. CONCEPTOS CLAVE -->
+<h2>4 · Conceptos clave &amp; límites</h2>
+<table>
+  <tr><th>Parámetro</th><th>Valor</th><th>Por qué importa en el examen</th></tr>
+  <tr><td>Tamaño máx. mensaje</td><td><strong>256 KB</strong></td><td>Mayor → usa <strong>SQS Extended Client</strong> (guarda payload en S3, metadata en cola).</td></tr>
+  <tr><td>Retención mensajes</td><td>Default <strong>4 días</strong>, máx <strong>14 días</strong></td><td>Si no se consume, se pierde tras retención. DLQ → poner 14 días.</td></tr>
+  <tr><td>Visibility Timeout</td><td>Default <strong>30 s</strong></td><td>Mensaje invisible mientras se procesa. Alto+crash=lento; bajo=duplicados. <code>ChangeMessageVisibility</code> para más tiempo.</td></tr>
+  <tr><td>Long Polling</td><td><strong>1–20 s</strong> (20 preferible)</td><td><code>ReceiveMessageWaitTimeSeconds</code>. Menos llamadas API, menos latencia. Mejor que short polling.</td></tr>
+  <tr><td>Delay Queue</td><td>0–<strong>15 min</strong></td><td><code>DelaySeconds</code> retrasa visibilidad. Default 0 s.</td></tr>
+  <tr><td>ReceiveMessage por llamada</td><td>Default 1, máx <strong>10</strong></td><td><code>MaxNumberOfMessages</code>. Batch APIs reducen costes.</td></tr>
+  <tr><td>SQS Standard throughput</td><td><strong>Ilimitado</strong></td><td>At-least-once delivery (duplicados posibles), best-effort ordering (desorden posible).</td></tr>
+  <tr><td>SQS FIFO throughput</td><td><strong>300</strong> msg/s · <strong>3000</strong> con batching</td><td>Orden + exactly-once. Group ID obligatorio. Dedup interval = 5 min.</td></tr>
+  <tr><td>SNS suscripciones / topics</td><td><strong>12.500.000</strong> subs · <strong>100.000</strong> topics</td><td>Cifras límite típicas de examen.</td></tr>
+  <tr><td>DLQ (Dead Letter Queue)</td><td><code>MaximumReceives</code></td><td>Tras N fallos el mensaje va al DLQ. FIFO→DLQ FIFO; Standard→DLQ Standard. Redrive to source para reprocesar.</td></tr>
+</table>
+
+<!-- 5. VS -->
+<h2>5 · VS servicios similares</h2>
+<table>
+  <tr><th></th><th>SQS</th><th>SNS</th><th>Kinesis Data Streams</th></tr>
+  <tr><td>Modelo</td><td>Cola — consumidor <strong>pull</strong></td><td>Pub/Sub — <strong>push</strong> a subs</td><td>Streaming — pull / enhanced fan-out push</td></tr>
+  <tr><td>Persistencia</td><td>Borrado tras consumir</td><td><strong>No persiste</strong> (se pierde si no se entrega)</td><td>Hasta 365 días, <strong>replay</strong></td></tr>
+  <tr><td>Consumidores</td><td>Tantos workers como quieras</td><td>Hasta 12,5M subs</td><td>Por shard (2 MB/shard)</td></tr>
+  <tr><td>Orden</td><td>Sólo FIFO</td><td>Sólo FIFO topic</td><td>A nivel de shard (Partition ID)</td></tr>
+  <tr><td>Throughput</td><td>No se provisiona</td><td>No se provisiona</td><td>Provisioned / On-demand</td></tr>
+  <tr><td>Uso típico</td><td>Desacoplar, work queue</td><td>Notificaciones, fan-out</td><td>Big data tiempo real, analytics, ETL</td></tr>
+  <tr class="golden"><td>Regla de oro</td><td colspan="3">¿<strong>Un emisor → un trabajador que borra</strong>? → <strong>SQS</strong>. ¿<strong>Un mensaje → muchos receptores</strong>? → <strong>SNS</strong>. ¿Necesitas <strong>fan-out + persistencia + reintentos</strong>? → <strong>SNS + SQS</strong>. ¿<strong>Replay / tiempo real / analytics</strong>? → <strong>Kinesis</strong>.</td></tr>
+</table>
+
+<!-- 6. ARQUITECTURA -->
+<h2>6 · Arquitectura típica — Fan-Out (SNS + SQS)</h2>
+<div class="diagram">
+  <div class="flow">
+    <div class="node svc">Buying<br>Service</div>
+    <span class="arrow">→</span>
+    <div class="node sns">SNS Topic<br>(publish 1×)</div>
+    <span class="arrow">→</span>
+    <div class="col">
+      <div class="node sqs">SQS Queue<br>Fraud Svc</div>
+      <div class="node sqs">SQS Queue<br>Shipping</div>
+      <div class="node sqs">SQS Queue<br>Email</div>
+    </div>
+    <span class="arrow">→</span>
+    <div class="col">
+      <div class="node">Consumer</div>
+      <div class="node">Consumer</div>
+      <div class="node">Consumer</div>
+    </div>
+  </div>
+  <div class="caption">Push 1× en SNS → copia en TODAS las colas suscritas · sin pérdida de datos · cada cola da persistencia + reintentos + delay.
+  ⚠️ La <em>access policy</em> de la cola SQS debe permitir que SNS escriba. Funciona cross-region.</div>
+  <div class="flow" style="margin-top:18px;">
+    <div class="node svc">Front-end<br>web (ASG)</div>
+    <span class="arrow">→</span>
+    <div class="node sqs">SQS Queue</div>
+    <span class="arrow">→</span>
+    <div class="node">CloudWatch<br>QueueLength</div>
+    <span class="arrow">→</span>
+    <div class="node svc">ASG<br>back-end</div>
+  </div>
+  <div class="caption">Desacoplar tiers + autoescalado: la longitud de la cola dispara la alarma que escala los consumidores.</div>
+</div>
+
+<!-- 7. TRAMPAS -->
+<h2>7 · Trampas frecuentes</h2>
+<div class="trap"><span class="err">ERROR:</span> "SNS guarda los mensajes hasta que el suscriptor esté disponible."
+<br><span class="fix">CORRECCIÓN →</span> SNS <strong>NO persiste</strong>. Si un suscriptor no recibe, se pierde. Para persistencia/reintentos usa <strong>SNS + SQS (fan-out)</strong>.</div>
+
+<div class="trap"><span class="err">ERROR:</span> "SQS Standard garantiza orden y entrega exactamente una vez."
+<br><span class="fix">CORRECCIÓN →</span> Standard = <strong>at-least-once</strong> (duplicados) y <strong>best-effort ordering</strong> (desorden). Orden + exactly-once → <strong>FIFO</strong>.</div>
+
+<div class="trap"><span class="err">ERROR:</span> "Si el consumidor crashea, el mensaje se borra."
+<br><span class="fix">CORRECCIÓN →</span> El mensaje sólo desaparece con <code>DeleteMessage</code>. Si no se procesa dentro del <strong>Visibility Timeout</strong>, vuelve a la cola y se reprocesa.</div>
+
+<div class="trap"><span class="err">ERROR:</span> "Para mandar un mensaje de 1 GB subo el límite de la cola."
+<br><span class="fix">CORRECCIÓN →</span> Límite duro 256 KB. Usa <strong>SQS Extended Client</strong>: payload en <strong>S3</strong>, metadata pequeña en la cola.</div>
+
+<div class="trap"><span class="err">ERROR:</span> "El mismo evento S3 (object create, prefijo images/) puede ir a varias colas con varias reglas."
+<br><span class="fix">CORRECCIÓN →</span> Sólo <strong>1 regla S3</strong> por combinación tipo+prefijo. Para multiplicar → S3 → <strong>SNS fan-out</strong> → varias SQS.</div>
+
+<div class="trap"><span class="err">ERROR:</span> "Necesito fan-out CON orden y sin duplicados → imposible."
+<br><span class="fix">CORRECCIÓN →</span> Usa <strong>SNS FIFO + SQS FIFO</strong>. Throughput limitado como SQS FIFO; admite subs SQS Standard y FIFO.</div>
+
+<!-- 8. MINI-TEST -->
+<h2>8 · Mini-Test (5 questions)</h2>
+<div id="test"></div>
+<div class="score" id="score">Score: 0 / 5</div>
+<button class="reset" id="resetTest">Reset Test</button>
+
+</div>
+
+<script>
+/* ---------- PROGRESS ---------- */
+const PKEY='sqs-sns_progress_v1';
+const ptrack=document.getElementById('ptrack'),pfill=document.getElementById('pfill'),plabel=document.getElementById('plabel');
+function setProg(p){p=Math.max(0,Math.min(100,Math.round(p)));pfill.style.width=p+'%';plabel.textContent=p+'% estudiado';localStorage.setItem(PKEY,p);}
+ptrack.addEventListener('click',e=>{const r=ptrack.getBoundingClientRect();setProg((e.clientX-r.left)/r.width*100);});
+document.getElementById('pplus').addEventListener('click',()=>{let c=+localStorage.getItem(PKEY)||0;setProg(c>=100?0:c+25);});
+document.getElementById('preset').addEventListener('click',()=>setProg(0));
+setProg(+localStorage.getItem(PKEY)||0);
+
+/* ---------- MINI TEST ---------- */
+const TKEY='sqs-sns_test_v1';
+const questions=[
+ {q:"A consumer polls a message but crashes before calling DeleteMessage. What happens to the message?",
+  opts:["It is permanently lost","After the Visibility Timeout expires it becomes visible again and can be reprocessed","It is moved immediately to the DLQ","SQS deletes it automatically after 30 seconds"],
+  a:1,e:"Messages are only removed by DeleteMessage. If not processed within the Visibility Timeout (default 30s), the message reappears in the queue."},
+ {q:"You must send ONE message and have it received by 3 different SQS queues with no data loss. Which architecture?",
+  opts:["Kinesis Data Streams with 3 shards","SQS FIFO with 3 consumers","SNS topic fan-out to 3 SQS queues","3 separate SendMessage calls"],
+  a:2,e:"Fan-out: publish once to an SNS topic, every subscribed SQS queue gets a copy. SQS adds persistence, retries and delayed processing."},
+ {q:"Which feature guarantees ordering AND exactly-once processing in SQS?",
+  opts:["Standard queue with Long Polling","FIFO queue with Message Group ID and Deduplication ID","Delay Queue","Standard queue with a DLQ"],
+  a:1,e:"Only FIFO queues guarantee ordering (by Message Group ID, mandatory) and exactly-once via Deduplication ID (5-min dedup interval)."},
+ {q:"An application must send messages up to 1 GB through SQS. What is the recommended approach?",
+  opts:["Increase the queue message size limit to 1 GB","Compress the message below 256 KB","Use the SQS Extended Client to store the payload in S3","Split into 256 KB chunks manually"],
+  a:2,e:"Max message size is 256 KB (hard limit). The SQS Extended Client stores the large payload in S3 and sends only small metadata in the queue."},
+ {q:"Which statement about Amazon SNS is TRUE?",
+  opts:["SNS persists messages until subscribers are available","Subscribers pull messages from the topic","SNS does not persist messages — undelivered data is lost","SNS guarantees ordering by default on Standard topics"],
+  a:2,e:"SNS pushes to subscribers and does NOT persist data; if not delivered it is lost. For persistence/retries combine SNS with SQS (fan-out)."}
+];
+const testDiv=document.getElementById('test'),scoreEl=document.getElementById('score');
+let state=JSON.parse(localStorage.getItem(TKEY)||'{}');
+function render(){
+ testDiv.innerHTML='';
+ questions.forEach((item,qi)=>{
+  const d=document.createElement('div');d.className='q';
+  d.innerHTML='<h3>Q'+(qi+1)+'. '+item.q+'</h3>';
+  item.opts.forEach((o,oi)=>{
+   const b=document.createElement('button');b.className='opt';b.textContent=String.fromCharCode(65+oi)+') '+o;
+   const ans=state[qi];
+   if(ans!==undefined){
+    b.disabled=true;
+    if(oi===item.a)b.classList.add('correct');
+    if(oi===ans&&ans!==item.a)b.classList.add('wrong');
+   } else {
+    b.addEventListener('click',()=>{state[qi]=oi;localStorage.setItem(TKEY,JSON.stringify(state));render();});
+   }
+   d.appendChild(b);
+  });
+  const ex=d.querySelector('.explain')||document.createElement('div');
+  ex.className='explain';ex.textContent=(state[qi]===item.a?'✅ Correct. ':'❌ Incorrect. ')+item.e;
+  if(state[qi]!==undefined)ex.style.display='block';
+  d.appendChild(ex);
+  testDiv.appendChild(d);
+ });
+ const sc=Object.keys(state).reduce((n,k)=>n+(state[k]===questions[k].a?1:0),0);
+ const done=Object.keys(state).length;
+ let msg='Score: '+sc+' / 5';
+ if(done===5)msg+=sc===5?' 🏆 Perfect!':sc>=3?' 👍 Good, review the misses.':' 📚 Keep studying!';
+ scoreEl.textContent=msg;
+}
+document.getElementById('resetTest').addEventListener('click',()=>{state={};localStorage.removeItem(TKEY);render();});
+render();
+</script>
+</body>
+</html>

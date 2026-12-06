@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS CloudWatch — Ficha DVA-C02</title>
+<style>
+  :root{
+    --orange:#FF9900;
+    --dark:#232F3E;
+    --gray:#5a6573;
+    --light:#f4f6f8;
+    --green:#1a936f;
+    --red:#c0392b;
+    --border:#e1e5ea;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:#fff;color:var(--dark);line-height:1.55;
+    max-width:960px;margin:0 auto;padding:20px 18px 80px;
+  }
+  h1{font-size:2.1rem;color:var(--orange);letter-spacing:-.5px}
+  h2{
+    font-size:1.35rem;color:var(--dark);margin:34px 0 14px;
+    padding-bottom:8px;border-bottom:3px solid var(--orange);
+  }
+  h2 .num{
+    display:inline-block;background:var(--dark);color:#fff;
+    width:30px;height:30px;line-height:30px;text-align:center;
+    border-radius:50%;font-size:.95rem;margin-right:10px;
+  }
+  /* HEADER */
+  header{
+    background:var(--dark);color:#fff;border-radius:12px;
+    padding:24px 26px;margin-bottom:10px;
+  }
+  header h1{margin-bottom:8px}
+  .badge{
+    display:inline-block;background:var(--orange);color:var(--dark);
+    font-weight:700;font-size:.78rem;padding:5px 12px;border-radius:20px;
+    text-transform:uppercase;letter-spacing:.5px;
+  }
+  .subtitle{color:#c8cdd4;margin-top:10px;font-size:.95rem}
+  /* PROGRESS */
+  .progress-wrap{margin-top:18px}
+  .progress-label{font-size:.8rem;color:#c8cdd4;margin-bottom:6px;display:flex;justify-content:space-between}
+  .bar{
+    background:#3b4859;height:22px;border-radius:11px;overflow:hidden;cursor:pointer;position:relative;
+  }
+  .bar-fill{
+    background:linear-gradient(90deg,var(--orange),#ffb84d);
+    height:100%;width:0;transition:width .3s;border-radius:11px;
+  }
+  .prog-btns{margin-top:10px;display:flex;gap:10px}
+  .prog-btns button{
+    background:var(--orange);color:var(--dark);border:none;font-weight:700;
+    padding:7px 14px;border-radius:8px;cursor:pointer;font-size:.82rem;
+  }
+  .prog-btns button.reset{background:#3b4859;color:#fff}
+  /* CARDS / TEXT */
+  .def{
+    background:var(--light);border-left:5px solid var(--orange);
+    padding:14px 18px;border-radius:8px;margin-bottom:14px;
+  }
+  .analogy{
+    background:#fff7e6;border-left:5px solid #ffb84d;
+    padding:14px 18px;border-radius:8px;font-style:italic;
+  }
+  .analogy b{font-style:normal}
+  ul.use{list-style:none;padding:0}
+  ul.use li{
+    background:var(--light);margin-bottom:10px;padding:12px 16px;
+    border-radius:8px;border-left:4px solid var(--green);
+  }
+  ul.use li b{color:var(--dark)}
+  /* TABLES */
+  table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.9rem}
+  th{background:var(--dark);color:#fff;text-align:left;padding:10px 12px;font-size:.82rem}
+  td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+  tr:nth-child(even) td{background:var(--light)}
+  td code,p code{background:#eef1f4;padding:1px 6px;border-radius:4px;font-size:.85em;color:#b8460e}
+  .golden td{background:var(--orange)!important;color:var(--dark);font-weight:700}
+  /* ARCH DIAGRAM */
+  .arch{
+    background:var(--light);border-radius:12px;padding:24px 16px;margin-top:8px;
+  }
+  .flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}
+  .node{
+    background:#fff;border:2px solid var(--dark);border-radius:10px;
+    padding:10px 14px;text-align:center;font-size:.8rem;font-weight:600;min-width:108px;
+  }
+  .node small{display:block;font-weight:400;color:var(--gray);font-size:.7rem;margin-top:2px}
+  .node.orange{border-color:var(--orange);background:#fff7e6}
+  .node.dark{background:var(--dark);color:#fff}
+  .arrow{color:var(--orange);font-size:1.5rem;font-weight:700}
+  .flow-row{margin:10px 0}
+  .flow-caption{text-align:center;font-size:.78rem;color:var(--gray);margin-top:14px}
+  /* TRAMPAS */
+  .trap{
+    border:1px solid var(--border);border-radius:10px;margin-bottom:12px;overflow:hidden;
+  }
+  .trap .err{background:#fdecea;color:var(--red);padding:11px 16px;font-weight:600;font-size:.9rem}
+  .trap .err::before{content:"❌ ";}
+  .trap .fix{background:#eafaf1;color:#14694e;padding:11px 16px;font-size:.9rem}
+  .trap .fix::before{content:"✅ ";}
+  /* TEST */
+  .q{background:var(--light);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+  .q .qtext{font-weight:700;margin-bottom:12px}
+  .q .qtext span{color:var(--orange);margin-right:6px}
+  .opt{
+    display:block;background:#fff;border:2px solid var(--border);border-radius:8px;
+    padding:10px 14px;margin-bottom:8px;cursor:pointer;font-size:.9rem;transition:.15s;
+  }
+  .opt:hover{border-color:var(--orange)}
+  .opt.correct{border-color:var(--green);background:#eafaf1}
+  .opt.wrong{border-color:var(--red);background:#fdecea}
+  .opt.disabled{cursor:default;pointer-events:none;opacity:.85}
+  .expl{
+    margin-top:8px;font-size:.85rem;padding:10px 14px;border-radius:8px;
+    background:#fff;border-left:4px solid var(--orange);display:none;
+  }
+  .expl.show{display:block}
+  #score{
+    background:var(--dark);color:#fff;text-align:center;padding:20px;
+    border-radius:12px;font-size:1.2rem;font-weight:700;margin-top:10px;
+  }
+  #score span{color:var(--orange)}
+  .test-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .test-btns button{
+    background:var(--orange);color:var(--dark);border:none;font-weight:700;
+    padding:10px 18px;border-radius:8px;cursor:pointer;font-size:.9rem;
+  }
+  .test-btns button.reset{background:#3b4859;color:#fff}
+  footer{text-align:center;color:var(--gray);font-size:.78rem;margin-top:40px}
+</style>
+</head>
+<body>
+
+<!-- 1. HEADER -->
+<header>
+  <span class="badge">Dominio 4 · Monitoring &amp; Troubleshooting</span>
+  <h1>Amazon CloudWatch</h1>
+  <div class="subtitle">Métricas, Logs, Alarmas, Insights, Synthetics Canary — el centro de monitoreo de AWS</div>
+  <div class="progress-wrap">
+    <div class="progress-label"><span>Progreso de estudio</span><span id="pct">0%</span></div>
+    <div class="bar" id="bar" title="Click para fijar el progreso"><div class="bar-fill" id="fill"></div></div>
+    <div class="prog-btns">
+      <button id="addBtn">+25% estudiado</button>
+      <button class="reset" id="resetProg">Reset</button>
+    </div>
+  </div>
+</header>
+
+<!-- 2. QUE ES -->
+<h2><span class="num">1</span>¿Qué es? <small style="font-weight:400;color:var(--gray)">(30 seg)</small></h2>
+<div class="def">
+  <b>CloudWatch</b> es el servicio de <b>monitoreo</b> de AWS. Recolecta <b>Métricas</b> (variables a vigilar: CPU, red…),
+  almacena y analiza <b>Logs</b>, y dispara <b>Alarmas</b> que reaccionan en tiempo real a esas métricas.
+  Todo servicio de AWS publica métricas en CloudWatch.
+</div>
+<div class="analogy">
+  🩺 <b>Analogía:</b> CloudWatch es el <b>monitor de signos vitales</b> de un hospital. Mide pulso/CPU y respiración/red sin parar (Métricas),
+  guarda el historial clínico (Logs), y hace sonar la alarma cuando un valor cruza el umbral (Alarms) para que la enfermera (SNS / Auto Scaling) actúe.
+</div>
+
+<!-- 3. CASOS DE USO -->
+<h2><span class="num">2</span>Casos de uso clave (para el examen)</h2>
+<ul class="use">
+  <li><b>Escalar tu ASG más rápido</b> → activa <b>Detailed Monitoring</b> (datos cada 1 min en vez de 5 min).</li>
+  <li><b>Monitorear RAM / disco de EC2</b> → no existe out-of-the-box; usa el <b>Unified Agent</b> o una <b>Custom Metric</b> (<code>PutMetricData</code>).</li>
+  <li><b>Disparar alerta si aparece "ERROR" en los logs</b> → <b>Metric Filter</b> sobre CloudWatch Logs → Alarm → SNS.</li>
+  <li><b>Procesar logs en tiempo real</b> → <b>Logs Subscription</b> hacia Kinesis Data Streams / Firehose / Lambda.</li>
+  <li><b>Recuperar EC2 con hardware dañado</b> → Alarm sobre <code>StatusCheckFailed_System</code> → acción Recover.</li>
+  <li><b>Detectar caídas de un endpoint antes que el cliente</b> → <b>Synthetics Canary</b> (script Node.js/Python).</li>
+</ul>
+
+<!-- 4. CONCEPTOS CLAVE -->
+<h2><span class="num">3</span>Conceptos clave &amp; límites</h2>
+<table>
+  <tr><th>Parámetro</th><th>Valor</th><th>Por qué importa en el examen</th></tr>
+  <tr><td>EC2 monitoreo básico</td><td>cada <b>5 min</b></td><td>Default gratis. Si quieren escalar más rápido → respuesta = Detailed Monitoring.</td></tr>
+  <tr><td>EC2 Detailed Monitoring</td><td>cada <b>1 min</b> (con costo)</td><td>Pregunta clásica: "scale faster for ASG" = habilitar detailed monitoring.</td></tr>
+  <tr><td>Dimensiones por métrica</td><td>hasta <b>30</b></td><td>Dimension = atributo (instance id, environment). Segmenta métricas.</td></tr>
+  <tr><td>Custom metric — Standard</td><td><b>1 min</b> (60 s)</td><td>Resolución por defecto en <code>PutMetricData</code>.</td></tr>
+  <tr><td>Custom metric — High Resolution</td><td><b>1/5/10/30 s</b></td><td>Param <code>StorageResolution</code>. Mayor costo. Alarmas: 10 s, 30 s o múltiplos de 60 s.</td></tr>
+  <tr><td>Ventana de datos custom metric</td><td>2 semanas atrás / 2 h adelante</td><td>Por eso la <b>hora de la EC2 debe estar bien configurada</b>.</td></tr>
+  <tr><td>Retención de Logs</td><td>1 día → 10 años, o <b>never expire</b></td><td>Default = nunca expiran (cuesta dinero). Se define política de expiración.</td></tr>
+  <tr><td>Export Logs a S3</td><td>hasta <b>12 h</b> de retraso</td><td><code>CreateExportTask</code>. NO es real-time → si piden real-time usa Subscriptions.</td></tr>
+  <tr><td>Estados de Alarma</td><td>OK · ALARM · INSUFFICIENT_DATA</td><td>Memoriza los 3. INSUFFICIENT_DATA = no hay datos suficientes.</td></tr>
+  <tr><td>Encriptación de Logs</td><td>habilitada <b>por defecto</b></td><td>Opcional: KMS con tus propias llaves.</td></tr>
+</table>
+
+<!-- 5. VS -->
+<h2><span class="num">4</span>VS servicios similares</h2>
+<table>
+  <tr><th>Servicio</th><th>Para qué sirve</th><th>Cuándo elegirlo</th></tr>
+  <tr><td><b>CloudWatch</b></td><td>Métricas, Logs, Alarmas — performance del sistema</td><td>"¿La app está sana? ¿CPU/latencia?"</td></tr>
+  <tr><td><b>CloudTrail</b></td><td>Auditoría de llamadas a la <b>API</b> de AWS (quién hizo qué)</td><td>"¿Quién borró el bucket / cambió el recurso?"</td></tr>
+  <tr><td><b>X-Ray</b></td><td>Tracing distribuido de microservicios, debug de errores</td><td>"¿Dónde está el cuello de botella entre servicios?"</td></tr>
+  <tr><td><b>EventBridge</b><br><small>(ex-CloudWatch Events)</small></td><td>Reacciona a eventos / cron schedule → dispara Lambda, SQS…</td><td>"Ejecutar algo cada hora" o "reaccionar a un evento de servicio".</td></tr>
+  <tr><td>Logs <b>Insights</b></td><td>Lenguaje de query para buscar/analizar logs</td><td>"Contar ERRORs / buscar una IP". Query engine, NO real-time.</td></tr>
+  <tr><td>Synthetics <b>Canary</b></td><td>Script que prueba URLs/APIs como un usuario</td><td>"Detectar fallos de un endpoint antes que el cliente".</td></tr>
+  <tr class="golden"><td>🏆 Regla de oro</td><td colspan="2"><b>CloudWatch = ¿funciona la app? (performance)</b> · <b>CloudTrail = ¿quién tocó la API? (auditoría)</b> · <b>X-Ray = ¿dónde falla entre microservicios? (tracing)</b></td></tr>
+</table>
+
+<!-- 6. ARQUITECTURA -->
+<h2><span class="num">5</span>Arquitectura típica</h2>
+<div class="arch">
+  <div class="flow flow-row">
+    <div class="node">EC2 Instance<small>+ Unified Agent</small></div>
+    <span class="arrow">→</span>
+    <div class="node orange">CloudWatch Logs<small>Log Group / Stream</small></div>
+    <span class="arrow">→</span>
+    <div class="node">Metric Filter<small>cuenta "ERROR"</small></div>
+  </div>
+  <div class="flow flow-row">
+    <div class="node">Metric Filter</div>
+    <span class="arrow">→</span>
+    <div class="node orange">CloudWatch Alarm<small>OK / ALARM</small></div>
+    <span class="arrow">→</span>
+    <div class="node dark">Amazon SNS<small>notificación</small></div>
+  </div>
+  <div class="flow flow-row">
+    <div class="node orange">CloudWatch Logs</div>
+    <span class="arrow">→</span>
+    <div class="node">Subscription Filter</div>
+    <span class="arrow">→</span>
+    <div class="node">Kinesis DS / Firehose / Lambda<small>real-time</small></div>
+    <span class="arrow">→</span>
+    <div class="node dark">S3 / OpenSearch</div>
+  </div>
+  <div class="flow-caption">
+    Logs (Agent) → Logs → <b>Metric Filter → Alarm → SNS</b> (alertas) · &nbsp; Logs → <b>Subscription</b> → Kinesis/Lambda (procesamiento real-time)
+  </div>
+</div>
+
+<!-- 7. TRAMPAS -->
+<h2><span class="num">6</span>Trampas frecuentes</h2>
+
+<div class="trap">
+  <div class="err">"La memoria RAM de EC2 aparece automáticamente en CloudWatch."</div>
+  <div class="fix">NO. CPU/disco/red son out-of-the-box, pero <b>RAM y disk space NO se publican por defecto</b>. Hay que empujarlos como custom metric o con el <b>Unified Agent</b>.</div>
+</div>
+
+<div class="trap">
+  <div class="err">"Para exportar logs a S3 en tiempo real uso CreateExportTask."</div>
+  <div class="fix">El export a S3 tarda <b>hasta 12 horas</b> — NO es real-time. Para real-time usa <b>Logs Subscriptions</b> → Kinesis / Lambda.</div>
+</div>
+
+<div class="trap">
+  <div class="err">"CloudWatch me dice quién borró el bucket S3."</div>
+  <div class="fix">Eso es <b>CloudTrail</b> (auditoría de llamadas API). CloudWatch monitorea performance/métricas, no "quién hizo qué".</div>
+</div>
+
+<div class="trap">
+  <div class="err">"Un Metric Filter procesa también los logs viejos que ya estaban guardados."</div>
+  <div class="fix">Los filtros <b>NO actúan retroactivamente</b>. Solo publican métricas para eventos posteriores a la creación del filtro.</div>
+</div>
+
+<div class="trap">
+  <div class="err">"Un CloudWatch Agent en la EC2 envía los logs solo; no necesito permisos."</div>
+  <div class="fix">Por defecto <b>ningún log de la EC2 va a CloudWatch</b>. Hay que correr el agente Y tener los <b>permisos IAM correctos</b> (rol).</div>
+</div>
+
+<div class="trap">
+  <div class="err">"Una Alarma normal puede combinar varias métricas con AND/OR."</div>
+  <div class="fix">Una Alarma estándar mira <b>una sola métrica</b>. Para combinar estados de varias alarmas con AND/OR usa una <b>Composite Alarm</b> (reduce ruido).</div>
+</div>
+
+<!-- 8. MINI TEST -->
+<h2><span class="num">7</span>Mini-Test <small style="font-weight:400;color:var(--gray)">(5 questions · English)</small></h2>
+<div id="quiz"></div>
+<div id="score"></div>
+<div class="test-btns">
+  <button class="reset" id="resetTest">Reset Test</button>
+</div>
+
+<footer>Ficha DVA-C02 · Basada en las slides de Stephane Maarek · Amazon CloudWatch</footer>
+
+<script>
+/* ---------- PROGRESS BAR ---------- */
+const KEY_PROG='cloudwatch_progress_v1';
+const fill=document.getElementById('fill'),pct=document.getElementById('pct'),bar=document.getElementById('bar');
+function setProg(v){v=Math.max(0,Math.min(100,Math.round(v)));fill.style.width=v+'%';pct.textContent=v+'%';localStorage.setItem(KEY_PROG,v);}
+setProg(parseInt(localStorage.getItem(KEY_PROG)||'0',10));
+document.getElementById('addBtn').onclick=()=>{let v=parseInt(localStorage.getItem(KEY_PROG)||'0',10);setProg(v>=100?0:v+25);};
+document.getElementById('resetProg').onclick=()=>setProg(0);
+bar.onclick=e=>{const r=bar.getBoundingClientRect();setProg(((e.clientX-r.left)/r.width)*100);};
+
+/* ---------- MINI TEST ---------- */
+const KEY_TEST='cloudwatch_test_v1';
+const questions=[
+ {
+   q:"Your Auto Scaling Group reacts too slowly because EC2 metrics arrive every 5 minutes. What is the simplest fix?",
+   o:["Write a custom metric with PutMetricData every second",
+      "Enable EC2 Detailed Monitoring (1-minute metrics)",
+      "Install the CloudWatch Unified Agent",
+      "Switch the metric to High Resolution at 10 seconds"],
+   a:1,
+   e:"Detailed Monitoring gives 1-minute data points (vs 5 min by default), letting the ASG scale faster. It's the exam's go-to answer."
+ },
+ {
+   q:"You need RAM (memory) and disk space usage from your EC2 instances in CloudWatch. What do you do?",
+   o:["Nothing — these are out-of-the-box EC2 metrics",
+      "Enable Detailed Monitoring",
+      "Install the CloudWatch Unified Agent (or push a custom metric)",
+      "Create a Composite Alarm"],
+   a:2,
+   e:"RAM and disk are NOT pushed by default. The Unified Agent collects system-level metrics like RAM and processes; alternatively push a custom metric via PutMetricData."
+ },
+ {
+   q:"You must process CloudWatch Logs in REAL TIME and send them to Lambda and Kinesis. Which feature?",
+   o:["Logs S3 Export with CreateExportTask",
+      "CloudWatch Logs Insights",
+      "CloudWatch Logs Subscriptions (Subscription Filter)",
+      "A Metric Filter"],
+   a:2,
+   e:"Subscriptions give real-time log events to Kinesis Data Streams, Firehose, or Lambda. S3 Export can take up to 12 hours (not real-time)."
+ },
+ {
+   q:"Which CloudWatch alarm lets you combine the states of multiple alarms using AND / OR conditions?",
+   o:["Metric Alarm","Composite Alarm","Synthetics Canary","Anomaly Detection Alarm"],
+   a:1,
+   e:"A Composite Alarm monitors the states of multiple other alarms with AND/OR logic to reduce alarm noise. A standard alarm watches a single metric."
+ },
+ {
+   q:"A metric filter was created to count 'ERROR' occurrences, but it shows nothing for logs written yesterday. Why?",
+   o:["Metric filters do not act retroactively — only on events after creation",
+      "Logs were encrypted with KMS",
+      "The log group expired",
+      "Insights must be enabled first"],
+   a:0,
+   e:"Filters only publish metric data points for events that happen AFTER the filter was created; they never filter past data retroactively."
+ }
+];
+
+const quiz=document.getElementById('quiz');
+let state=JSON.parse(localStorage.getItem(KEY_TEST)||'{}'); // {idx:selectedOption}
+
+function render(){
+  quiz.innerHTML='';
+  questions.forEach((item,i)=>{
+    const div=document.createElement('div');div.className='q';
+    const answered=state[i]!==undefined;
+    let html='<div class="qtext"><span>Q'+(i+1)+'.</span>'+item.q+'</div>';
+    item.o.forEach((opt,j)=>{
+      let cls='opt';
+      if(answered){
+        cls+=' disabled';
+        if(j===item.a)cls+=' correct';
+        else if(j===state[i])cls+=' wrong';
+      }
+      html+='<div class="'+cls+'" data-q="'+i+'" data-o="'+j+'">'+String.fromCharCode(65+j)+'. '+opt+'</div>';
+    });
+    html+='<div class="expl'+(answered?' show':'')+'">'+(answered?(state[i]===item.a?'✅ Correct! ':'❌ Incorrect. ')+item.e:'')+'</div>';
+    div.innerHTML=html;
+    quiz.appendChild(div);
+  });
+  quiz.querySelectorAll('.opt:not(.disabled)').forEach(el=>{
+    el.onclick=()=>{const qi=+el.dataset.q,oi=+el.dataset.o;state[qi]=oi;localStorage.setItem(KEY_TEST,JSON.stringify(state));render();};
+  });
+  showScore();
+}
+function showScore(){
+  const done=Object.keys(state).length;
+  if(done<questions.length){document.getElementById('score').textContent='Answered '+done+' / '+questions.length;return;}
+  let c=0;questions.forEach((q,i)=>{if(state[i]===q.a)c++;});
+  let msg=c===5?'🏆 Perfect! Exam-ready.':c>=3?'👍 Good — review the misses.':'📚 Keep studying CloudWatch.';
+  document.getElementById('score').innerHTML='Score: <span>'+c+' / 5</span><br>'+msg;
+}
+document.getElementById('resetTest').onclick=()=>{state={};localStorage.removeItem(KEY_TEST);render();};
+render();
+</script>
+</body>
+</html>

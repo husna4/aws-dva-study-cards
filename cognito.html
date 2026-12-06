@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amazon Cognito — Ficha DVA-C02</title>
+<style>
+  :root{
+    --orange:#FF9900;
+    --dark:#232F3E;
+    --gray:#5a6573;
+    --light:#f4f6f8;
+    --green:#1a936f;
+    --red:#c0392b;
+    --border:#e1e5ea;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:#fff;color:var(--dark);line-height:1.55;
+    max-width:960px;margin:0 auto;padding:20px 18px 80px;
+  }
+  h1{font-size:2.1rem;color:var(--orange);letter-spacing:-.5px}
+  h2{
+    font-size:1.35rem;color:var(--dark);margin:34px 0 14px;
+    padding-bottom:8px;border-bottom:3px solid var(--orange);
+  }
+  h2 .num{
+    display:inline-block;background:var(--dark);color:#fff;
+    width:30px;height:30px;line-height:30px;text-align:center;
+    border-radius:50%;font-size:.95rem;margin-right:10px;
+  }
+  header{
+    background:var(--dark);color:#fff;border-radius:12px;
+    padding:24px 26px;margin-bottom:10px;
+  }
+  header h1{margin-bottom:8px}
+  .badge{
+    display:inline-block;background:var(--orange);color:var(--dark);
+    font-weight:700;font-size:.78rem;padding:5px 12px;border-radius:20px;
+    text-transform:uppercase;letter-spacing:.5px;
+  }
+  .subtitle{color:#c8cdd4;margin-top:10px;font-size:.95rem}
+  .progress-wrap{margin-top:18px}
+  .progress-label{font-size:.8rem;color:#c8cdd4;margin-bottom:6px;display:flex;justify-content:space-between}
+  .bar{background:#3b4859;height:22px;border-radius:11px;overflow:hidden;cursor:pointer;position:relative}
+  .bar-fill{background:linear-gradient(90deg,var(--orange),#ffb84d);height:100%;width:0;transition:width .3s;border-radius:11px}
+  .prog-btns{margin-top:10px;display:flex;gap:10px}
+  .prog-btns button{background:var(--orange);color:var(--dark);border:none;font-weight:700;padding:7px 14px;border-radius:8px;cursor:pointer;font-size:.82rem}
+  .prog-btns button.reset{background:#3b4859;color:#fff}
+  .def{background:var(--light);border-left:5px solid var(--orange);padding:14px 18px;border-radius:8px;margin-bottom:14px}
+  .analogy{background:#fff7e6;border-left:5px solid #ffb84d;padding:14px 18px;border-radius:8px;font-style:italic}
+  .analogy b{font-style:normal}
+  ul.use{list-style:none;padding:0}
+  ul.use li{background:var(--light);margin-bottom:10px;padding:12px 16px;border-radius:8px;border-left:4px solid var(--green)}
+  ul.use li b{color:var(--dark)}
+  table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.9rem}
+  th{background:var(--dark);color:#fff;text-align:left;padding:10px 12px;font-size:.82rem}
+  td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+  tr:nth-child(even) td{background:var(--light)}
+  td code,p code{background:#eef1f4;padding:1px 6px;border-radius:4px;font-size:.85em;color:#b8460e}
+  .golden td{background:var(--orange)!important;color:var(--dark);font-weight:700}
+  .arch{background:var(--light);border-radius:12px;padding:24px 16px;margin-top:8px}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}
+  .node{background:#fff;border:2px solid var(--dark);border-radius:10px;padding:10px 14px;text-align:center;font-size:.8rem;font-weight:600;min-width:108px}
+  .node small{display:block;font-weight:400;color:var(--gray);font-size:.7rem;margin-top:2px}
+  .node.orange{border-color:var(--orange);background:#fff7e6}
+  .node.dark{background:var(--dark);color:#fff}
+  .arrow{color:var(--orange);font-size:1.5rem;font-weight:700}
+  .flow-row{margin:10px 0}
+  .flow-caption{text-align:center;font-size:.78rem;color:var(--gray);margin-top:14px}
+  .trap{border:1px solid var(--border);border-radius:10px;margin-bottom:12px;overflow:hidden}
+  .trap .err{background:#fdecea;color:var(--red);padding:11px 16px;font-weight:600;font-size:.9rem}
+  .trap .err::before{content:"❌ "}
+  .trap .fix{background:#eafaf1;color:#14694e;padding:11px 16px;font-size:.9rem}
+  .trap .fix::before{content:"✅ "}
+  .q{background:var(--light);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+  .q .qtext{font-weight:700;margin-bottom:12px}
+  .q .qtext span{color:var(--orange);margin-right:6px}
+  .opt{display:block;background:#fff;border:2px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:8px;cursor:pointer;font-size:.9rem;transition:.15s}
+  .opt:hover{border-color:var(--orange)}
+  .opt.correct{border-color:var(--green);background:#eafaf1}
+  .opt.wrong{border-color:var(--red);background:#fdecea}
+  .opt.disabled{cursor:default;pointer-events:none;opacity:.85}
+  .expl{margin-top:8px;font-size:.85rem;padding:10px 14px;border-radius:8px;background:#fff;border-left:4px solid var(--orange);display:none}
+  .expl.show{display:block}
+  #score{background:var(--dark);color:#fff;text-align:center;padding:20px;border-radius:12px;font-size:1.2rem;font-weight:700;margin-top:10px}
+  #score span{color:var(--orange)}
+  .test-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .test-btns button{background:var(--orange);color:var(--dark);border:none;font-weight:700;padding:10px 18px;border-radius:8px;cursor:pointer;font-size:.9rem}
+  .test-btns button.reset{background:#3b4859;color:#fff}
+  footer{text-align:center;color:var(--gray);font-size:.78rem;margin-top:40px}
+</style>
+</head>
+<body>
+
+<!-- 1. HEADER -->
+<header>
+  <span class="badge">Dominio 2 · Security · Authentication</span>
+  <h1>Amazon Cognito</h1>
+  <div class="subtitle">User Pools (autenticación) + Identity Pools (credenciales AWS) — identidad para apps web y móviles</div>
+  <div class="progress-wrap">
+    <div class="progress-label"><span>Progreso de estudio</span><span id="pct">0%</span></div>
+    <div class="bar" id="bar" title="Click para fijar el progreso"><div class="bar-fill" id="fill"></div></div>
+    <div class="prog-btns">
+      <button id="addBtn">+25% estudiado</button>
+      <button class="reset" id="resetProg">Reset</button>
+    </div>
+  </div>
+</header>
+
+<!-- 2. QUE ES -->
+<h2><span class="num">1</span>¿Qué es? <small style="font-weight:400;color:var(--gray)">(30 seg)</small></h2>
+<div class="def">
+  <b>Cognito</b> da identidad a los usuarios de tu app web/móvil. Dos piezas:
+  <b>User Pools (CUP)</b> = login de usuarios (autenticación, devuelve un JWT) y
+  <b>Identity Pools (CIP / Federated Identities)</b> = entregan credenciales AWS temporales para acceder a recursos AWS directamente.
+</div>
+<div class="analogy">
+  🎟️ <b>Analogía:</b> <b>User Pool</b> = la <b>taquilla</b> que verifica tu entrada y te da una pulsera (JWT) que dice "eres tú".
+  <b>Identity Pool</b> = el <b>guardarropa VIP</b> que, con esa pulsera, te presta una llave temporal (credenciales STS) para entrar a salas concretas (S3, DynamoDB).
+</div>
+
+<!-- 3. CASOS DE USO -->
+<h2><span class="num">2</span>Casos de uso clave (para el examen)</h2>
+<ul class="use">
+  <li><b>Cientos/miles de usuarios, usuarios móviles, o login con SAML</b> → usa <b>Cognito</b>, NO IAM. (Frase gatillo del examen.)</li>
+  <li><b>Login de usuarios para tu app</b> (username/password, MFA, reset, verificación email/teléfono) → <b>User Pools</b>.</li>
+  <li><b>Federar logins sociales</b> (Facebook, Google, Apple, Amazon) o corporativos (SAML/OIDC) → User Pools como IdP.</li>
+  <li><b>Que el usuario acceda DIRECTO a S3/DynamoDB</b> con credenciales temporales → <b>Identity Pools</b> (mapea a roles IAM vía STS).</li>
+  <li><b>Acceso de invitado (guest, no autenticado)</b> a recursos AWS → Identity Pools (rol unauthenticated).</li>
+  <li><b>Autenticar usuarios en el ALB o API Gateway</b> sin programarlo en la app → integración con User Pools.</li>
+</ul>
+
+<!-- 4. CONCEPTOS CLAVE -->
+<h2><span class="num">3</span>Conceptos clave &amp; límites</h2>
+<table>
+  <tr><th>Parámetro</th><th>Valor</th><th>Por qué importa en el examen</th></tr>
+  <tr><td>Token que devuelve CUP al login</td><td><b>JWT</b> (Header.Payload.Signature, Base64)</td><td>El Payload trae <code>sub</code> (UUID del user), email, etc. La <b>Signature debe verificarse</b>.</td></tr>
+  <tr><td>Integraciones de User Pools</td><td><b>API Gateway</b> y <b>ALB</b></td><td>Pregunta típica: autenticar en el borde sin tocar la app.</td></tr>
+  <tr><td>Credenciales de Identity Pools</td><td>vía <b>STS</b>, temporales</td><td>CIP = acceso directo a AWS. Los roles necesitan <b>trust policy</b> de Cognito Identity Pools.</td></tr>
+  <tr><td>Lambda Triggers (CUP)</td><td>invocación <b>síncrona</b></td><td>Pre/Post Authentication, Pre/Post Sign-up, Pre Token Generation, Migrate User, Custom Message.</td></tr>
+  <tr><td>Hosted UI — dominio custom</td><td>Certificado <b>ACM en us-east-1</b></td><td>Detalle de examen: el cert SIEMPRE en us-east-1 para el dominio personalizado.</td></tr>
+  <tr><td>Adaptive Authentication</td><td>risk score: low / medium / high</td><td>Pide MFA solo si el login parece sospechoso (device, location, IP). Integra con CloudWatch Logs.</td></tr>
+  <tr><td>ALB authenticate rules</td><td>requiere <b>listener HTTPS</b></td><td><code>authenticate-cognito</code> / <code>authenticate-oidc</code>. <code>OnUnauthenticatedRequest</code>: authenticate(def)/deny/allow.</td></tr>
+  <tr><td>Fine-grained control en CIP</td><td>policy variables por <code>user_id</code></td><td>Particiona el acceso (ej: cada user solo su carpeta en S3).</td></tr>
+</table>
+
+<!-- 5. VS -->
+<h2><span class="num">4</span>VS servicios similares</h2>
+<table>
+  <tr><th>Concepto</th><th>Qué hace</th><th>Cuándo elegirlo</th></tr>
+  <tr><td><b>Cognito User Pools</b></td><td><b>Autenticación</b> = verificar identidad. BD de usuarios, devuelve JWT</td><td>"Login para mi app", "federar Google/SAML", "MFA".</td></tr>
+  <tr><td><b>Cognito Identity Pools</b></td><td><b>Autorización</b> = dar credenciales AWS temporales (STS) mapeadas a roles IAM</td><td>"Que el user lea S3/DynamoDB directo", "acceso guest".</td></tr>
+  <tr><td><b>IAM</b></td><td>Usuarios/roles internos de AWS (tu equipo, servicios)</td><td>Pocos usuarios internos. NO para cientos de usuarios de app.</td></tr>
+  <tr><td><b>IAM Identity Center / SSO</b></td><td>SSO para empleados a cuentas AWS</td><td>Acceso de la organización, no usuarios finales de la app.</td></tr>
+  <tr class="golden"><td>🏆 Regla de oro</td><td colspan="2"><b>"hundreds of users", "mobile users", "authenticate with SAML" = Cognito (NO IAM)</b>. CUP = autenticación (JWT) · CIP = credenciales AWS (STS) · <b>CUP + CIP = autenticación + autorización</b>.</td></tr>
+</table>
+
+<!-- 6. ARQUITECTURA -->
+<h2><span class="num">5</span>Arquitectura típica</h2>
+<div class="arch">
+  <div class="flow flow-row">
+    <div class="node">App Web / Móvil</div>
+    <span class="arrow">→</span>
+    <div class="node orange">Cognito<br>User Pool<small>login (user/pass o IdP)</small></div>
+    <span class="arrow">→</span>
+    <div class="node dark">JWT Token<small>identidad verificada</small></div>
+  </div>
+  <div class="flow flow-row">
+    <div class="node dark">JWT Token</div>
+    <span class="arrow">→</span>
+    <div class="node orange">Cognito<br>Identity Pool<small>valida token</small></div>
+    <span class="arrow">→</span>
+    <div class="node">STS<small>creds temporales</small></div>
+    <span class="arrow">→</span>
+    <div class="node">S3 / DynamoDB<small>acceso directo (rol IAM)</small></div>
+  </div>
+  <div class="flow-caption">
+    <b>CUP</b> autentica → emite JWT · &nbsp; <b>CIP</b> intercambia el JWT por credenciales AWS (vía STS) según el rol IAM mapeado al usuario.
+  </div>
+</div>
+
+<!-- 7. TRAMPAS -->
+<h2><span class="num">6</span>Trampas frecuentes</h2>
+
+<div class="trap">
+  <div class="err">"Para 500 usuarios móviles creo un IAM user por persona."</div>
+  <div class="fix">NO. IAM es para usuarios internos de AWS. Para cientos/miles de usuarios de app, móviles o SAML → <b>Cognito</b>.</div>
+</div>
+
+<div class="trap">
+  <div class="err">"User Pools le dan al usuario credenciales para leer S3 directamente."</div>
+  <div class="fix">Eso es <b>Identity Pools</b>. User Pools solo <b>autentican</b> y devuelven un JWT. Las credenciales AWS (vía STS) las da el Identity Pool.</div>
+</div>
+
+<div class="trap">
+  <div class="err">"El certificado para el dominio custom del Hosted UI va en mi región."</div>
+  <div class="fix">El certificado <b>ACM debe estar en us-east-1</b>, sin importar tu región.</div>
+</div>
+
+<div class="trap">
+  <div class="err">"Confío en el JWT solo con decodificar el payload Base64."</div>
+  <div class="fix">Hay que <b>verificar la Signature</b> del JWT (con librerías) para confiar en él; decodificar Base64 no prueba autenticidad.</div>
+</div>
+
+<div class="trap">
+  <div class="err">"Para autenticar en el ALB basta un listener HTTP."</div>
+  <div class="fix">Las reglas <code>authenticate-cognito</code> / <code>authenticate-oidc</code> exigen un <b>listener HTTPS</b>.</div>
+</div>
+
+<!-- 8. MINI TEST -->
+<h2><span class="num">7</span>Mini-Test <small style="font-weight:400;color:var(--gray)">(5 questions · English)</small></h2>
+<div id="quiz"></div>
+<div id="score"></div>
+<div class="test-btns">
+  <button class="reset" id="resetTest">Reset Test</button>
+</div>
+
+<footer>Ficha DVA-C02 · Basada en las slides de Stephane Maarek · Amazon Cognito</footer>
+
+<script>
+/* PROGRESS */
+const KEY_PROG='cognito_progress_v1';
+const fill=document.getElementById('fill'),pct=document.getElementById('pct'),bar=document.getElementById('bar');
+function setProg(v){v=Math.max(0,Math.min(100,Math.round(v)));fill.style.width=v+'%';pct.textContent=v+'%';localStorage.setItem(KEY_PROG,v);}
+setProg(parseInt(localStorage.getItem(KEY_PROG)||'0',10));
+document.getElementById('addBtn').onclick=()=>{let v=parseInt(localStorage.getItem(KEY_PROG)||'0',10);setProg(v>=100?0:v+25);};
+document.getElementById('resetProg').onclick=()=>setProg(0);
+bar.onclick=e=>{const r=bar.getBoundingClientRect();setProg(((e.clientX-r.left)/r.width)*100);};
+
+/* TEST */
+const KEY_TEST='cognito_test_v1';
+const questions=[
+ {
+   q:"A mobile app needs to authenticate hundreds of thousands of users who can log in with Google or Facebook. Which service?",
+   o:["IAM users, one per app user",
+      "Cognito User Pools",
+      "AWS Directory Service",
+      "STS AssumeRole for each user"],
+   a:1,
+   e:"'Hundreds of users / mobile users / SAML' = Cognito, not IAM. User Pools handle sign-in and social federation, returning a JWT."
+ },
+ {
+   q:"After a user signs in, your app must let them upload files DIRECTLY to a private S3 bucket using temporary AWS credentials. What do you use?",
+   o:["Cognito User Pools only",
+      "Cognito Identity Pools (Federated Identities)",
+      "API Gateway usage plans",
+      "An IAM access key embedded in the app"],
+   a:1,
+   e:"Identity Pools exchange a login token for temporary AWS credentials (via STS) mapped to an IAM role, enabling direct access to AWS services like S3."
+ },
+ {
+   q:"You configure a custom domain for the Cognito Hosted UI. Where must the ACM certificate live?",
+   o:["In the same region as the User Pool",
+      "In us-east-1",
+      "In eu-west-1",
+      "Anywhere, region does not matter"],
+   a:1,
+   e:"For Cognito Hosted UI custom domains, the ACM certificate must be created in us-east-1."
+ },
+ {
+   q:"You want to run custom validation logic to accept or deny a sign-up request in a User Pool. What feature?",
+   o:["Identity Pool guest role",
+      "Pre Sign-up Lambda Trigger",
+      "Adaptive Authentication",
+      "ALB authenticate-cognito rule"],
+   a:1,
+   e:"User Pools invoke Lambda Triggers synchronously. The Pre Sign-up trigger runs custom validation to accept or deny the sign-up request."
+ },
+ {
+   q:"Which statement about Cognito User Pools vs Identity Pools is correct?",
+   o:["User Pools = authorization, Identity Pools = authentication",
+      "User Pools = authentication (JWT), Identity Pools = authorization (AWS credentials)",
+      "Both only issue IAM users",
+      "Identity Pools cannot allow guest (unauthenticated) access"],
+   a:1,
+   e:"User Pools authenticate (verify identity, issue a JWT). Identity Pools authorize (provide AWS credentials mapped to IAM roles, including guest access). CUP + CIP = authentication + authorization."
+ }
+];
+
+const quiz=document.getElementById('quiz');
+let state=JSON.parse(localStorage.getItem(KEY_TEST)||'{}');
+
+function render(){
+  quiz.innerHTML='';
+  questions.forEach((item,i)=>{
+    const div=document.createElement('div');div.className='q';
+    const answered=state[i]!==undefined;
+    let html='<div class="qtext"><span>Q'+(i+1)+'.</span>'+item.q+'</div>';
+    item.o.forEach((opt,j)=>{
+      let cls='opt';
+      if(answered){cls+=' disabled';if(j===item.a)cls+=' correct';else if(j===state[i])cls+=' wrong';}
+      html+='<div class="'+cls+'" data-q="'+i+'" data-o="'+j+'">'+String.fromCharCode(65+j)+'. '+opt+'</div>';
+    });
+    html+='<div class="expl'+(answered?' show':'')+'">'+(answered?(state[i]===item.a?'✅ Correct! ':'❌ Incorrect. ')+item.e:'')+'</div>';
+    div.innerHTML=html;
+    quiz.appendChild(div);
+  });
+  quiz.querySelectorAll('.opt:not(.disabled)').forEach(el=>{
+    el.onclick=()=>{state[+el.dataset.q]=+el.dataset.o;localStorage.setItem(KEY_TEST,JSON.stringify(state));render();};
+  });
+  showScore();
+}
+function showScore(){
+  const done=Object.keys(state).length;
+  if(done<questions.length){document.getElementById('score').textContent='Answered '+done+' / '+questions.length;return;}
+  let c=0;questions.forEach((q,i)=>{if(state[i]===q.a)c++;});
+  let msg=c===5?'🏆 Perfect! Exam-ready.':c>=3?'👍 Good — review the misses.':'📚 Keep studying Cognito.';
+  document.getElementById('score').innerHTML='Score: <span>'+c+' / 5</span><br>'+msg;
+}
+document.getElementById('resetTest').onclick=()=>{state={};localStorage.removeItem(KEY_TEST);render();};
+render();
+</script>
+</body>
+</html>

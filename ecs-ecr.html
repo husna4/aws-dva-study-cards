@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECS &amp; ECR &amp; Copilot — DVA-C02 Study Card</title>
+<style>
+  :root{
+    --orange:#FF9900;
+    --dark:#232F3E;
+    --gray:#f4f4f4;
+    --border:#d5d9dd;
+    --green:#1a7f37;
+    --red:#c0392b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:#fff;color:var(--dark);line-height:1.55;padding:24px;max-width:1000px;margin:0 auto;
+  }
+  h1{font-size:2rem;color:var(--orange);letter-spacing:-.5px;}
+  h2{font-size:1.3rem;color:var(--dark);margin:34px 0 14px;padding-bottom:8px;border-bottom:3px solid var(--orange);}
+  h3{font-size:1.05rem;color:var(--dark);margin:16px 0 8px;}
+  p{margin:6px 0;}
+  .badge{
+    display:inline-block;background:var(--dark);color:#fff;font-size:.72rem;font-weight:600;
+    padding:5px 12px;border-radius:14px;margin-top:8px;letter-spacing:.4px;
+  }
+  /* HEADER */
+  header{border-bottom:4px solid var(--dark);padding-bottom:18px;}
+  .progress-wrap{margin-top:18px;}
+  .progress-label{font-size:.8rem;font-weight:600;margin-bottom:6px;display:flex;justify-content:space-between;}
+  .progress-bar{
+    background:var(--gray);border:1px solid var(--border);border-radius:20px;height:26px;
+    overflow:hidden;cursor:pointer;position:relative;
+  }
+  .progress-fill{
+    background:linear-gradient(90deg,var(--orange),#ffb84d);height:100%;width:0%;
+    transition:width .3s ease;display:flex;align-items:center;justify-content:flex-end;
+    color:var(--dark);font-weight:700;font-size:.75rem;padding-right:8px;
+  }
+  .progress-btns{margin-top:8px;}
+  button{
+    font-family:inherit;cursor:pointer;border:none;border-radius:6px;font-weight:600;
+  }
+  .pbtn{background:var(--orange);color:var(--dark);padding:6px 14px;font-size:.8rem;margin-right:8px;}
+  .pbtn.reset{background:var(--dark);color:#fff;}
+  /* CARDS */
+  .card{background:var(--gray);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin:10px 0;}
+  .analogy{background:#fff7ea;border-left:4px solid var(--orange);padding:12px 16px;border-radius:0 8px 8px 0;margin-top:10px;}
+  ul{margin:6px 0 6px 22px;}
+  li{margin:5px 0;}
+  .usecase{background:var(--gray);border-left:4px solid var(--dark);padding:10px 14px;border-radius:0 8px 8px 0;margin:8px 0;}
+  .usecase b{color:var(--orange);}
+  /* TABLES */
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem;}
+  th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top;}
+  th{background:var(--dark);color:#fff;font-size:.82rem;letter-spacing:.3px;}
+  tr:nth-child(even) td{background:var(--gray);}
+  .golden td{background:var(--orange)!important;color:var(--dark);font-weight:700;}
+  code{background:#232F3E;color:#ffd591;padding:2px 6px;border-radius:4px;font-size:.84em;}
+  /* DIAGRAM */
+  .diagram{background:var(--gray);border:1px solid var(--border);border-radius:10px;padding:22px;overflow-x:auto;}
+  .flow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:10px 0;}
+  .node{
+    background:#fff;border:2px solid var(--dark);border-radius:8px;padding:10px 14px;
+    font-size:.8rem;font-weight:600;text-align:center;min-width:90px;
+  }
+  .node.orange{border-color:var(--orange);background:#fff7ea;}
+  .node.dark{background:var(--dark);color:#fff;}
+  .arrow{color:var(--orange);font-size:1.5rem;font-weight:900;}
+  .flow-label{font-size:.72rem;color:#555;text-align:center;width:100%;margin-top:4px;}
+  /* TRAPS */
+  .trap{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0;border-left:5px solid var(--red);}
+  .trap .err{color:var(--red);font-weight:700;}
+  .trap .fix{color:var(--green);font-weight:700;}
+  .trap .arrow-t{color:var(--dark);font-weight:700;margin:0 4px;}
+  /* TEST */
+  .q{background:var(--gray);border:1px solid var(--border);border-radius:10px;padding:16px;margin:14px 0;}
+  .q h4{font-size:.98rem;margin-bottom:10px;}
+  .opt{
+    display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--border);
+    border-radius:7px;padding:10px 12px;margin:6px 0;font-size:.88rem;transition:.15s;
+  }
+  .opt:hover{border-color:var(--orange);}
+  .opt.correct{background:#e7f6ec;border-color:var(--green);font-weight:600;}
+  .opt.wrong{background:#fdecea;border-color:var(--red);}
+  .opt.disabled{cursor:default;pointer-events:none;}
+  .explain{margin-top:8px;font-size:.85rem;padding:10px 12px;border-radius:7px;background:#fff;border-left:4px solid var(--dark);display:none;}
+  .explain.show{display:block;}
+  #score-box{
+    background:var(--dark);color:#fff;border-radius:10px;padding:18px;margin-top:18px;text-align:center;
+    font-size:1.1rem;font-weight:700;
+  }
+  #score-box span{color:var(--orange);font-size:1.5rem;}
+  .test-reset{background:var(--orange);color:var(--dark);padding:9px 18px;font-size:.85rem;margin-top:14px;}
+  footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);font-size:.75rem;color:#888;text-align:center;}
+</style>
+</head>
+<body>
+
+<!-- 1. HEADER -->
+<header>
+  <h1>Amazon ECS &amp; ECR &amp; AWS Copilot</h1>
+  <span class="badge">Dominio 3 · Deployment</span>
+  <span class="badge" style="background:var(--orange);color:var(--dark);">Docker en AWS</span>
+  <div class="progress-wrap">
+    <div class="progress-label"><span>Progreso de estudio</span><span id="pct-text">0%</span></div>
+    <div class="progress-bar" id="bar" title="Haz clic para fijar el % según la posición">
+      <div class="progress-fill" id="fill"></div>
+    </div>
+    <div class="progress-btns">
+      <button class="pbtn" id="plus">+25%</button>
+      <button class="pbtn reset" id="resetp">Reset</button>
+    </div>
+  </div>
+</header>
+
+<!-- 2. ¿QUÉ ES? -->
+<h2>2. ¿Qué es? (30 segundos)</h2>
+<div class="card">
+  <p><b>Amazon ECS</b> (Elastic Container Service) = plataforma propia de AWS para lanzar contenedores Docker como <b>ECS Tasks</b> dentro de <b>ECS Clusters</b>. <b>ECR</b> = registro privado/público donde se guardan las imágenes Docker. <b>Copilot</b> = CLI para construir, desplegar y operar apps de contenedores sin pelear con la infraestructura.</p>
+  <div class="analogy">
+    🏗️ <b>Analogía:</b> ECS es el <b>capataz de obra</b> que decide dónde colocar a cada obrero (Task). ECR es el <b>almacén de materiales</b> (imágenes Docker). Fargate es contratar obreros <b>por horas sin tener tu propia cuadrilla</b> (sin EC2). Copilot es el <b>arquitecto-jefe</b> que monta toda la obra con un solo comando.</p>
+</div>
+
+<!-- 3. CASOS DE USO -->
+<h2>3. Casos de uso clave (para el examen)</h2>
+<div class="usecase"><b>Contenedores sin gestionar servidores</b> → ECS con <b>Fargate</b> launch type: serverless, solo defines Task Definition (CPU/RAM), sin EC2 que mantener.</div>
+<div class="usecase"><b>Necesitas control del host / instancias EC2</b> → ECS con <b>EC2 launch type</b>: tú provisionas y mantienes las EC2, cada una corre el <b>ECS Agent</b>.</div>
+<div class="usecase"><b>Procesamiento batch / por evento</b> → EventBridge (regla o schedule cada 1h) lanza una ECS Task en Fargate que lee S3 y guarda en DynamoDB.</div>
+<div class="usecase"><b>Consumir una cola</b> → ECS Service Auto Scaling con tasks que hacen poll a una <b>SQS Queue</b>.</div>
+<div class="usecase"><b>Almacenamiento compartido persistente multi-AZ</b> → montar <b>EFS</b> en las tasks (funciona en EC2 y Fargate). Fargate + EFS = 100% serverless.</div>
+<div class="usecase"><b>Desplegar app de contenedores rápido y bien arquitecturada</b> → <b>AWS Copilot</b> provisiona ECS/VPC/ELB/ECR y pipeline CodePipeline con un comando.</div>
+
+<!-- 4. CONCEPTOS CLAVE -->
+<h2>4. Conceptos clave &amp; límites</h2>
+<table>
+  <tr><th>Parámetro</th><th>Valor</th><th>Por qué importa en el examen</th></tr>
+  <tr><td>Contenedores por Task Definition</td><td><b>hasta 10</b></td><td>Límite típico de pregunta sobre Task Definitions.</td></tr>
+  <tr><td>Task Definition</td><td>Metadata en <b>JSON</b></td><td>Contiene Image, Port Binding, CPU/RAM, env vars, networking, <b>IAM Role</b>, logging.</td></tr>
+  <tr><td>EC2 Launch Type</td><td>Cada EC2 corre <b>ECS Agent</b></td><td>Tú gestionas la infra; el Agent registra la instancia en el cluster.</td></tr>
+  <tr><td>Fargate Launch Type</td><td><b>Serverless</b>, sin EC2</td><td>Escalas aumentando el nº de tasks. Cada task tiene IP privada única.</td></tr>
+  <tr><td>EC2 Instance Profile</td><td>Solo EC2 launch type</td><td>Lo usa el ECS Agent: llamadas a ECS, logs a CloudWatch, pull de ECR, Secrets/SSM.</td></tr>
+  <tr><td>ECS Task Role</td><td>Se define en la <b>Task Definition</b></td><td>1 rol por task/servicio → permisos específicos (S3, DynamoDB…). Pregunta clásica.</td></tr>
+  <tr><td>Ephemeral storage (Bind Mount Fargate)</td><td><b>20–200 GiB</b> (default 20)</td><td>Para compartir datos entre contenedores de la misma task (sidecar).</td></tr>
+  <tr><td>Rolling Update</td><td>Min Healthy <b>0–100%</b> / Max <b>100–200%</b></td><td>Controla cuántas tasks paran/arrancan al pasar de v1 a v2.</td></tr>
+  <tr><td>Dynamic Host Port Mapping</td><td>Solo <b>EC2 launch type</b></td><td>Defines solo el container port; ALB encuentra el puerto. SG EC2 debe permitir puertos del SG del ALB.</td></tr>
+  <tr><td>ECR</td><td>Privado y público; backed by <b>S3</b></td><td>Acceso vía <b>IAM</b>; soporta scanning de vulnerabilidades, versioning, tags, lifecycle.</td></tr>
+</table>
+
+<!-- 5. VS -->
+<h2>5. VS Servicios similares</h2>
+<table>
+  <tr><th>Criterio</th><th>ECS</th><th>EKS</th><th>Fargate</th></tr>
+  <tr><td>Qué es</td><td>Plataforma de contenedores <b>propia de AWS</b></td><td>Kubernetes <b>gestionado</b> (open source)</td><td>Motor <b>serverless</b> de contenedores</td></tr>
+  <tr><td>API</td><td>Propia de AWS</td><td>Kubernetes (cloud-agnostic)</td><td>Funciona con ECS y EKS</td></tr>
+  <tr><td>Gestión de infra</td><td>EC2 (tú) o Fargate (AWS)</td><td>Nodes EC2 / Self-managed / Fargate</td><td>Cero — no gestionas nodos</td></tr>
+  <tr><td>Caso típico</td><td>Contenedores en AWS sin K8s</td><td>Ya usas Kubernetes y migras a AWS</td><td>No quieres gestionar servidores</td></tr>
+  <tr><th>Criterio</th><th>ECR</th><th>Docker Hub</th><th>Copilot</th></tr>
+  <tr><td>Rol</td><td>Registro de imágenes en AWS (privado/público)</td><td>Registro público externo</td><td>CLI que despliega apps de contenedores</td></tr>
+  <tr><td>Acceso</td><td>IAM</td><td>Cuenta Docker</td><td>Provisiona ECS/VPC/ELB/ECR + pipeline</td></tr>
+  <tr class="golden"><td>Regla de oro</td><td colspan="2">Sin servidores → <b>Fargate</b>. Ya tienes Kubernetes → <b>EKS</b>. Imágenes en AWS → <b>ECR</b>. Desplegar todo con un comando → <b>Copilot</b>.</td><td></td></tr>
+</table>
+
+<!-- 6. ARQUITECTURA -->
+<h2>6. Arquitectura típica</h2>
+<div class="diagram">
+  <h3>Ciclo de imagen Docker (Build → Push → Pull → Run)</h3>
+  <div class="flow">
+    <div class="node">Dockerfile</div>
+    <div class="arrow">→</div>
+    <div class="node orange">Image</div>
+    <div class="arrow">→</div>
+    <div class="node dark">Amazon ECR</div>
+    <div class="arrow">→</div>
+    <div class="node orange">ECS Task</div>
+    <div class="flow-label">build &nbsp;|&nbsp; push (docker push) &nbsp;|&nbsp; pull (vía IAM) &nbsp;|&nbsp; run container</div>
+  </div>
+
+  <h3 style="margin-top:24px;">ECS Task lanzada por EventBridge (event-driven, serverless)</h3>
+  <div class="flow">
+    <div class="node">Client</div>
+    <div class="arrow">→</div>
+    <div class="node">S3 Bucket</div>
+    <div class="arrow">→</div>
+    <div class="node dark">EventBridge<br><small>Rule: Run ECS Task</small></div>
+    <div class="arrow">→</div>
+    <div class="node orange">Fargate Task<br><small>(ECS Task Role)</small></div>
+    <div class="arrow">→</div>
+    <div class="node">DynamoDB</div>
+    <div class="flow-label">upload object → regla dispara task → task lee S3 y guarda resultado en DynamoDB</div>
+  </div>
+
+  <h3 style="margin-top:24px;">Balanceo con ALB (Fargate: IP privada por task)</h3>
+  <div class="flow">
+    <div class="node">Users</div>
+    <div class="arrow">→</div>
+    <div class="node dark">ALB<br><small>80/443</small></div>
+    <div class="arrow">→</div>
+    <div class="node orange">Task .4.5</div>
+    <div class="node orange">Task .35.88</div>
+    <div class="node orange">Task .8.192</div>
+    <div class="flow-label">ENI SG permite 80 desde ALB · ALB SG permite 80/443 desde web</div>
+  </div>
+</div>
+
+<!-- 7. TRAMPAS -->
+<h2>7. Trampas frecuentes</h2>
+<div class="trap"><span class="err">ERROR:</span> "El ECS Task Role se define a nivel de cluster." <span class="arrow-t">→</span> <span class="fix">CORRECCIÓN:</span> El <b>Task Role se define en la Task Definition</b>; 1 rol por task/servicio. El <b>EC2 Instance Profile</b> es distinto y solo para EC2 launch type (lo usa el Agent).</div>
+<div class="trap"><span class="err">ERROR:</span> "Task Placement Strategies funcionan con Fargate." <span class="arrow-t">→</span> <span class="fix">CORRECCIÓN:</span> Placement Strategies/Constraints son <b>solo EC2 launch type</b>. Fargate no las soporta (AWS coloca por ti).</div>
+<div class="trap"><span class="err">ERROR:</span> "Para ahorrar dinero usa la estrategia Spread." <span class="arrow-t">→</span> <span class="fix">CORRECCIÓN:</span> Para minimizar nº de EC2 (coste) es <b>Binpack</b> (menos CPU/RAM disponible). Spread reparte uniforme (ej. por AZ) para alta disponibilidad.</div>
+<div class="trap"><span class="err">ERROR:</span> "Puedo montar S3 como sistema de archivos en una task." <span class="arrow-t">→</span> <span class="fix">CORRECCIÓN:</span> <b>S3 NO se puede montar</b> como file system. Para storage compartido persistente multi-AZ usa <b>EFS</b> (EC2 y Fargate).</div>
+<div class="trap"><span class="err">ERROR:</span> "No puedo hacer pull de la imagen → es un problema de red." <span class="arrow-t">→</span> <span class="fix">CORRECCIÓN:</span> Pull fallido de ECR casi siempre es <b>permisos IAM</b>. Revisa la policy del rol.</div>
+<div class="trap"><span class="err">ERROR:</span> "ECS Service Auto Scaling escala las instancias EC2." <span class="arrow-t">→</span> <span class="fix">CORRECCIÓN:</span> ECS Service Auto Scaling = <b>nivel task</b> (≠ EC2 Auto Scaling = nivel instancia). Para añadir EC2 usa ASG / <b>Capacity Provider</b>.</div>
+
+<!-- 8. MINI-TEST -->
+<h2>8. Mini-Test (English)</h2>
+<div id="test"></div>
+<div id="score-box">Score: <span id="score">0</span> / 5</div>
+<button class="test-reset" id="reset-test">Reset Test</button>
+
+<footer>Contenido basado exclusivamente en las slides DVA-C02 de Stephane Maarek (pág. 264–298). Ficha de estudio · ecs-ecr.html</footer>
+
+<script>
+/* ---------- PROGRESS BAR ---------- */
+const PKEY='ecs-ecr_progress_v1';
+const fill=document.getElementById('fill'),pctText=document.getElementById('pct-text'),bar=document.getElementById('bar');
+function setProgress(p){
+  p=Math.max(0,Math.min(100,Math.round(p)));
+  fill.style.width=p+'%';
+  fill.textContent=p>8?p+'%':'';
+  pctText.textContent=p+'%';
+  localStorage.setItem(PKEY,p);
+}
+setProgress(parseInt(localStorage.getItem(PKEY)||'0',10));
+bar.addEventListener('click',e=>{
+  const r=bar.getBoundingClientRect();
+  setProgress(((e.clientX-r.left)/r.width)*100);
+});
+document.getElementById('plus').addEventListener('click',()=>{
+  let cur=parseInt(localStorage.getItem(PKEY)||'0',10);
+  setProgress(cur>=100?0:cur+25);
+});
+document.getElementById('resetp').addEventListener('click',()=>setProgress(0));
+
+/* ---------- MINI-TEST ---------- */
+const TKEY='ecs-ecr_test_v1';
+const questions=[
+ {
+  q:"You want to run Docker containers on AWS without provisioning or managing any EC2 instances. Which launch type should you use?",
+  opts:["EC2 launch type with an ECS Agent on each instance","Fargate launch type","EKS self-managed nodes","Classic Load Balancer launch type"],
+  correct:1,
+  exp:"Fargate is serverless: no EC2 to manage. You just create task definitions (CPU/RAM) and AWS runs the tasks."
+ },
+ {
+  q:"An ECS task needs permission to write to a specific DynamoDB table. Where is this permission configured?",
+  opts:["On the EC2 Instance Profile","On the ECS Agent configuration","In the ECS Task Role defined in the task definition","On the ALB security group"],
+  correct:2,
+  exp:"The ECS Task Role is defined in the task definition and gives each task its own specific IAM permissions (S3, DynamoDB, etc.)."
+ },
+ {
+  q:"You want to minimize the number of EC2 instances in use to save cost when placing ECS tasks. Which task placement strategy fits?",
+  opts:["Spread","Random","Binpack","distinctInstance"],
+  correct:2,
+  exp:"Binpack places tasks on the instance with the least available CPU/Memory, minimizing the number of EC2 instances (cost savings)."
+ },
+ {
+  q:"Your EC2 instance cannot pull a Docker image from Amazon ECR. What is the MOST likely cause?",
+  opts:["The image is too large for ECR","Missing IAM permissions on the role","Fargate is not enabled","The ALB security group blocks port 443"],
+  correct:1,
+  exp:"ECR access is controlled through IAM. A failed pull is almost always a permissions/policy issue — check IAM."
+ },
+ {
+  q:"Multiple ECS tasks running in different AZs must share the same persistent data. Which storage option should you choose?",
+  opts:["Mount Amazon S3 as a file system","Use Fargate ephemeral bind mounts","Mount an Amazon EFS file system onto the tasks","Use the EC2 instance store"],
+  correct:2,
+  exp:"EFS mounts onto ECS tasks (EC2 and Fargate) and tasks in any AZ share the same data. S3 cannot be mounted as a file system."
+ }
+];
+
+const testDiv=document.getElementById('test');
+let state=JSON.parse(localStorage.getItem(TKEY)||'{}'); // {qIndex:selectedOpt}
+
+function render(){
+  testDiv.innerHTML='';
+  questions.forEach((item,qi)=>{
+    const answered=state.hasOwnProperty(qi);
+    const sel=state[qi];
+    const qDiv=document.createElement('div');qDiv.className='q';
+    let html=`<h4>${qi+1}. ${item.q}</h4>`;
+    item.opts.forEach((o,oi)=>{
+      let cls='opt';
+      if(answered){
+        cls+=' disabled';
+        if(oi===item.correct)cls+=' correct';
+        else if(oi===sel)cls+=' wrong';
+      }
+      html+=`<button class="${cls}" data-q="${qi}" data-o="${oi}">${String.fromCharCode(65+oi)}. ${o}</button>`;
+    });
+    html+=`<div class="explain ${answered?'show':''}">${(sel===item.correct?'✅ Correct! ':'❌ Incorrect. ')+item.exp}</div>`;
+    qDiv.innerHTML=html;
+    testDiv.appendChild(qDiv);
+  });
+  testDiv.querySelectorAll('.opt:not(.disabled)').forEach(b=>{
+    b.addEventListener('click',()=>{
+      const qi=+b.dataset.q,oi=+b.dataset.o;
+      state[qi]=oi;
+      localStorage.setItem(TKEY,JSON.stringify(state));
+      render();updateScore();
+    });
+  });
+}
+function updateScore(){
+  let s=0;
+  questions.forEach((it,qi)=>{if(state[qi]===it.correct)s++;});
+  document.getElementById('score').textContent=s;
+}
+document.getElementById('reset-test').addEventListener('click',()=>{
+  state={};localStorage.removeItem(TKEY);render();updateScore();
+});
+render();updateScore();
+</script>
+</body>
+</html>

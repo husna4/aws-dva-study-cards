@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amazon DynamoDB – DVA-C02</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #fff; color: #232F3E; line-height: 1.6; }
+  .header { background: #232F3E; color: #fff; padding: 28px 32px 20px; }
+  .header h1 { font-size: 2rem; color: #FF9900; margin-bottom: 8px; }
+  .badge { display: inline-block; background: #FF9900; color: #232F3E; font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 12px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px; }
+  .progress-wrap { margin-top: 12px; }
+  .progress-label { font-size: 0.8rem; color: #aaa; margin-bottom: 6px; }
+  .progress-bar-bg { background: #444; border-radius: 8px; height: 18px; cursor: pointer; position: relative; user-select: none; }
+  .progress-bar-fill { background: #FF9900; height: 100%; border-radius: 8px; transition: width 0.3s; }
+  .progress-pct { position: absolute; right: 8px; top: 0; line-height: 18px; font-size: 0.75rem; color: #232F3E; font-weight: 700; }
+  .progress-btn { margin-top: 8px; display: flex; gap: 8px; }
+  .progress-btn button { background: #FF9900; border: none; color: #232F3E; font-weight: 700; font-size: 0.8rem; padding: 4px 14px; border-radius: 6px; cursor: pointer; }
+  .progress-btn button:hover { opacity: 0.85; }
+
+  .container { max-width: 960px; margin: 0 auto; padding: 32px 24px; }
+  section { margin-bottom: 40px; }
+  h2 { font-size: 1.25rem; color: #FF9900; border-left: 4px solid #FF9900; padding-left: 12px; margin-bottom: 16px; }
+  h3 { font-size: 1rem; color: #232F3E; margin: 12px 0 6px; }
+  p { margin-bottom: 10px; }
+  ul { padding-left: 20px; margin-bottom: 10px; }
+  ul li { margin-bottom: 4px; }
+  .analogy { background: #FFF8EE; border-left: 3px solid #FF9900; padding: 10px 14px; border-radius: 4px; font-style: italic; margin-top: 8px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th { background: #232F3E; color: #FF9900; padding: 9px 12px; text-align: left; }
+  td { padding: 8px 12px; border-bottom: 1px solid #eee; }
+  tr:nth-child(even) td { background: #FAFAFA; }
+  .golden { background: #FFF3CC !important; font-weight: 700; }
+  .golden td { background: #FFF3CC !important; }
+
+  .casos ul { list-style: none; padding: 0; }
+  .casos ul li { padding: 8px 12px; border-left: 3px solid #FF9900; margin-bottom: 8px; background: #FAFAFA; border-radius: 0 4px 4px 0; }
+  .casos ul li strong { color: #FF9900; }
+
+  /* Arquitectura */
+  .arq { display: flex; flex-wrap: wrap; align-items: center; gap: 0; justify-content: center; margin-top: 10px; }
+  .arq-box { background: #232F3E; color: #FF9900; border: 2px solid #FF9900; border-radius: 8px; padding: 10px 16px; text-align: center; font-size: 0.82rem; font-weight: 700; min-width: 110px; }
+  .arq-box span { display: block; color: #ccc; font-weight: 400; font-size: 0.72rem; margin-top: 2px; }
+  .arq-arrow { font-size: 1.4rem; color: #FF9900; padding: 0 6px; }
+  .arq-label { font-size: 0.7rem; color: #888; text-align: center; }
+
+  .arq-row { display: flex; align-items: center; gap: 0; flex-wrap: wrap; justify-content: center; margin-bottom: 10px; }
+  .arq-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .arq-branch { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
+  /* Trampas */
+  .trampa { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; padding: 10px 14px; border: 1px solid #FFD580; border-radius: 6px; background: #FFFCF0; }
+  .trampa-err { color: #C00; font-weight: 700; min-width: 80px; font-size: 0.85rem; }
+  .trampa-sep { color: #FF9900; font-weight: 700; padding: 0 4px; }
+  .trampa-fix { font-size: 0.88rem; }
+
+  /* Mini-Test */
+  .quiz { }
+  .question-block { margin-bottom: 24px; padding: 16px; border: 1px solid #eee; border-radius: 8px; }
+  .question-block.correct { border-color: #2e7d32; background: #F0FFF4; }
+  .question-block.incorrect { border-color: #C00; background: #FFF4F4; }
+  .q-text { font-weight: 700; margin-bottom: 12px; }
+  .options label { display: block; padding: 7px 12px; margin-bottom: 6px; border: 1px solid #ddd; border-radius: 6px; cursor: pointer; font-size: 0.9rem; transition: background 0.15s; }
+  .options label:hover { background: #FFF3E0; }
+  .options input { margin-right: 8px; }
+  .options label.selected-correct { background: #C8E6C9; border-color: #2e7d32; }
+  .options label.selected-wrong { background: #FFCDD2; border-color: #C00; }
+  .options label.reveal-correct { background: #C8E6C9; border-color: #2e7d32; }
+  .explanation { margin-top: 10px; font-size: 0.85rem; color: #444; background: #F5F5F5; padding: 8px 12px; border-radius: 4px; display: none; }
+  .quiz-controls { display: flex; gap: 12px; align-items: center; margin-top: 8px; }
+  .btn-submit { background: #FF9900; border: none; color: #232F3E; font-weight: 700; padding: 10px 24px; border-radius: 6px; cursor: pointer; font-size: 0.95rem; }
+  .btn-submit:hover { opacity: 0.85; }
+  .btn-reset { background: #232F3E; border: none; color: #FF9900; font-weight: 700; padding: 10px 24px; border-radius: 6px; cursor: pointer; font-size: 0.95rem; }
+  .btn-reset:hover { opacity: 0.85; }
+  .score-box { margin-top: 18px; padding: 14px 18px; border-radius: 8px; font-weight: 700; font-size: 1rem; display: none; }
+  .score-pass { background: #C8E6C9; color: #1B5E20; }
+  .score-fail { background: #FFCDD2; color: #B71C1C; }
+
+  @media(max-width:600px) {
+    .header h1 { font-size: 1.4rem; }
+    .arq-box { min-width: 80px; font-size: 0.75rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     1. HEADER
+════════════════════════════════════════════════ -->
+<div class="header">
+  <div class="badge">Development with AWS Services · 32%</div>
+  <h1>Amazon DynamoDB</h1>
+  <p style="color:#ccc;font-size:0.9rem;">NoSQL Serverless Database — clave en el examen DVA-C02</p>
+  <div class="progress-wrap">
+    <div class="progress-label">Progreso de estudio</div>
+    <div class="progress-bar-bg" id="progressBar" onclick="setProgressByClick(event)">
+      <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+      <span class="progress-pct" id="progressPct">0%</span>
+    </div>
+    <div class="progress-btn">
+      <button onclick="addProgress(25)">+25%</button>
+      <button onclick="resetProgress()">Reset</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ═══════════════════════════════════════════════
+     2. ¿QUÉ ES?
+════════════════════════════════════════════════ -->
+<section>
+  <h2>¿Qué es? <small style="color:#aaa;font-size:0.8rem;">(30 segundos)</small></h2>
+  <p>DynamoDB es una base de datos <strong>NoSQL serverless, totalmente gestionada</strong>, con alta disponibilidad y replicación automática en múltiples Availability Zones. Escala a millones de peticiones por segundo, almacena trillones de filas y 100s de TB, con latencia consistentemente baja.</p>
+  <p>No es relacional, no soporta JOINs ni agregaciones SQL. Toda la data necesaria para una query debe estar en una sola fila.</p>
+  <div class="analogy">
+    🏪 <strong>Analogía:</strong> Imagina una gigantesca tienda de armarios (particiones). Cada armario se identifica por una llave única (Partition Key). Dentro, los cajones se ordenan por Sort Key. Buscas directo al armario correcto — nunca recorres toda la tienda.
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     3. CASOS DE USO CLAVE
+════════════════════════════════════════════════ -->
+<section class="casos">
+  <h2>Casos de uso clave</h2>
+  <ul>
+    <li><strong>Serverless + alta escala:</strong> App que necesita millones de req/seg sin administrar servidores (Lambda + DynamoDB es el combo clásico del examen)</li>
+    <li><strong>Session State:</strong> Almacenar sesiones de usuario; es serverless y key-value, ventaja sobre ElastiCache (que es in-memory) y EFS/EBS (no compartidos)</li>
+    <li><strong>Gaming leaderboards:</strong> Escrituras masivas concurrentes con Sort Key para ordenar scores por usuario</li>
+    <li><strong>Event-driven con Streams:</strong> Reaccionar en tiempo real a cambios (crear/actualizar/eliminar) usando DynamoDB Streams → Lambda</li>
+    <li><strong>Datos de acceso impredecible:</strong> Cargas variables sin planificación de capacidad → usar modo On-Demand</li>
+  </ul>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     4. CONCEPTOS CLAVE & LÍMITES
+════════════════════════════════════════════════ -->
+<section>
+  <h2>Conceptos clave &amp; límites</h2>
+  <table>
+    <thead><tr><th>Parámetro</th><th>Valor</th><th>Por qué importa en el examen</th></tr></thead>
+    <tbody>
+      <tr><td>Tamaño máximo de un ítem</td><td>400 KB</td><td>Objetos grandes → guardar en S3, solo metadata en DynamoDB</td></tr>
+      <tr><td>WCU (Write Capacity Unit)</td><td>1 write/s para ítem ≤ 1 KB</td><td>Ítems más grandes consumen más WCUs (redondear arriba al KB)</td></tr>
+      <tr><td>RCU (Read Capacity Unit)</td><td>1 Strongly Consistent read/s o 2 Eventually Consistent reads/s para ítem ≤ 4 KB</td><td>Base para calcular capacity y costo</td></tr>
+      <tr><td>Strongly Consistent Read</td><td>2× RCU consumidas</td><td>Parámetro: ConsistentRead=True en GetItem, Query, Scan</td></tr>
+      <tr><td>Transacciones (ACID)</td><td>2× WCU y 2× RCU</td><td>Prepare + commit = doble costo; calcular en examen</td></tr>
+      <tr><td>Cambio de modo de capacidad</td><td>1 vez cada 24 horas</td><td>No puedes alternar entre Provisioned y On-Demand libremente</td></tr>
+      <tr><td>On-Demand vs Provisioned</td><td>2.5× más caro On-Demand</td><td>Usar Provisioned si carga predecible</td></tr>
+      <tr><td>BatchWriteItem</td><td>Hasta 25 ítems, hasta 16 MB total</td><td>No puede hacer UpdateItem; usar PutItem o DeleteItem</td></tr>
+      <tr><td>BatchGetItem</td><td>Hasta 100 ítems, hasta 16 MB</td><td>Paralelismo = menor latencia</td></tr>
+      <tr><td>Query / Scan paginación</td><td>Hasta 1 MB por llamada</td><td>Paginar con NextToken para conjuntos grandes</td></tr>
+      <tr><td>LSI (Local Secondary Index)</td><td>Hasta 5 por tabla; solo en creación</td><td>Mismo Partition Key, Sort Key alternativo; no se puede añadir después</td></tr>
+      <tr><td>GSI (Global Secondary Index)</td><td>Se puede añadir/modificar después</td><td>Partition Key diferente; throttle en GSI afecta tabla principal!</td></tr>
+      <tr><td>DynamoDB Streams retención</td><td>24 horas</td><td>Si no procesas en 24h, pierdes el evento</td></tr>
+      <tr><td>DAX TTL cache</td><td>5 minutos (default)</td><td>Resolve hot key problem; microsecond latency</td></tr>
+      <tr><td>DAX nodos máximos</td><td>10 nodos; mínimo 3 para producción</td><td>Multi-AZ, no requiere cambio en código app</td></tr>
+      <tr><td>TTL (Time To Live)</td><td>Atributo tipo Number (Unix epoch)</td><td>No consume WCU; ítems expirados aparecen en reads hasta que se eliminan</td></tr>
+      <tr><td>Tipos de datos</td><td>Scalar: String, Number, Binary, Boolean, Null; Document: List, Map; Set: String/Number/Binary Set</td><td>Item attribute puede ser null; dinámico por ítem</td></tr>
+      <tr><td>Global Tables</td><td>Multi-región, multi-active</td><td>Fully replicated; alta disponibilidad global</td></tr>
+      <tr><td>Error por throttle</td><td>ProvisionedThroughputExceededException</td><td>Solución: exponential backoff (ya en SDK)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     5. VS SERVICIOS SIMILARES
+════════════════════════════════════════════════ -->
+<section>
+  <h2>VS Servicios similares</h2>
+  <table>
+    <thead><tr><th>Aspecto</th><th>DynamoDB</th><th>RDS / Aurora</th><th>ElastiCache</th><th>S3</th></tr></thead>
+    <tbody>
+      <tr><td>Tipo</td><td>NoSQL key-value/document</td><td>SQL relacional</td><td>In-memory (cache)</td><td>Object storage</td></tr>
+      <tr><td>Serverless</td><td>✅ Sí</td><td>❌ No (Aurora Serverless parcial)</td><td>❌ No</td><td>✅ Sí</td></tr>
+      <tr><td>Latencia</td><td>Milisegundos (sin DAX)</td><td>Milisegundos</td><td>Microsegundos</td><td>Alta (no para pequeños objetos)</td></tr>
+      <tr><td>JOINs / SQL</td><td>❌ No (PartiQL limitado)</td><td>✅ Completo</td><td>❌ No</td><td>❌ No</td></tr>
+      <tr><td>Persistencia</td><td>✅ Durable</td><td>✅ Durable</td><td>❌ Volátil</td><td>✅ Durable</td></tr>
+      <tr><td>Session state</td><td>✅ Key-value serverless</td><td>❌ Overhead</td><td>✅ Pero no serverless</td><td>❌ Alta latencia</td></tr>
+      <tr><td>Event-driven</td><td>✅ Streams → Lambda</td><td>❌ Manual</td><td>❌ No</td><td>✅ S3 Events</td></tr>
+      <tr><td>Objetos grandes (&gt;400KB)</td><td>❌ Límite 400KB/ítem</td><td>✅ Hasta 64TB</td><td>❌</td><td>✅ Hasta 5TB</td></tr>
+      <tr class="golden"><td colspan="5">⭐ Regla de oro: Si la pregunta dice <em>serverless + NoSQL + alta escala + key-value</em> → DynamoDB. Si dice <em>SQL / JOINs / transacciones complejas</em> → RDS. Si dice <em>sub-milisegundo caché + tiempo real</em> → ElastiCache (o DAX si ya usas DynamoDB).</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     6. ARQUITECTURA TÍPICA
+════════════════════════════════════════════════ -->
+<section>
+  <h2>Arquitectura típica</h2>
+
+  <h3>Flujo 1: API Serverless clásica</h3>
+  <div class="arq arq-row" style="margin-bottom:18px;">
+    <div class="arq-box">Cliente<span>Web / Mobile</span></div>
+    <div class="arq-arrow">→</div>
+    <div class="arq-box">API Gateway<span>REST API</span></div>
+    <div class="arq-arrow">→</div>
+    <div class="arq-box">AWS Lambda<span>Function</span></div>
+    <div class="arq-arrow">→</div>
+    <div class="arq-box">DynamoDB<span>Table</span></div>
+  </div>
+
+  <h3>Flujo 2: Lecturas con caché DAX (Hot Key Problem)</h3>
+  <div class="arq arq-row" style="margin-bottom:18px;">
+    <div class="arq-box">Application</div>
+    <div class="arq-arrow">→</div>
+    <div class="arq-box">DAX Cluster<span>5 min TTL cache</span></div>
+    <div class="arq-arrow">→<br><span style="font-size:0.7rem;color:#888">(cache miss)</span></div>
+    <div class="arq-box">DynamoDB<span>Table</span></div>
+  </div>
+  <p style="font-size:0.82rem;color:#666;">DAX también en ElastiCache para aggregaciones; DAX solo para individual objects &amp; query/scan cache.</p>
+
+  <h3>Flujo 3: Event-Driven con Streams</h3>
+  <div class="arq arq-row" style="flex-wrap:wrap;gap:4px;">
+    <div class="arq-box">App<span>PutItem / UpdateItem</span></div>
+    <div class="arq-arrow">→</div>
+    <div class="arq-box">DynamoDB<span>Table</span></div>
+    <div class="arq-arrow">→</div>
+    <div class="arq-box">DynamoDB<span>Streams (24h)</span></div>
+    <div class="arq-arrow">→</div>
+    <div class="arq-col">
+      <div class="arq-branch">
+        <div class="arq-box" style="min-width:90px;">Lambda<span>Process</span></div>
+        <div class="arq-box" style="min-width:90px;">Kinesis<span>Analytics</span></div>
+        <div class="arq-box" style="min-width:90px;">OpenSearch<span>Index</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:18px;">Flujo 4: Objetos grandes (Large Object Pattern)</h3>
+  <div class="arq arq-row">
+    <div class="arq-box">App</div>
+    <div class="arq-arrow">→</div>
+    <div class="arq-box">S3 Bucket<span>Objeto real</span></div>
+    <div class="arq-arrow">+</div>
+    <div class="arq-box">DynamoDB<span>URL / metadata</span></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     7. TRAMPAS FRECUENTES
+════════════════════════════════════════════════ -->
+<section>
+  <h2>Trampas frecuentes</h2>
+
+  <div class="trampa">
+    <span class="trampa-err">ERROR</span>
+    <span class="trampa-sep">→</span>
+    <span class="trampa-fix"><strong>"Throttle en GSI no afecta nada más"</strong> — FALSO. Si el GSI se throttlea, la tabla principal también se throttlea, aunque tenga WCU disponibles. Diseña bien el Partition Key del GSI.</span>
+  </div>
+
+  <div class="trampa">
+    <span class="trampa-err">ERROR</span>
+    <span class="trampa-sep">→</span>
+    <span class="trampa-fix"><strong>"Puedo añadir un LSI después de crear la tabla"</strong> — FALSO. LSI <em>debe</em> definirse en la creación. GSI sí puede añadirse después.</span>
+  </div>
+
+  <div class="trampa">
+    <span class="trampa-err">ERROR</span>
+    <span class="trampa-sep">→</span>
+    <span class="trampa-fix"><strong>"FilterExpression reduce el RCU consumido"</strong> — FALSO. FilterExpression se aplica DESPUÉS de leer los datos. El RCU ya se consumió. Solo ProjectionExpression reduce datos devueltos, pero no el RCU de la Scan/Query.</span>
+  </div>
+
+  <div class="trampa">
+    <span class="trampa-err">ERROR</span>
+    <span class="trampa-sep">→</span>
+    <span class="trampa-fix"><strong>"Las transacciones cuestan igual que operaciones normales"</strong> — FALSO. Transactions consumen 2× WCU y 2× RCU (prepare + commit).</span>
+  </div>
+
+  <div class="trampa">
+    <span class="trampa-err">ERROR</span>
+    <span class="trampa-sep">→</span>
+    <span class="trampa-fix"><strong>"TTL usa cualquier tipo de atributo"</strong> — FALSO. TTL debe ser atributo de tipo <em>Number</em> con valor Unix epoch timestamp (segundos). Si el tipo es String, no funciona.</span>
+  </div>
+
+  <div class="trampa">
+    <span class="trampa-err">ERROR</span>
+    <span class="trampa-sep">→</span>
+    <span class="trampa-fix"><strong>"BatchWriteItem puede hacer UpdateItem"</strong> — FALSO. BatchWriteItem solo soporta PutItem y DeleteItem. Para actualizar usar UpdateItem individualmente.</span>
+  </div>
+
+  <div class="trampa">
+    <span class="trampa-err">ERROR</span>
+    <span class="trampa-sep">→</span>
+    <span class="trampa-fix"><strong>"ProvisionedThroughputExceededException → aumentar capacidad inmediatamente"</strong> — La solución recomendada del examen es <em>exponential backoff</em> (ya integrado en AWS SDK). También: distribuir mejor Partition Keys, o usar DAX para reads.</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     8. MINI-TEST (English)
+════════════════════════════════════════════════ -->
+<section>
+  <h2>Mini-Test <small style="color:#aaa;font-size:0.8rem;">English · 5 questions</small></h2>
+  <div class="quiz" id="quiz">
+
+    <div class="question-block" id="q1">
+      <p class="q-text">1. A DynamoDB table uses Provisioned capacity. The app receives bursts of traffic and frequently gets a <code>ProvisionedThroughputExceededException</code>. Many reads are for the same few popular items. What is the MOST appropriate solution?</p>
+      <div class="options" id="opts1">
+        <label><input type="radio" name="q1" value="A"> A. Switch the table to On-Demand capacity mode immediately</label>
+        <label><input type="radio" name="q1" value="B"> B. Enable DynamoDB Streams and process items asynchronously</label>
+        <label><input type="radio" name="q1" value="C"> C. Add a DynamoDB Accelerator (DAX) cluster in front of the table</label>
+        <label><input type="radio" name="q1" value="D"> D. Increase WCU on all Global Secondary Indexes</label>
+      </div>
+      <div class="explanation" id="exp1">
+        ✅ <strong>C is correct.</strong> DAX provides in-memory caching with microsecond latency and specifically solves the "Hot Key" problem (same few items read repeatedly). It is API-compatible with DynamoDB — no code changes needed.<br>
+        ❌ A: On-Demand removes throttling but does not reduce the number of reads hitting DynamoDB itself, and it costs 2.5× more.<br>
+        ❌ B: Streams are for event-driven processing, not read performance.<br>
+        ❌ D: WCU on GSIs affects writes, not reads.
+      </div>
+    </div>
+
+    <div class="question-block" id="q2">
+      <p class="q-text">2. You need to write 8 items per second to a DynamoDB table. Each item is 3.5 KB. The table uses Provisioned mode. How many WCUs are required?</p>
+      <div class="options" id="opts2">
+        <label><input type="radio" name="q2" value="A"> A. 8 WCUs</label>
+        <label><input type="radio" name="q2" value="B"> B. 28 WCUs</label>
+        <label><input type="radio" name="q2" value="C"> C. 32 WCUs</label>
+        <label><input type="radio" name="q2" value="D"> D. 56 WCUs</label>
+      </div>
+      <div class="explanation" id="exp2">
+        ✅ <strong>C is correct.</strong> 1 WCU = 1 write/second for items up to 1 KB. Item size 3.5 KB rounds UP to 4 KB → 4 WCUs per item. 8 items/s × 4 WCUs = <strong>32 WCUs</strong>.<br>
+        ❌ B: Wrong rounding — 3.5 KB must be rounded to 4, not 3.5.<br>
+        ❌ A / D: Incorrect calculations.
+      </div>
+    </div>
+
+    <div class="question-block" id="q3">
+      <p class="q-text">3. A developer adds a Global Secondary Index (GSI) to a DynamoDB table. Shortly after, writes to the main table start failing with throttling errors, even though the main table's WCU is not exhausted. What is the MOST likely cause?</p>
+      <div class="options" id="opts3">
+        <label><input type="radio" name="q3" value="A"> A. The GSI partition key has low cardinality, causing uneven distribution</label>
+        <label><input type="radio" name="q3" value="B"> B. The GSI is throttled, and this causes the main table to be throttled as well</label>
+        <label><input type="radio" name="q3" value="C"> C. GSIs consume double WCUs compared to the main table</label>
+        <label><input type="radio" name="q3" value="D"> D. The GSI was added while the table was under heavy load</label>
+      </div>
+      <div class="explanation" id="exp3">
+        ✅ <strong>B is correct.</strong> This is a classic DynamoDB exam trap: if writes are throttled on a GSI, the main table is also throttled — even if the main table WCUs are fine. Always provision enough WCU on GSIs.<br>
+        ❌ A: Low cardinality is a problem but would cause GSI throttling, not directly explain why the main table is failing when its WCU is available.<br>
+        ❌ C: GSIs require their own provisioned WCU, but they don't consume double automatically.<br>
+        ❌ D: Timing of GSI creation is irrelevant to ongoing throttling.
+      </div>
+    </div>
+
+    <div class="question-block" id="q4">
+      <p class="q-text">4. A developer needs to read 10 items per second from DynamoDB. Each item is 6 KB. The application requires the most up-to-date data immediately after a write (strongly consistent reads). How many RCUs are required?</p>
+      <div class="options" id="opts4">
+        <label><input type="radio" name="q4" value="A"> A. 10 RCUs</label>
+        <label><input type="radio" name="q4" value="B"> B. 20 RCUs</label>
+        <label><input type="radio" name="q4" value="C"> C. 5 RCUs</label>
+        <label><input type="radio" name="q4" value="D"> D. 15 RCUs</label>
+      </div>
+      <div class="explanation" id="exp4">
+        ✅ <strong>B is correct.</strong> 1 RCU = 1 Strongly Consistent Read/s for items up to 4 KB. Item is 6 KB → rounds up to 8 KB → 2 RCUs per item. 10 items/s × 2 RCUs = <strong>20 RCUs</strong>.<br>
+        ❌ A: Forgets to account for item size exceeding 4 KB.<br>
+        ❌ C: This would be for Eventually Consistent Reads of the same size (10 × 2 KB ceiling at 4KB / 2 = 10 / 2 = 5), but the question asks for Strongly Consistent.<br>
+        ❌ D: Incorrect calculation.
+      </div>
+    </div>
+
+    <div class="question-block" id="q5">
+      <p class="q-text">5. A developer needs to automatically expire user session items in DynamoDB after 1 hour. The solution must NOT consume additional Write Capacity Units. Which approach should they use?</p>
+      <div class="options" id="opts5">
+        <label><input type="radio" name="q5" value="A"> A. Use a Lambda function triggered by a CloudWatch Events rule every hour to scan and delete expired items</label>
+        <label><input type="radio" name="q5" value="B"> B. Enable DynamoDB Streams and filter out old items at read time</label>
+        <label><input type="radio" name="q5" value="C"> C. Add a TTL attribute (Number, Unix epoch) to each item and enable TTL on the table</label>
+        <label><input type="radio" name="q5" value="D"> D. Use a Conditional Write to delete items older than 1 hour on each PutItem call</label>
+      </div>
+      <div class="explanation" id="exp5">
+        ✅ <strong>C is correct.</strong> DynamoDB TTL automatically deletes expired items based on a Number attribute containing a Unix epoch timestamp. It does NOT consume WCUs — it is free. Items are deleted within a few days after expiry.<br>
+        ❌ A: A Lambda Scan + DeleteItem uses RCU and WCU and is expensive and slow for large tables.<br>
+        ❌ B: Streams are for event processing, not for deleting data.<br>
+        ❌ D: Conditional writes still consume WCUs and would not handle existing old items proactively.
+      </div>
+    </div>
+
+  </div>
+
+  <div class="quiz-controls">
+    <button class="btn-submit" onclick="submitQuiz()">Submit Answers</button>
+    <button class="btn-reset" onclick="resetQuiz()">Reset</button>
+  </div>
+  <div class="score-box" id="scoreBox"></div>
+</section>
+
+</div><!-- /container -->
+
+<script>
+  const PROGRESS_KEY = 'dynamodb_progress_v1';
+  const TEST_KEY = 'dynamodb_test_v1';
+
+  // ── Progress bar ──────────────────────────────
+  function loadProgress() {
+    const v = parseInt(localStorage.getItem(PROGRESS_KEY) || '0');
+    setProgress(v);
+  }
+  function setProgress(pct) {
+    pct = Math.max(0, Math.min(100, pct));
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressPct').textContent = pct + '%';
+    localStorage.setItem(PROGRESS_KEY, pct);
+    if (pct === 100) resetProgress();
+  }
+  function addProgress(n) {
+    const cur = parseInt(localStorage.getItem(PROGRESS_KEY) || '0');
+    setProgress(cur + n);
+  }
+  function resetProgress() {
+    const cur = parseInt(localStorage.getItem(PROGRESS_KEY) || '0');
+    if (cur >= 100) { setProgress(0); return; }
+    setProgress(0);
+  }
+  function setProgressByClick(e) {
+    const bar = document.getElementById('progressBar');
+    const rect = bar.getBoundingClientRect();
+    const pct = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+    setProgress(pct);
+  }
+
+  // ── Quiz ──────────────────────────────────────
+  const ANSWERS = { q1: 'C', q2: 'C', q3: 'B', q4: 'B', q5: 'C' };
+  const TOTAL = 5;
+
+  function loadQuiz() {
+    const saved = JSON.parse(localStorage.getItem(TEST_KEY) || 'null');
+    if (!saved) return;
+    Object.keys(saved.selections || {}).forEach(q => {
+      const radios = document.querySelectorAll(`input[name="${q}"]`);
+      radios.forEach(r => { if (r.value === saved.selections[q]) r.checked = true; });
+    });
+    if (saved.submitted) renderResults(saved.selections);
+  }
+
+  function submitQuiz() {
+    const selections = {};
+    let answered = 0;
+    for (let i = 1; i <= TOTAL; i++) {
+      const sel = document.querySelector(`input[name="q${i}"]:checked`);
+      if (sel) { selections[`q${i}`] = sel.value; answered++; }
+    }
+    if (answered < TOTAL) { alert(`Please answer all ${TOTAL} questions before submitting.`); return; }
+    localStorage.setItem(TEST_KEY, JSON.stringify({ selections, submitted: true }));
+    renderResults(selections);
+  }
+
+  function renderResults(selections) {
+    let score = 0;
+    for (let i = 1; i <= TOTAL; i++) {
+      const qKey = `q${i}`;
+      const block = document.getElementById(qKey);
+      const chosen = selections[qKey];
+      const correct = ANSWERS[qKey];
+      const labels = document.querySelectorAll(`#opts${i} label`);
+      labels.forEach(lbl => {
+        const val = lbl.querySelector('input').value;
+        lbl.classList.remove('selected-correct', 'selected-wrong', 'reveal-correct');
+        if (val === chosen && chosen === correct) { lbl.classList.add('selected-correct'); score++; }
+        else if (val === chosen && chosen !== correct) lbl.classList.add('selected-wrong');
+        else if (val === correct) lbl.classList.add('reveal-correct');
+      });
+      document.querySelectorAll(`#opts${i} input`).forEach(r => r.disabled = true);
+      document.getElementById(`exp${i}`).style.display = 'block';
+      block.classList.remove('correct', 'incorrect');
+      block.classList.add(selections[qKey] === correct ? 'correct' : 'incorrect');
+    }
+    const box = document.getElementById('scoreBox');
+    box.style.display = 'block';
+    const pct = Math.round((score / TOTAL) * 100);
+    if (score >= 4) {
+      box.className = 'score-box score-pass';
+      box.innerHTML = `🎉 Score: ${score}/${TOTAL} (${pct}%) — Excellent! DynamoDB mastered.`;
+    } else if (score >= 3) {
+      box.className = 'score-box score-pass';
+      box.innerHTML = `👍 Score: ${score}/${TOTAL} (${pct}%) — Good, review the wrong answers.`;
+    } else {
+      box.className = 'score-box score-fail';
+      box.innerHTML = `📚 Score: ${score}/${TOTAL} (${pct}%) — Review the DynamoDB concepts and try again.`;
+    }
+  }
+
+  function resetQuiz() {
+    localStorage.removeItem(TEST_KEY);
+    for (let i = 1; i <= TOTAL; i++) {
+      document.querySelectorAll(`input[name="q${i}"]`).forEach(r => { r.checked = false; r.disabled = false; });
+      document.querySelectorAll(`#opts${i} label`).forEach(l => l.classList.remove('selected-correct','selected-wrong','reveal-correct'));
+      document.getElementById(`exp${i}`).style.display = 'none';
+      const block = document.getElementById(`q${i}`);
+      block.classList.remove('correct','incorrect');
+    }
+    const box = document.getElementById('scoreBox');
+    box.style.display = 'none';
+    box.className = 'score-box';
+    box.textContent = '';
+  }
+
+  loadProgress();
+  loadQuiz();
+</script>
+</body>
+</html>

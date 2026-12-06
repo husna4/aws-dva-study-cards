@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS CICD — Ficha de Estudio DVA-C02</title>
+<style>
+  :root{
+    --orange:#FF9900;
+    --dark:#232F3E;
+    --gray:#f4f5f7;
+    --border:#d5dbdb;
+    --green:#1d8102;
+    --red:#d13212;
+  }
+  *{box-sizing:border-box;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:#fff;color:var(--dark);margin:0;padding:0 0 60px;line-height:1.55;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px;}
+  header{
+    background:var(--dark);color:#fff;padding:28px 0;margin-bottom:30px;
+    border-bottom:5px solid var(--orange);
+  }
+  header .wrap{display:flex;flex-direction:column;gap:12px;}
+  h1{margin:0;font-size:2rem;}
+  h1 .svc{color:var(--orange);}
+  .badge{
+    display:inline-block;background:var(--orange);color:var(--dark);
+    font-weight:700;font-size:.78rem;padding:4px 12px;border-radius:20px;
+    text-transform:uppercase;letter-spacing:.5px;width:max-content;
+  }
+  .progress-area{margin-top:6px;}
+  .progress-label{font-size:.82rem;margin-bottom:6px;display:flex;justify-content:space-between;}
+  .bar{
+    background:#3b4859;border-radius:20px;height:22px;overflow:hidden;cursor:pointer;
+    position:relative;border:1px solid #4a5868;
+  }
+  .bar-fill{
+    background:linear-gradient(90deg,var(--orange),#ffb84d);height:100%;width:0;
+    transition:width .3s ease;border-radius:20px;
+  }
+  .bar-btns{margin-top:8px;display:flex;gap:8px;}
+  .bar-btns button{
+    background:var(--orange);border:none;color:var(--dark);font-weight:700;
+    padding:5px 14px;border-radius:6px;cursor:pointer;font-size:.8rem;
+  }
+  .bar-btns button:hover{opacity:.85;}
+  section{margin-bottom:38px;}
+  h2{
+    font-size:1.35rem;border-left:5px solid var(--orange);padding-left:12px;
+    margin-bottom:16px;color:var(--dark);
+  }
+  h3{font-size:1.05rem;color:var(--orange);margin:18px 0 8px;}
+  .card{
+    background:var(--gray);border:1px solid var(--border);border-radius:10px;
+    padding:18px 20px;
+  }
+  .analogy{
+    background:#fff4e0;border-left:4px solid var(--orange);padding:12px 16px;
+    border-radius:6px;margin-top:12px;font-style:italic;
+  }
+  ul.scenarios{list-style:none;padding:0;margin:0;}
+  ul.scenarios li{
+    background:var(--gray);border:1px solid var(--border);border-radius:8px;
+    padding:12px 14px 12px 42px;margin-bottom:10px;position:relative;
+  }
+  ul.scenarios li::before{
+    content:"✓";position:absolute;left:14px;top:12px;color:var(--green);font-weight:900;
+  }
+  table{
+    width:100%;border-collapse:collapse;font-size:.9rem;background:#fff;
+    border:1px solid var(--border);border-radius:8px;overflow:hidden;
+  }
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top;}
+  th{background:var(--dark);color:#fff;font-size:.82rem;text-transform:uppercase;letter-spacing:.3px;}
+  tr:nth-child(even) td{background:var(--gray);}
+  .golden td{background:var(--orange)!important;color:var(--dark);font-weight:700;}
+  code{background:#e7e9eb;padding:1px 6px;border-radius:4px;font-size:.85em;}
+  /* Diagram */
+  .diagram{display:flex;flex-direction:column;gap:6px;align-items:center;margin:10px 0;}
+  .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;width:100%;}
+  .node{
+    background:var(--dark);color:#fff;border-radius:8px;padding:12px 14px;text-align:center;
+    min-width:120px;font-size:.82rem;border:2px solid var(--orange);
+  }
+  .node b{color:var(--orange);display:block;font-size:.9rem;margin-bottom:2px;}
+  .node small{color:#cfd6dd;font-size:.72rem;}
+  .arrow{font-size:1.5rem;color:var(--orange);font-weight:900;}
+  .arrow-down{font-size:1.5rem;color:var(--orange);font-weight:900;text-align:center;}
+  .s3node{background:#1a7a3c;border-color:#fff;}
+  .s3node b{color:#bfffd6;}
+  /* Traps */
+  .trap{
+    background:var(--gray);border:1px solid var(--border);border-left:4px solid var(--red);
+    border-radius:8px;padding:12px 16px;margin-bottom:12px;
+  }
+  .trap .err{color:var(--red);font-weight:700;}
+  .trap .fix{color:var(--green);font-weight:700;}
+  /* Quiz */
+  .q{background:var(--gray);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:16px;}
+  .q .qtext{font-weight:700;margin-bottom:12px;}
+  .opt{
+    display:block;background:#fff;border:1px solid var(--border);border-radius:6px;
+    padding:10px 14px;margin-bottom:8px;cursor:pointer;transition:.15s;
+  }
+  .opt:hover{border-color:var(--orange);}
+  .opt.correct{background:#dff5d8;border-color:var(--green);}
+  .opt.wrong{background:#fbe0da;border-color:var(--red);}
+  .opt.disabled{pointer-events:none;}
+  .explain{
+    margin-top:8px;font-size:.86rem;background:#fff4e0;border-left:4px solid var(--orange);
+    padding:10px 14px;border-radius:6px;display:none;
+  }
+  .explain.show{display:block;}
+  #score-box{
+    background:var(--dark);color:#fff;border-radius:10px;padding:18px 20px;text-align:center;
+    font-size:1.1rem;margin-top:10px;
+  }
+  #score-box b{color:var(--orange);font-size:1.5rem;}
+  #reset-btn{
+    background:var(--orange);border:none;color:var(--dark);font-weight:700;
+    padding:8px 18px;border-radius:6px;cursor:pointer;margin-top:12px;font-size:.85rem;
+  }
+  .note{font-size:.8rem;color:#5a6772;margin-top:6px;}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="badge">Dominio 1 — Development with AWS Services / Deployment</span>
+    <h1>AWS <span class="svc">CICD</span> — CodeCommit · CodeBuild · CodeDeploy · CodePipeline</h1>
+    <div class="progress-area">
+      <div class="progress-label"><span>Progreso de estudio</span><span id="pct">0%</span></div>
+      <div class="bar" id="bar" title="Click para marcar progreso"><div class="bar-fill" id="fill"></div></div>
+      <div class="bar-btns">
+        <button onclick="addProgress()">+25%</button>
+        <button onclick="resetProgress()">Reset</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- 1. QUE ES -->
+<section>
+  <h2>1. ¿Qué es? (30 segundos)</h2>
+  <div class="card">
+    <p><b>AWS CICD</b> es un conjunto de servicios para automatizar el ciclo de código: guardar (CodeCommit) → construir y testear (CodeBuild) → desplegar (CodeDeploy), todo orquestado por <b>CodePipeline</b>. Objetivo: deployment automático, probado y seguro, sin pasos manuales propensos a error.</p>
+    <div class="analogy">
+      🏭 <b>Analogía:</b> Una cinta transportadora de fábrica. El producto (tu código) entra crudo, pasa por estaciones que lo ensamblan, lo prueban y lo empaquetan, y sale listo para entregar — sin que nadie lo mueva a mano de mesa en mesa.
+    </div>
+  </div>
+</section>
+
+<!-- 2. CASOS DE USO -->
+<section>
+  <h2>2. Casos de uso clave (para el examen)</h2>
+  <ul class="scenarios">
+    <li><b>Necesitas un repo Git privado dentro de AWS</b> (seguridad/compliance, código solo en tu cuenta) → <b>CodeCommit</b> (aunque deprecado desde Jul 2024, sigue en examen).</li>
+    <li><b>Compilar y testear código sin gestionar servidores de build</b>, escalado automático, sin cola → <b>CodeBuild</b>.</li>
+    <li><b>Desplegar a EC2, on-premises, Lambda o ECS con rollback automático</b> y control gradual → <b>CodeDeploy</b>.</li>
+    <li><b>Orquestar todo el flujo</b> Source→Build→Test→Deploy con etapas y aprobación manual → <b>CodePipeline</b>.</li>
+    <li><b>Traffic shifting Canary/Linear para Lambda o ECS</b> con hooks de validación → <b>CodeDeploy</b> (integrado en SAM).</li>
+  </ul>
+</section>
+
+<!-- 3. CONCEPTOS CLAVE -->
+<section>
+  <h2>3. Conceptos clave &amp; límites</h2>
+  <table>
+    <tr><th>Parámetro</th><th>Valor</th><th>Por qué importa en el examen</th></tr>
+    <tr><td>CodeCommit — tamaño repo</td><td>Sin límite (escala solo)</td><td>Repo Git privado totalmente gestionado y cifrado en reposo con KMS.</td></tr>
+    <tr><td>CodeCommit — auth</td><td>SSH keys (IAM) o HTTPS (credential helper / Git credentials)</td><td>Autorización vía IAM policies. Cross-account → IAM Role + STS AssumeRole, NUNCA compartir keys.</td></tr>
+    <tr><td>CodeCommit — deprecación</td><td>25 Jul 2024</td><td>Nuevos clientes no pueden usarlo; AWS recomienda migrar a Git externo. Sigue apareciendo en examen.</td></tr>
+    <tr><td>CodeBuild — config</td><td><code>buildspec.yml</code> en raíz</td><td>Define phases (install/pre_build/build/post_build), env, artifacts, cache.</td></tr>
+    <tr><td>CodeBuild — facturación</td><td>Por minuto de cómputo</td><td>Usa Docker bajo el capó. Sin servidores que provisionar, sin cola de build.</td></tr>
+    <tr><td>CodeDeploy — config</td><td><code>appspec.yml</code></td><td>Define cómo ocurre el deployment + estrategia. Hooks para validar cada fase.</td></tr>
+    <tr><td>CodeDeploy — EC2 velocidades</td><td>AllAtOnce / HalfAtATime / OneAtATime / Custom</td><td>Requiere CodeDeploy Agent en instancias. In-place o blue/green.</td></tr>
+    <tr><td>CodeDeploy — Lambda/ECS</td><td>Linear / Canary / AllAtOnce</td><td>ECS solo Blue/Green (ALB requerido). Lambda = traffic shift de alias.</td></tr>
+    <tr><td>CodePipeline — artefactos</td><td>Almacenados en S3</td><td>Cada etapa produce output artifacts → input de la siguiente. S3 es el pegamento.</td></tr>
+  </table>
+</section>
+
+<!-- 4. VS SIMILARES -->
+<section>
+  <h2>4. VS Servicios similares</h2>
+  <table>
+    <tr><th>Aspecto</th><th>CodeCommit</th><th>CodeBuild</th><th>CodeDeploy</th><th>CodePipeline</th></tr>
+    <tr><td>Función</td><td>Almacenar código (Git)</td><td>Compilar + testear (CI)</td><td>Desplegar (CD)</td><td>Orquestar el flujo</td></tr>
+    <tr><td>Equivalente externo</td><td>GitHub / GitLab / Bitbucket</td><td>Jenkins CI</td><td>Jenkins CD / Spinnaker</td><td>Jenkins Pipeline</td></tr>
+    <tr><td>Archivo clave</td><td>—</td><td><code>buildspec.yml</code></td><td><code>appspec.yml</code></td><td>(stages en consola)</td></tr>
+    <tr><td>Destinos</td><td>—</td><td>artefactos a S3</td><td>EC2 / on-prem / Lambda / ECS</td><td>Source→Build→Deploy</td></tr>
+    <tr class="golden"><td>Regla de oro</td><td colspan="4">Commit = guarda · Build = construye/prueba · Deploy = entrega · Pipeline = orquesta. Si la pregunta dice "buildspec" → CodeBuild; "appspec" → CodeDeploy; "stages/manual approval" → CodePipeline.</td></tr>
+  </table>
+</section>
+
+<!-- 5. ARQUITECTURA -->
+<section>
+  <h2>5. Arquitectura típica</h2>
+  <div class="card">
+    <div class="diagram">
+      <div class="node"><b>Developer</b><small>push code</small></div>
+      <div class="arrow-down">▼</div>
+      <div class="flow">
+        <div class="node"><b>CodeCommit</b><small>Source (o GitHub)</small></div>
+        <div class="arrow">➜</div>
+        <div class="node"><b>CodeBuild</b><small>buildspec.yml</small></div>
+        <div class="arrow">➜</div>
+        <div class="node"><b>CodeDeploy</b><small>appspec.yml</small></div>
+      </div>
+      <div class="arrow-down">▲ orquestado por ▲</div>
+      <div class="node" style="min-width:200px;"><b>CodePipeline</b><small>stages + manual approval</small></div>
+      <div class="arrow-down">▼ artefactos ▼</div>
+      <div class="node s3node"><b>S3 Bucket</b><small>output/input artifacts entre etapas</small></div>
+    </div>
+    <p class="note">Destinos de deploy: EC2 (con Agent) · On-premises · Lambda (alias) · ECS (Blue/Green + ALB). Fallos de pipeline → EventBridge / CloudWatch Events. Auditoría de llamadas API → CloudTrail.</p>
+  </div>
+</section>
+
+<!-- 6. TRAMPAS -->
+<section>
+  <h2>6. Trampas frecuentes</h2>
+
+  <div class="trap">
+    <p><span class="err">ERROR:</span> "CodeDeploy despliega a Elastic Beanstalk."</p>
+    <p><span class="fix">CORRECCIÓN:</span> CodeDeploy despliega a <b>EC2, on-premises, Lambda y ECS</b>. Elastic Beanstalk se despliega vía CodePipeline directamente (no a través de CodeDeploy).</p>
+  </div>
+
+  <div class="trap">
+    <p><span class="err">ERROR:</span> "Necesito el CodeDeploy Agent para desplegar a Lambda."</p>
+    <p><span class="fix">CORRECCIÓN:</span> El Agent solo se requiere en <b>EC2 / on-premises</b>. Lambda y ECS NO necesitan agente. El Agent puede instalarse/actualizarse automáticamente con Systems Manager.</p>
+  </div>
+
+  <div class="trap">
+    <p><span class="err">ERROR:</span> "Un rollback restaura la versión anterior guardada."</p>
+    <p><span class="fix">CORRECCIÓN:</span> Rollback = CodeDeploy <b>re-despliega la última revisión buena como un deployment NUEVO</b>, no restaura una copia. Se dispara automáticamente al fallar o por alarma CloudWatch.</p>
+  </div>
+
+  <div class="trap">
+    <p><span class="err">ERROR:</span> "El pipeline falla; debo darle permisos al usuario IAM."</p>
+    <p><span class="fix">CORRECCIÓN:</span> Si CodePipeline no puede ejecutar una acción, revisa el <b>IAM Service Role</b> adjunto al pipeline, no permisos de usuario. Estados de ejecución → CloudWatch Events/EventBridge.</p>
+  </div>
+
+  <div class="trap">
+    <p><span class="err">ERROR:</span> "ECS soporta deployments in-place con CodeDeploy."</p>
+    <p><span class="fix">CORRECCIÓN:</span> Con CodeDeploy, ECS <b>solo soporta Blue/Green</b> (requiere ALB con Target Group Blue y Green). In-place es para EC2/on-prem.</p>
+  </div>
+</section>
+
+<!-- 7. MINI TEST -->
+<section>
+  <h2>7. Mini-Test (5 questions)</h2>
+  <div id="quiz"></div>
+  <div id="score-box">Score: <b id="score">0</b> / 5</div>
+  <div style="text-align:center;"><button id="reset-btn" onclick="resetQuiz()">Reset Test</button></div>
+</section>
+
+</div>
+
+<script>
+/* ---------- Progress bar ---------- */
+const PKEY="cicd_progress_v1";
+const fill=document.getElementById("fill"),pct=document.getElementById("pct"),bar=document.getElementById("bar");
+function renderProgress(v){v=Math.max(0,Math.min(100,v));fill.style.width=v+"%";pct.textContent=v+"%";localStorage.setItem(PKEY,v);}
+function addProgress(){let v=+localStorage.getItem(PKEY)||0;v=v>=100?0:v+25;renderProgress(v);}
+function resetProgress(){renderProgress(0);}
+bar.addEventListener("click",e=>{const r=bar.getBoundingClientRect();renderProgress(Math.round((e.clientX-r.left)/r.width*100));});
+renderProgress(+localStorage.getItem(PKEY)||0);
+
+/* ---------- Quiz ---------- */
+const QKEY="cicd_test_v1";
+const questions=[
+  {
+    q:"Which file does CodeBuild require, and where must it be located?",
+    opts:["appspec.yml in the root of the code","buildspec.yml in the root of the code","pipeline.json in an S3 bucket","Dockerfile in the /build folder"],
+    correct:1,
+    exp:"CodeBuild uses buildspec.yml at the ROOT of the code. It defines env, phases (install/pre_build/build/post_build), artifacts and cache. (appspec.yml belongs to CodeDeploy.)"
+  },
+  {
+    q:"A team needs to deploy a new ECS Task Definition using CodeDeploy. Which deployment type is supported?",
+    opts:["In-place only","AllAtOnce in-place","Blue/Green only (with an ALB)","Rolling with additional batch"],
+    correct:2,
+    exp:"With CodeDeploy, ECS supports ONLY Blue/Green deployments, and an Application Load Balancer is required (Blue and Green target groups). Traffic shifts Linear/Canary/AllAtOnce."
+  },
+  {
+    q:"Where does CodePipeline store the artifacts passed between stages?",
+    opts:["In an Amazon S3 bucket","In DynamoDB","On the CodeBuild container disk","In an EFS volume"],
+    correct:0,
+    exp:"Each stage produces output artifacts stored in an S3 bucket, which become input artifacts for the next stage. S3 is the glue between pipeline stages."
+  },
+  {
+    q:"A CodeDeploy deployment to EC2 failed and rolled back automatically. What actually happens during the rollback?",
+    opts:["The previous EC2 AMI is restored from a snapshot","CodeDeploy redeploys the last known good revision as a NEW deployment","The pipeline reverts the Git commit in CodeCommit","Traffic stays on the failed version until manual fix"],
+    correct:1,
+    exp:"A rollback is NOT a restore. CodeDeploy redeploys the last known good revision as a brand-new deployment. Rollbacks can be automatic (on failure or CloudWatch Alarm) or manual."
+  },
+  {
+    q:"Which CodeDeploy compute platform requires the CodeDeploy Agent to be installed on the targets?",
+    opts:["AWS Lambda","Amazon ECS","EC2 / On-premises instances","Elastic Beanstalk"],
+    correct:2,
+    exp:"The CodeDeploy Agent is required only for EC2 and on-premises servers (and they need IAM permissions to reach S3). Lambda and ECS do not use the agent. The agent can be auto-installed via Systems Manager."
+  }
+];
+
+let state=JSON.parse(localStorage.getItem(QKEY)||"{}");
+const quizEl=document.getElementById("quiz");
+
+function renderQuiz(){
+  quizEl.innerHTML="";
+  questions.forEach((item,qi)=>{
+    const div=document.createElement("div");div.className="q";
+    const ans=state[qi];
+    let html=`<div class="qtext">${qi+1}. ${item.q}</div>`;
+    item.opts.forEach((o,oi)=>{
+      let cls="opt";
+      if(ans!==undefined){
+        cls+=" disabled";
+        if(oi===item.correct)cls+=" correct";
+        else if(oi===ans)cls+=" wrong";
+      }
+      html+=`<div class="${cls}" onclick="answer(${qi},${oi})">${String.fromCharCode(65+oi)}. ${o}</div>`;
+    });
+    html+=`<div class="explain ${ans!==undefined?'show':''}">${item.exp}</div>`;
+    div.innerHTML=html;
+    quizEl.appendChild(div);
+  });
+  updateScore();
+}
+function answer(qi,oi){
+  if(state[qi]!==undefined)return;
+  state[qi]=oi;
+  localStorage.setItem(QKEY,JSON.stringify(state));
+  renderQuiz();
+}
+function updateScore(){
+  let s=0;questions.forEach((it,i)=>{if(state[i]===it.correct)s++;});
+  document.getElementById("score").textContent=s;
+}
+function resetQuiz(){state={};localStorage.removeItem(QKEY);renderQuiz();}
+renderQuiz();
+</script>
+</body>
+</html>

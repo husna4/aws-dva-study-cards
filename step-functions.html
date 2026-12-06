@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Step Functions — Ficha DVA-C02</title>
+<style>
+  :root{
+    --aws-orange:#FF9900;
+    --aws-dark:#232F3E;
+    --gray:#f4f4f4;
+    --green:#1a8754;
+    --red:#c0392b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:#fff;color:var(--aws-dark);line-height:1.55;
+    max-width:1000px;margin:0 auto;padding:20px;
+  }
+  h1{font-size:2.1rem;color:var(--aws-orange);}
+  h2{
+    color:var(--aws-dark);font-size:1.35rem;margin:34px 0 12px;
+    border-left:6px solid var(--aws-orange);padding-left:12px;
+  }
+  .badge{
+    display:inline-block;background:var(--aws-dark);color:#fff;
+    font-size:.78rem;font-weight:600;padding:5px 12px;border-radius:14px;margin-top:8px;
+  }
+  .subtitle{color:#666;font-size:.95rem;margin-top:4px;}
+  section{margin-bottom:10px;}
+
+  /* progress */
+  .progress-wrap{margin:18px 0 6px;}
+  .progress-bar{
+    background:var(--gray);border-radius:20px;height:26px;overflow:hidden;
+    cursor:pointer;border:1px solid #ddd;position:relative;
+  }
+  .progress-fill{
+    background:linear-gradient(90deg,var(--aws-orange),#ffb84d);
+    height:100%;width:0;transition:width .3s;
+  }
+  .progress-label{font-size:.85rem;color:#555;margin-top:6px;display:flex;justify-content:space-between;}
+  .btn{
+    background:var(--aws-orange);color:#fff;border:none;padding:7px 14px;
+    border-radius:6px;cursor:pointer;font-weight:600;font-size:.85rem;
+  }
+  .btn:hover{filter:brightness(.93);}
+
+  /* cards */
+  .qcard{background:var(--gray);border-radius:10px;padding:16px 20px;border-left:5px solid var(--aws-orange);}
+  .analogy{background:#fff7eb;border-radius:8px;padding:12px 16px;margin-top:12px;font-style:italic;border:1px dashed var(--aws-orange);}
+
+  ul.cases{list-style:none;}
+  ul.cases li{background:var(--gray);margin:8px 0;padding:12px 16px;border-radius:8px;border-left:4px solid var(--aws-dark);}
+  ul.cases li strong{color:var(--aws-orange);}
+
+  table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.92rem;}
+  th,td{border:1px solid #ddd;padding:10px 12px;text-align:left;vertical-align:top;}
+  th{background:var(--aws-dark);color:#fff;}
+  tr:nth-child(even) td{background:#fafafa;}
+  .golden td{background:#fff3d6 !important;font-weight:600;}
+  code{background:#eef;padding:1px 5px;border-radius:4px;font-size:.86rem;}
+
+  /* arch diagram */
+  .arch{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;background:var(--gray);padding:22px;border-radius:10px;margin-top:8px;}
+  .node{
+    background:var(--aws-dark);color:#fff;padding:12px 14px;border-radius:8px;
+    text-align:center;font-size:.82rem;min-width:108px;font-weight:600;
+  }
+  .node.orange{background:var(--aws-orange);}
+  .node small{display:block;font-weight:400;font-size:.7rem;opacity:.85;margin-top:3px;}
+  .arrow{color:var(--aws-orange);font-size:1.6rem;font-weight:bold;}
+  .col{display:flex;flex-direction:column;gap:8px;}
+  .arch-note{font-size:.82rem;color:#666;text-align:center;margin-top:10px;}
+
+  /* traps */
+  .trap{background:var(--gray);border-radius:8px;padding:14px 16px;margin:10px 0;border-left:4px solid var(--red);}
+  .trap .err{color:var(--red);font-weight:600;}
+  .trap .fix{color:var(--green);font-weight:600;}
+  .trap .arrowt{color:var(--aws-orange);font-weight:bold;}
+
+  /* test */
+  .question{background:var(--gray);border-radius:10px;padding:16px 18px;margin:14px 0;}
+  .question p.q{font-weight:600;margin-bottom:10px;}
+  .opt{
+    display:block;background:#fff;border:1px solid #ccc;border-radius:6px;
+    padding:9px 12px;margin:6px 0;cursor:pointer;transition:.15s;font-size:.92rem;
+  }
+  .opt:hover{border-color:var(--aws-orange);}
+  .opt.correct{background:#d8f5e3;border-color:var(--green);}
+  .opt.wrong{background:#fcdada;border-color:var(--red);}
+  .opt.disabled{pointer-events:none;}
+  .explain{margin-top:8px;font-size:.86rem;background:#fff;border-left:4px solid var(--aws-orange);padding:8px 12px;border-radius:5px;display:none;}
+  #score{font-size:1.15rem;font-weight:700;margin:16px 0;text-align:center;padding:14px;border-radius:10px;background:var(--aws-dark);color:#fff;}
+  footer{margin:40px 0 12px;text-align:center;color:#999;font-size:.8rem;}
+</style>
+</head>
+<body>
+
+<!-- 1. CABECERA -->
+<header>
+  <h1>AWS Step Functions</h1>
+  <div class="subtitle">Orquestador de workflows como <em>máquinas de estado</em> (state machines) en JSON</div>
+  <span class="badge">Dominio 1 · Development with AWS Services</span>
+
+  <div class="progress-wrap">
+    <div class="progress-bar" id="pbar" title="Click para fijar % de estudio">
+      <div class="progress-fill" id="pfill"></div>
+    </div>
+    <div class="progress-label">
+      <span id="ptext">Progreso: 0% estudiado</span>
+      <span>
+        <button class="btn" id="pplus">+25%</button>
+        <button class="btn" id="preset" style="background:var(--aws-dark)">Reset</button>
+      </span>
+    </div>
+  </div>
+</header>
+
+<!-- 2. QUE ES -->
+<section>
+  <h2>¿Qué es? (30 segundos)</h2>
+  <div class="qcard">
+    Servicio serverless para <strong>modelar workflows como máquinas de estado</strong> (una por workflow), escritas en
+    <strong>JSON</strong>. Coordina varios servicios AWS en pasos ordenados, con visualización del flujo, su ejecución
+    e historial. Maneja reintentos y errores <strong>fuera</strong> del código de la app.
+    <div class="analogy">
+      🗺️ Analogía: es el <strong>director de orquesta</strong>. Cada músico (Lambda, ECS, DynamoDB…) toca su parte;
+      el director marca el orden, cuándo entra cada uno, qué hacer si uno falla y cuándo termina la pieza.
+    </div>
+  </div>
+</section>
+
+<!-- 3. CASOS DE USO -->
+<section>
+  <h2>Casos de uso clave (para el examen)</h2>
+  <ul class="cases">
+    <li><strong>Orquestar microservicios / Lambdas:</strong> encadenar varias funciones con orden, ramas y manejo de errores sin meter la lógica en el código.</li>
+    <li><strong>Order fulfillment / data processing:</strong> flujos de negocio multi-paso (pedidos, ETL, web apps).</li>
+    <li><strong>Esperar aprobación humana o sistema externo:</strong> pausar con <code>.waitForTaskToken</code> hasta recibir respuesta (aprobación, legacy, 3rd party).</li>
+    <li><strong>Retry/Catch declarativo:</strong> cuando necesitas reintentos con backoff y rutas de fallo gestionadas por el servicio, no en la app.</li>
+    <li><strong>Arrancar workflow desde:</strong> SDK, API Gateway o EventBridge (CloudWatch Event).</li>
+  </ul>
+</section>
+
+<!-- 4. CONCEPTOS CLAVE -->
+<section>
+  <h2>Conceptos clave &amp; límites</h2>
+  <table>
+    <thead><tr><th>Parámetro</th><th>Valor</th><th>Por qué importa en el examen</th></tr></thead>
+    <tbody>
+      <tr><td>Definición del workflow</td><td>JSON (Amazon States Language)</td><td>Las state machines se escriben en JSON, no en código.</td></tr>
+      <tr><td>Tipos de estado</td><td>Task, Choice, Wait, Parallel, Map, Pass, Succeed, Fail</td><td>Choice=condición/ramas, Wait=delay, Map=iterar, Parallel=ramas paralelas, Pass=pasa input.</td></tr>
+      <tr><td>Task State invoca</td><td>Lambda, Batch, ECS, DynamoDB, SNS, SQS, otra Step Function, Activity</td><td>Un Task hace el trabajo: 1 servicio AWS o 1 Activity.</td></tr>
+      <tr><td>Retry</td><td>ErrorEquals, IntervalSeconds, BackoffRate, MaxAttempts</td><td>MaxAttempts default=3, 0=nunca. Backoff multiplica el delay. Al agotar → entra Catch.</td></tr>
+      <tr><td>Catch</td><td>ErrorEquals, Next, ResultPath</td><td>ResultPath incluye el error en el input del siguiente estado.</td></tr>
+      <tr><td>Error codes predefinidos</td><td>States.ALL, States.Timeout, States.TaskFailed, States.Permissions</td><td>States.ALL = cualquier error. Timeout = superó TimeoutSeconds / sin heartbeat.</td></tr>
+      <tr><td>Wait for Task Token</td><td><code>.waitForTaskToken</code> + SendTaskSuccess/Failure</td><td>Pausa la ejecución hasta que devuelven el token. Para aprobación humana / 3rd party.</td></tr>
+      <tr><td>Activity Task espera hasta</td><td>1 año</td><td>Con TimeoutSeconds largo + heartbeat (SendTaskHeartBeat) periódico.</td></tr>
+      <tr><td>Standard duración máx</td><td>Hasta 1 año</td><td>Asíncrono, exactly-once, hasta 1 año.</td></tr>
+      <tr><td>Express duración máx</td><td>Hasta 5 minutos</td><td>Síncrono/asíncrono, alto rate (>100.000/s), IoT/streaming.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 5. VS SERVICIOS -->
+<section>
+  <h2>VS servicios similares</h2>
+  <table>
+    <thead><tr><th>Servicio / Tipo</th><th>Característica</th><th>Cuándo elegirlo</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Step Functions Standard</strong></td><td>Asíncrono · At-least-once · hasta 1 año · &gt;2.000/s · historial 90 días</td><td>Acciones NO idempotentes (ej. pagos), no necesitas respuesta inmediata.</td></tr>
+      <tr><td><strong>Step Functions Express</strong></td><td>Síncrono · At-most-once / exactly-once · hasta 5 min · &gt;100.000/s · CloudWatch Logs</td><td>IoT, streaming, backends móviles. Necesitas respuesta inmediata / alto volumen.</td></tr>
+      <tr><td>SQS</td><td>Cola de mensajes</td><td>Desacoplar productores/consumidores. No orquesta pasos.</td></tr>
+      <tr><td>EventBridge</td><td>Bus de eventos / routing + Cron</td><td>Reaccionar a eventos o programar. Suele DISPARAR la Step Function.</td></tr>
+      <tr><td>Lambda (encadenada a mano)</td><td>Funciones llamándose entre sí</td><td>Evítalo para flujos complejos: sin visualización ni retry/catch declarativo.</td></tr>
+      <tr class="golden"><td colspan="3">🏆 <strong>Regla de oro:</strong> ¿"orquestar varios pasos/servicios con visualización, retry y catch"? → <strong>Step Functions</strong>. ¿pago/no-idempotente, sin prisa? → <strong>Standard</strong>. ¿alto volumen, &lt;5 min, respuesta inmediata? → <strong>Express</strong>.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 6. ARQUITECTURA -->
+<section>
+  <h2>Arquitectura típica</h2>
+  <div class="arch">
+    <div class="col">
+      <div class="node">SDK</div>
+      <div class="node">API Gateway</div>
+      <div class="node">EventBridge</div>
+    </div>
+    <span class="arrow">➜</span>
+    <div class="node orange" style="min-width:150px">Step Functions<small>State Machine (JSON)</small></div>
+    <span class="arrow">➜</span>
+    <div class="col">
+      <div class="node">Task → Lambda</div>
+      <div class="node">Choice / Parallel / Map</div>
+      <div class="node">Task → ECS / DynamoDB / SNS</div>
+    </div>
+  </div>
+  <p class="arch-note">Arranque: SDK, API Gateway o EventBridge → la state machine ejecuta los estados en orden, con Retry/Catch por estado.</p>
+
+  <div class="arch" style="margin-top:14px">
+    <div class="node orange">Task<small>.waitForTaskToken</small></div>
+    <span class="arrow">➜</span>
+    <div class="node">SQS Queue<small>+ Task Token</small></div>
+    <span class="arrow">➜</span>
+    <div class="node">Worker<small>Lambda / ECS / 3rd party</small></div>
+    <span class="arrow">↩</span>
+    <div class="node orange">SendTaskSuccess<small>devuelve el token</small></div>
+  </div>
+  <p class="arch-note">Patrón "Wait for Task Token": el workflow se pausa hasta que el worker devuelve el token con SendTaskSuccess/Failure.</p>
+</section>
+
+<!-- 7. TRAMPAS -->
+<section>
+  <h2>Trampas frecuentes</h2>
+
+  <div class="trap">
+    <span class="err">ERROR:</span> "El manejo de reintentos y errores se programa dentro del código de la Lambda."
+    <span class="arrowt">→</span> <span class="fix">CORRECCIÓN:</span> Usa <strong>Retry y Catch</strong> en la State Machine, NO dentro del código de la aplicación.
+  </div>
+
+  <div class="trap">
+    <span class="err">ERROR:</span> "Express sirve para workflows largos de horas y pagos no idempotentes."
+    <span class="arrowt">→</span> <span class="fix">CORRECCIÓN:</span> Express dura <strong>máx 5 min</strong> y debes gestionar idempotencia. Para no-idempotente / hasta 1 año usa <strong>Standard</strong>.
+  </div>
+
+  <div class="trap">
+    <span class="err">ERROR:</span> "Para esperar aprobación humana, hago polling con una Lambda en bucle."
+    <span class="arrowt">→</span> <span class="fix">CORRECCIÓN:</span> Usa <strong>Wait for Task Token</strong> (<code>.waitForTaskToken</code>); el workflow se pausa hasta <code>SendTaskSuccess</code>/<code>SendTaskFailure</code>.
+  </div>
+
+  <div class="trap">
+    <span class="err">ERROR:</span> "MaxAttempts por defecto es 0 (no reintenta) y nunca llega al Catch."
+    <span class="arrowt">→</span> <span class="fix">CORRECCIÓN:</span> Default <strong>MaxAttempts = 3</strong> (0 = nunca reintentar). Al agotar los reintentos, <strong>entra el Catch</strong>.
+  </div>
+
+  <div class="trap">
+    <span class="err">ERROR:</span> "Una state machine puede modelar varios workflows distintos a la vez."
+    <span class="arrowt">→</span> <span class="fix">CORRECCIÓN:</span> Es <strong>una state machine por workflow</strong>. Se define en JSON (Amazon States Language).
+  </div>
+</section>
+
+<!-- 8. MINI TEST -->
+<section>
+  <h2>Mini-Test (5 preguntas)</h2>
+  <div id="quiz"></div>
+  <div id="score" style="display:none"></div>
+  <div style="text-align:center"><button class="btn" id="resetTest" style="background:var(--aws-dark)">Reset Test</button></div>
+</section>
+
+<footer>Ficha de estudio DVA-C02 · AWS Step Functions · basado en slides de Stephane Maarek</footer>
+
+<script>
+/* ---------- PROGRESS BAR ---------- */
+const PKEY='stepfunctions_progress_v1';
+const pfill=document.getElementById('pfill');
+const ptext=document.getElementById('ptext');
+const pbar=document.getElementById('pbar');
+function setProgress(v){
+  v=Math.max(0,Math.min(100,Math.round(v)));
+  pfill.style.width=v+'%';
+  ptext.textContent='Progreso: '+v+'% estudiado';
+  localStorage.setItem(PKEY,v);
+}
+setProgress(parseInt(localStorage.getItem(PKEY)||'0',10));
+pbar.addEventListener('click',e=>{
+  const r=pbar.getBoundingClientRect();
+  setProgress(((e.clientX-r.left)/r.width)*100);
+});
+document.getElementById('pplus').addEventListener('click',()=>{
+  let v=parseInt(localStorage.getItem(PKEY)||'0',10);
+  setProgress(v>=100?0:v+25);
+});
+document.getElementById('preset').addEventListener('click',()=>setProgress(0));
+
+/* ---------- QUIZ ---------- */
+const QKEY='stepfunctions_test_v1';
+const questions=[
+ {
+  q:"A workflow must process customer payments, which are NOT idempotent, and may take up to several hours. The team does not need an immediate response. Which Step Functions workflow type is most appropriate?",
+  opts:[
+    "Express — synchronous, up to 5 minutes",
+    "Standard — asynchronous, exactly-once, up to 1 year",
+    "Express — asynchronous, at-least-once",
+    "Standard — synchronous, up to 5 minutes"
+  ],
+  a:1,
+  e:"Standard workflows are asynchronous, exactly-once, and run up to 1 year. They suit non-idempotent actions like payments when you don't need an immediate response. Express maxes out at 5 minutes."
+ },
+ {
+  q:"A Lambda task inside a state machine occasionally throws a transient exception. Where should retry logic with exponential backoff be implemented?",
+  opts:[
+    "Inside the Lambda function code with a try/catch loop",
+    "In the State Machine using a Retry field (ErrorEquals, IntervalSeconds, BackoffRate, MaxAttempts)",
+    "In an EventBridge rule wrapping the Lambda",
+    "It cannot be done; Step Functions has no retry support"
+  ],
+  a:1,
+  e:"Step Functions handles errors with Retry and Catch in the State Machine definition — not inside the application code. Retry supports ErrorEquals, IntervalSeconds, BackoffRate and MaxAttempts (default 3)."
+ },
+ {
+  q:"A workflow must pause until a human manually approves a request via an external system, then continue. Which Step Functions feature enables this?",
+  opts:[
+    "Wait State with a fixed delay",
+    "Map State iterating over approvers",
+    "Wait for Task Token (.waitForTaskToken) with SendTaskSuccess/SendTaskFailure",
+    "Choice State polling a DynamoDB flag"
+  ],
+  a:2,
+  e:"Append .waitForTaskToken to the Resource field to pause the workflow until the token is returned via SendTaskSuccess or SendTaskFailure — used for human approval, 3rd party, or legacy systems."
+ },
+ {
+  q:"Which predefined error name in Step Functions matches ANY error?",
+  opts:[
+    "States.TaskFailed",
+    "States.Timeout",
+    "States.ALL",
+    "States.Permissions"
+  ],
+  a:2,
+  e:"States.ALL matches any error name. States.Timeout = task ran longer than TimeoutSeconds or no heartbeat; States.TaskFailed = execution failure; States.Permissions = insufficient privileges."
+ },
+ {
+  q:"A developer needs to dynamically iterate the same steps over a list of items, and separately run two branches at the same time. Which two state types apply?",
+  opts:[
+    "Map State (iterate) and Parallel State (parallel branches)",
+    "Choice State and Wait State",
+    "Pass State and Fail State",
+    "Task State and Succeed State"
+  ],
+  a:0,
+  e:"Map State dynamically iterates steps over items; Parallel State begins parallel branches of execution. Choice tests conditions, Wait adds a delay, Pass passes input through."
+ }
+];
+
+const quizEl=document.getElementById('quiz');
+const scoreEl=document.getElementById('score');
+let state=JSON.parse(localStorage.getItem(QKEY)||'{}');
+
+function render(){
+  quizEl.innerHTML='';
+  questions.forEach((item,i)=>{
+    const d=document.createElement('div');
+    d.className='question';
+    let html='<p class="q">'+(i+1)+'. '+item.q+'</p>';
+    item.opts.forEach((o,j)=>{
+      html+='<div class="opt" data-q="'+i+'" data-o="'+j+'">'+String.fromCharCode(65+j)+') '+o+'</div>';
+    });
+    html+='<div class="explain" id="exp'+i+'">'+item.e+'</div>';
+    d.innerHTML=html;
+    quizEl.appendChild(d);
+  });
+  Object.keys(state).forEach(i=>applyAnswer(parseInt(i,10),state[i]));
+  updateScore();
+}
+
+function applyAnswer(i,sel){
+  const correct=questions[i].a;
+  const opts=quizEl.querySelectorAll('.opt[data-q="'+i+'"]');
+  opts.forEach(o=>{
+    o.classList.add('disabled');
+    const j=parseInt(o.dataset.o,10);
+    if(j===correct)o.classList.add('correct');
+    if(j===sel&&sel!==correct)o.classList.add('wrong');
+  });
+  document.getElementById('exp'+i).style.display='block';
+}
+
+quizEl.addEventListener('click',e=>{
+  const t=e.target.closest('.opt');
+  if(!t||t.classList.contains('disabled'))return;
+  const i=parseInt(t.dataset.q,10), j=parseInt(t.dataset.o,10);
+  if(state[i]!==undefined)return;
+  state[i]=j;
+  localStorage.setItem(QKEY,JSON.stringify(state));
+  applyAnswer(i,j);
+  updateScore();
+});
+
+function updateScore(){
+  const answered=Object.keys(state).length;
+  if(answered===0){scoreEl.style.display='none';return;}
+  let correct=0;
+  Object.keys(state).forEach(i=>{if(state[i]===questions[i].a)correct++;});
+  scoreEl.style.display='block';
+  let msg='Aciertos: '+correct+' / '+questions.length;
+  if(answered===questions.length){
+    if(correct===questions.length)msg+='  🏆 ¡Perfecto! Step Functions dominado.';
+    else if(correct>=3)msg+='  👍 Bien, repasa Standard vs Express.';
+    else msg+='  📚 Repasa la ficha y reintenta.';
+  }else{
+    msg+='  ('+answered+'/'+questions.length+' respondidas)';
+  }
+  scoreEl.textContent=msg;
+}
+
+document.getElementById('resetTest').addEventListener('click',()=>{
+  state={};localStorage.removeItem(QKEY);render();
+});
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS SAM — Ficha de Estudio DVA-C02</title>
+<style>
+  :root{
+    --orange:#FF9900;
+    --dark:#232F3E;
+    --gray:#f4f4f4;
+    --border:#ddd;
+    --green:#1a9d4f;
+    --red:#d13212;
+  }
+  *{box-sizing:border-box;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    margin:0;background:#fff;color:var(--dark);line-height:1.55;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:24px 18px 80px;}
+  header.card{
+    background:var(--dark);color:#fff;border-radius:12px;padding:26px 28px;margin-bottom:26px;
+  }
+  header.card h1{margin:0;font-size:2rem;}
+  header.card h1 .svc{color:var(--orange);}
+  .badge{
+    display:inline-block;background:var(--orange);color:var(--dark);
+    font-weight:700;font-size:.78rem;padding:5px 12px;border-radius:20px;margin-top:10px;
+    letter-spacing:.3px;
+  }
+  /* progress */
+  .progress-box{margin-top:18px;}
+  .progress-label{font-size:.8rem;opacity:.85;margin-bottom:6px;display:flex;justify-content:space-between;}
+  .bar{
+    background:#3a4a5e;border-radius:20px;height:22px;overflow:hidden;cursor:pointer;position:relative;
+  }
+  .bar-fill{
+    background:linear-gradient(90deg,var(--orange),#ffb84d);height:100%;width:0;
+    transition:width .3s;border-radius:20px;
+  }
+  .prog-btns{margin-top:10px;}
+  .prog-btns button{
+    background:var(--orange);color:var(--dark);border:none;font-weight:700;
+    padding:7px 14px;border-radius:6px;cursor:pointer;font-size:.8rem;margin-right:8px;
+  }
+  .prog-btns button.ghost{background:transparent;color:#fff;border:1px solid #5a6a7e;}
+
+  section{margin-bottom:34px;}
+  h2{
+    font-size:1.3rem;border-left:5px solid var(--orange);padding-left:12px;margin-bottom:14px;
+    color:var(--dark);
+  }
+  .num{color:var(--orange);font-weight:800;margin-right:6px;}
+  .que{background:var(--gray);border-radius:10px;padding:18px 20px;}
+  .analogy{
+    background:#fff7e6;border-left:4px solid var(--orange);padding:12px 16px;border-radius:6px;margin-top:12px;
+    font-style:italic;
+  }
+  ul.cases{list-style:none;padding:0;margin:0;}
+  ul.cases li{
+    background:var(--gray);border-radius:8px;padding:12px 16px;margin-bottom:10px;
+    border-left:4px solid var(--dark);
+  }
+  ul.cases li b{color:var(--orange);}
+
+  table{width:100%;border-collapse:collapse;font-size:.9rem;}
+  th,td{border:1px solid var(--border);padding:10px 12px;text-align:left;vertical-align:top;}
+  th{background:var(--dark);color:#fff;}
+  tr:nth-child(even) td{background:#fafafa;}
+  code{background:#eef;padding:2px 6px;border-radius:4px;font-size:.85em;font-family:"SF Mono",Consolas,monospace;}
+  .golden td{background:#fff7e6 !important;font-weight:700;border-top:3px solid var(--orange);}
+
+  /* arquitectura */
+  .diagram{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;background:var(--gray);padding:24px 16px;border-radius:12px;}
+  .node{
+    background:#fff;border:2px solid var(--dark);border-radius:8px;padding:12px 14px;text-align:center;
+    min-width:120px;font-size:.82rem;font-weight:600;
+  }
+  .node small{display:block;font-weight:400;color:#666;font-size:.72rem;margin-top:3px;}
+  .node.orange{border-color:var(--orange);background:#fff7e6;}
+  .node.dark{background:var(--dark);color:#fff;}
+  .arrow{font-size:1.5rem;color:var(--orange);font-weight:800;}
+  .arrow small{display:block;font-size:.6rem;color:#666;font-weight:600;}
+  .flow-note{text-align:center;font-size:.8rem;color:#666;margin-top:12px;}
+
+  /* trampas */
+  .trap{border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:12px;}
+  .trap .err{color:var(--red);font-weight:700;}
+  .trap .fix{color:var(--green);font-weight:700;margin-top:6px;}
+  .trap .arrow-i{color:var(--orange);font-weight:800;}
+
+  /* quiz */
+  .q{border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:16px;}
+  .q .qtext{font-weight:700;margin-bottom:12px;}
+  .q .opt{
+    display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--border);
+    border-radius:6px;padding:10px 14px;margin-bottom:8px;cursor:pointer;font-size:.9rem;
+    transition:background .15s;
+  }
+  .q .opt:hover{background:var(--gray);}
+  .q .opt.correct{background:#e3f7ea;border-color:var(--green);}
+  .q .opt.wrong{background:#fde6e1;border-color:var(--red);}
+  .q .opt:disabled{cursor:default;}
+  .explain{margin-top:8px;font-size:.85rem;background:var(--gray);border-radius:6px;padding:10px 12px;display:none;}
+  .explain.show{display:block;}
+  .explain b{color:var(--orange);}
+  #score{
+    background:var(--dark);color:#fff;border-radius:10px;padding:18px;text-align:center;font-size:1.1rem;font-weight:700;
+    display:none;
+  }
+  #score.show{display:block;}
+  #resetTest{
+    background:var(--orange);color:var(--dark);border:none;font-weight:700;padding:9px 18px;border-radius:6px;
+    cursor:pointer;margin-top:12px;
+  }
+  footer{text-align:center;font-size:.75rem;color:#999;margin-top:40px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 1. HEADER -->
+  <header class="card">
+    <h1><span class="svc">AWS SAM</span> — Serverless Application Model</h1>
+    <span class="badge">Dominio 1: Development with AWS Services · Deployment</span>
+    <div class="progress-box">
+      <div class="progress-label"><span>Progreso de estudio</span><span id="progPct">0%</span></div>
+      <div class="bar" id="bar"><div class="bar-fill" id="barFill"></div></div>
+      <div class="prog-btns">
+        <button id="addProg">+25%</button>
+        <button class="ghost" id="resetProg">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. QUE ES -->
+  <section>
+    <h2><span class="num">2</span>¿Qué es? (30s)</h2>
+    <div class="que">
+      <p><b>SAM</b> = framework para desarrollar y desplegar aplicaciones <b>serverless</b>. Toda la configuración es <b>código YAML</b>. SAM transforma un YAML simple en un <b>CloudFormation</b> complejo y completo.</p>
+      <p>Soporta todo lo de CloudFormation (Outputs, Mappings, Parameters, Resources…) y puede correr Lambda, API Gateway y DynamoDB <b>localmente</b>.</p>
+      <div class="analogy">
+        🍳 <b>Analogía:</b> SAM es una <i>receta corta</i>. Escribes 5 líneas de YAML y SAM las "cocina" hasta convertirlas en el banquete completo de CloudFormation (cientos de líneas) que AWS necesita.
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. CASOS DE USO -->
+  <section>
+    <h2><span class="num">3</span>Casos de uso clave</h2>
+    <ul class="cases">
+      <li><b>Apps serverless con menos YAML:</b> quieres definir Lambda + API Gateway + DynamoDB sin escribir el CloudFormation enorme a mano.</li>
+      <li><b>Test local antes de desplegar:</b> ejecutar Lambda / API Gateway / DynamoDB en tu máquina (<code>sam local</code>) para probar sin subir a AWS.</li>
+      <li><b>Deploys seguros de Lambda:</b> usar CodeDeploy con traffic shifting (Canary/Linear) y rollback automático por CloudWatch Alarms.</li>
+      <li><b>Iteración rápida de código:</b> sincronizar cambios de código a Lambda en segundos saltándose CloudFormation (<code>sam sync --code</code> / SAM Accelerate).</li>
+      <li><b>Permisos Lambda simplificados:</b> aplicar políticas IAM predefinidas con SAM Policy Templates (ej. <code>DynamoDBCrudPolicy</code>).</li>
+    </ul>
+  </section>
+
+  <!-- 4. CONCEPTOS CLAVE -->
+  <section>
+    <h2><span class="num">4</span>Conceptos clave &amp; límites</h2>
+    <table>
+      <tr><th>Parámetro</th><th>Valor</th><th>Por qué importa en el examen</th></tr>
+      <tr><td>Transform header</td><td><code>AWS::Serverless-2016-10-31</code></td><td>Indica que el template es SAM. Sin él, no es SAM.</td></tr>
+      <tr><td>Recursos SAM</td><td><code>AWS::Serverless::Function</code>, <code>::Api</code>, <code>::SimpleTable</code></td><td>Tipos abreviados que SAM expande a CloudFormation.</td></tr>
+      <tr><td>Build local</td><td><code>sam build</code></td><td>Construye la app localmente antes de empaquetar.</td></tr>
+      <tr><td>Empaquetar / desplegar</td><td><code>sam deploy</code> (opcional <code>sam package</code> antes)</td><td>Zip + upload a S3, transform y CloudFormation ChangeSet.</td></tr>
+      <tr><td>SAM Accelerate</td><td><code>sam sync --watch</code></td><td>Sincroniza cambios locales a Lambda rápido reduciendo latencia.</td></tr>
+      <tr><td>Sync solo código</td><td><code>sam sync --code</code></td><td><b>Salta CloudFormation</b>, usa service APIs, update en segundos.</td></tr>
+      <tr><td>Policy Templates</td><td><code>S3ReadPolicy</code>, <code>SQSPollerPolicy</code>, <code>DynamoDBCrudPolicy</code></td><td>Permisos IAM predefinidos para Lambda (CRUD = create/read/update/delete).</td></tr>
+      <tr><td>AutoPublishAlias</td><td>Atributo SAM</td><td>Detecta código nuevo, publica versión y apunta el alias a ella.</td></tr>
+      <tr><td>DeploymentPreference</td><td>Canary / Linear / AllAtOnce</td><td>Estrategia de traffic shifting con CodeDeploy.</td></tr>
+      <tr><td>Multi-entorno</td><td><code>samconfig.toml</code> + <code>sam deploy --config-env dev</code></td><td>Despliega a dev/prod desde un mismo proyecto.</td></tr>
+    </table>
+  </section>
+
+  <!-- 5. VS -->
+  <section>
+    <h2><span class="num">5</span>VS Servicios similares</h2>
+    <table>
+      <tr><th>Criterio</th><th>SAM</th><th>CloudFormation</th><th>CDK</th></tr>
+      <tr><td>Lenguaje</td><td>YAML (abreviado serverless)</td><td>YAML / JSON (verboso)</td><td>TypeScript, Python, Java, .NET</td></tr>
+      <tr><td>Enfoque</td><td>Serverless (Lambda, API GW, DynamoDB)</td><td>Cualquier recurso AWS</td><td>Infra + runtime code juntos</td></tr>
+      <tr><td>Resultado</td><td>Se "transforma" en CloudFormation</td><td>Es el motor base</td><td>Se "compila" (cdk synth) a CloudFormation</td></tr>
+      <tr><td>Test local</td><td>Sí (<code>sam local</code>)</td><td>No</td><td>No (nativo)</td></tr>
+      <tr><td>Deploy Lambda</td><td>CodeDeploy nativo (traffic shifting)</td><td>Manual</td><td>Vía CloudFormation</td></tr>
+      <tr class="golden"><td>Regla de oro</td><td colspan="3">YAML serverless corto + test local + traffic shifting → <b>SAM</b>. Quiero infra en mi lenguaje de programación → <b>CDK</b>. Motor base que todos usan por debajo → <b>CloudFormation</b>.</td></tr>
+    </table>
+  </section>
+
+  <!-- 6. ARQUITECTURA -->
+  <section>
+    <h2><span class="num">6</span>Arquitectura típica</h2>
+    <div class="diagram">
+      <div class="node orange">SAM Template<small>YAML simple</small></div>
+      <div class="arrow">→<small>sam build</small></div>
+      <div class="node">CloudFormation<small>Template (transform)</small></div>
+      <div class="arrow">→<small>sam deploy</small></div>
+      <div class="node dark">S3 Bucket<small>zip + código</small></div>
+      <div class="arrow">→<small>ChangeSet</small></div>
+      <div class="node">CloudFormation<small>Stack</small></div>
+    </div>
+    <div class="diagram" style="margin-top:12px;">
+      <div class="node dark">CFN Stack</div>
+      <div class="arrow">→<small>crea</small></div>
+      <div class="node orange">Lambda</div>
+      <div class="node orange">API Gateway</div>
+      <div class="node orange">DynamoDB</div>
+    </div>
+    <p class="flow-note">Flujo: <b>SAM YAML</b> → transform a <b>CloudFormation</b> → zip &amp; upload a <b>S3</b> → CloudFormation ejecuta ChangeSet → crea <b>Lambda + API Gateway + DynamoDB</b>. Atajo rápido: <code>sam sync --code</code> salta CloudFormation y actualiza Lambda directo vía service APIs.</p>
+  </section>
+
+  <!-- 7. TRAMPAS -->
+  <section>
+    <h2><span class="num">7</span>Trampas frecuentes</h2>
+
+    <div class="trap">
+      <div class="err">ERROR: "SAM reemplaza a CloudFormation."</div>
+      <div><span class="arrow-i">→</span> <span class="fix">CORRECCIÓN:</span> SAM se <b>transforma EN</b> CloudFormation. CloudFormation es el motor; SAM es solo una capa de azúcar sintáctico encima.</div>
+    </div>
+
+    <div class="trap">
+      <div class="err">ERROR: "sam sync --code actualiza la infraestructura."</div>
+      <div><span class="arrow-i">→</span> <span class="fix">CORRECCIÓN:</span> <code>--code</code> sincroniza <b>solo código</b>, <b>salta CloudFormation</b> (usa service APIs) → update en segundos. Sin <code>--code</code>, sí actualiza infra.</div>
+    </div>
+
+    <div class="trap">
+      <div class="err">ERROR: "Para deploy gradual de Lambda configuro CodeDeploy aparte."</div>
+      <div><span class="arrow-i">→</span> <span class="fix">CORRECCIÓN:</span> SAM usa CodeDeploy <b>nativamente</b>. Defines <code>DeploymentPreference</code> (Canary/Linear/AllAtOnce) + Alarms + Hooks en el YAML.</div>
+    </div>
+
+    <div class="trap">
+      <div class="err">ERROR: "Hay que escribir políticas IAM JSON a mano para Lambda."</div>
+      <div><span class="arrow-i">→</span> <span class="fix">CORRECCIÓN:</span> Usa <b>SAM Policy Templates</b> predefinidos: <code>S3ReadPolicy</code>, <code>SQSPollerPolicy</code>, <code>DynamoDBCrudPolicy</code>, etc.</div>
+    </div>
+
+    <div class="trap">
+      <div class="err">ERROR: "Para probar Lambda tengo que desplegarla a AWS."</div>
+      <div><span class="arrow-i">→</span> <span class="fix">CORRECCIÓN:</span> <code>sam local invoke</code> / <code>start-lambda</code> / <code>start-api</code> ejecutan en tu máquina. <code>sam local generate-event</code> crea payloads de prueba (S3, SNS, Kinesis…).</div>
+    </div>
+  </section>
+
+  <!-- 8. MINI-TEST -->
+  <section>
+    <h2><span class="num">8</span>Mini-Test (English)</h2>
+    <div id="quiz"></div>
+    <div id="score"></div>
+    <button id="resetTest">Reset Test</button>
+  </section>
+
+  <footer>Ficha basada en slides DVA-C02 de Stephane Maarek · SAM</footer>
+</div>
+
+<script>
+/* ---------- PROGRESS BAR ---------- */
+const PKEY = 'sam_progress_v1';
+const barFill = document.getElementById('barFill');
+const progPct = document.getElementById('progPct');
+function setProg(p){
+  p = Math.max(0, Math.min(100, p));
+  barFill.style.width = p + '%';
+  progPct.textContent = Math.round(p) + '%';
+  localStorage.setItem(PKEY, p);
+}
+setProg(parseFloat(localStorage.getItem(PKEY)) || 0);
+document.getElementById('bar').addEventListener('click', e=>{
+  const r = e.currentTarget.getBoundingClientRect();
+  setProg(((e.clientX - r.left) / r.width) * 100);
+});
+document.getElementById('addProg').addEventListener('click', ()=>{
+  let p = parseFloat(localStorage.getItem(PKEY)) || 0;
+  setProg(p >= 100 ? 0 : p + 25);
+});
+document.getElementById('resetProg').addEventListener('click', ()=> setProg(0));
+
+/* ---------- QUIZ ---------- */
+const TKEY = 'sam_test_v1';
+const questions = [
+  {
+    q: "1. What does the SAM Transform header value indicate at the top of a template?",
+    opts: [
+      "It is a SAM template that will be transformed into CloudFormation",
+      "It enables CDK construct compilation",
+      "It locks the template to a specific AWS region",
+      "It encrypts the YAML before upload"
+    ],
+    correct: 0,
+    exp: "Transform: 'AWS::Serverless-2016-10-31' marks the file as a SAM template, which gets transformed into a full CloudFormation template."
+  },
+  {
+    q: "2. Which command synchronizes ONLY code changes to Lambda, bypassing CloudFormation for a fast update?",
+    opts: [
+      "sam deploy",
+      "sam build",
+      "sam sync --code",
+      "sam package"
+    ],
+    correct: 2,
+    exp: "sam sync --code updates code without touching infrastructure, bypassing CloudFormation via service APIs — update in seconds (SAM Accelerate)."
+  },
+  {
+    q: "3. You need to run automated tests against your Lambda function on your local machine without deploying. Which is best?",
+    opts: [
+      "sam deploy --guided",
+      "sam local start-lambda",
+      "sam validate",
+      "sam logs"
+    ],
+    correct: 1,
+    exp: "sam local start-lambda starts a local endpoint emulating Lambda, so you can run automated tests against it locally."
+  },
+  {
+    q: "4. Which SAM feature provides Canary/Linear traffic shifting with automatic rollback via CloudWatch Alarms for Lambda?",
+    opts: [
+      "SAM uses CodePipeline for blue/green",
+      "SAM uses CodeBuild with DeploymentGroups",
+      "SAM natively uses CodeDeploy with DeploymentPreference, Alarms, and Hooks",
+      "SAM uses Route 53 weighted routing"
+    ],
+    correct: 2,
+    exp: "SAM natively integrates CodeDeploy. DeploymentPreference (Canary/Linear/AllAtOnce) + Alarms + Pre/Post traffic Hooks enable safe shifts and rollback."
+  },
+  {
+    q: "5. Which SAM policy template grants a Lambda function create/read/update/delete access to a DynamoDB table?",
+    opts: [
+      "S3ReadPolicy",
+      "SQSPollerPolicy",
+      "DynamoDBReadPolicy",
+      "DynamoDBCrudPolicy"
+    ],
+    correct: 3,
+    exp: "DynamoDBCrudPolicy grants CRUD (create, read, update, delete) permissions — a predefined SAM Policy Template applied to the Lambda function."
+  }
+];
+
+const quizEl = document.getElementById('quiz');
+const scoreEl = document.getElementById('score');
+let state = JSON.parse(localStorage.getItem(TKEY) || '{}'); // {qIndex: chosenIndex}
+
+function render(){
+  quizEl.innerHTML = '';
+  questions.forEach((item, qi)=>{
+    const div = document.createElement('div');
+    div.className = 'q';
+    const answered = state[qi] !== undefined;
+    let html = `<div class="qtext">${item.q}</div>`;
+    item.opts.forEach((opt, oi)=>{
+      let cls = 'opt';
+      if(answered){
+        if(oi === item.correct) cls += ' correct';
+        else if(oi === state[qi]) cls += ' wrong';
+      }
+      html += `<button class="${cls}" data-q="${qi}" data-o="${oi}" ${answered?'disabled':''}>${opt}</button>`;
+    });
+    html += `<div class="explain ${answered?'show':''}"><b>Explanation:</b> ${item.exp}</div>`;
+    div.innerHTML = html;
+    quizEl.appendChild(div);
+  });
+  quizEl.querySelectorAll('.opt').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const qi = +b.dataset.q, oi = +b.dataset.o;
+      if(state[qi] !== undefined) return;
+      state[qi] = oi;
+      localStorage.setItem(TKEY, JSON.stringify(state));
+      render();
+    });
+  });
+  updateScore();
+}
+
+function updateScore(){
+  const done = Object.keys(state).length;
+  if(done < questions.length){ scoreEl.classList.remove('show'); return; }
+  let correct = 0;
+  questions.forEach((item, qi)=>{ if(state[qi] === item.correct) correct++; });
+  let msg = correct === 5 ? "🏆 Perfect! Serverless master." :
+            correct >= 3 ? "👍 Good — review the misses." :
+                           "📚 Keep studying SAM.";
+  scoreEl.textContent = `Score: ${correct} / ${questions.length} — ${msg}`;
+  scoreEl.classList.add('show');
+}
+
+document.getElementById('resetTest').addEventListener('click', ()=>{
+  state = {};
+  localStorage.removeItem(TKEY);
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
